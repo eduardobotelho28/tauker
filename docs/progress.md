@@ -50,5 +50,4 @@
 ## Ações manuais necessárias
 
 - `npm install` e `npm run db:migrate` (tabelas do auth) após o merge.
-
 - Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.
