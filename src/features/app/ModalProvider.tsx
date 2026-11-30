@@ -11,10 +11,16 @@ import {
   type ReactNode,
 } from "react";
 import { Modal } from "@/components/ui/Modal";
+import type { SessionUser } from "@/features/auth/auth-client";
+import { LoginForm } from "@/features/auth/components/LoginForm";
+import { SignUpForm } from "@/features/auth/components/SignUpForm";
 
-// Props each modal receives; placeholders take none until their feature blocks land.
+type AuthModalProps = { onAuthenticated: (user: SessionUser) => void };
+
+// Props each modal receives.
 type ModalPropsMap = {
-  login: Record<string, never>;
+  login: AuthModalProps;
+  signup: AuthModalProps;
   history: Record<string, never>;
 };
 
@@ -36,13 +42,52 @@ export function useModal(): ModalContextValue {
   return context;
 }
 
-function renderModal([name]: OpenModalArgs): { title: string; body: ReactNode } {
+function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode } {
+  const { openModal, closeModal } = useModal();
+  const [name, props] = args;
   switch (name) {
-    case "login":
-      return { title: "Entrar", body: <p>Em breve.</p> };
+    case "login": {
+      const onAuthenticated = (user: SessionUser) => {
+        closeModal();
+        props.onAuthenticated(user);
+      };
+      return {
+        title: "Entrar",
+        body: (
+          <LoginForm
+            onAuthenticated={onAuthenticated}
+            onSwitchToSignUp={() => openModal("signup", props)}
+          />
+        ),
+      };
+    }
+    case "signup": {
+      const onAuthenticated = (user: SessionUser) => {
+        closeModal();
+        props.onAuthenticated(user);
+      };
+      return {
+        title: "Criar conta",
+        body: (
+          <SignUpForm
+            onAuthenticated={onAuthenticated}
+            onSwitchToSignIn={() => openModal("login", props)}
+          />
+        ),
+      };
+    }
     case "history":
       return { title: "Histórico", body: <p>Em breve.</p> };
   }
+}
+
+function ActiveModal({ args, onClose }: { args: OpenModalArgs; onClose: () => void }) {
+  const { title, body } = useModalContent(args);
+  return (
+    <Modal open onClose={onClose} title={title}>
+      {body}
+    </Modal>
+  );
 }
 
 export function ModalProvider({ children }: { children: ReactNode }) {
@@ -66,14 +111,12 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   }, [current]);
 
   const value = useMemo(() => ({ openModal, closeModal }), [openModal, closeModal]);
-  const content = current ? renderModal(current) : null;
 
   return (
     <ModalContext.Provider value={value}>
       {children}
-      <Modal open={current !== null} onClose={closeModal} title={content?.title ?? ""}>
-        {content?.body}
-      </Modal>
+      {/* Keyed by name: swapping modals remounts the dialog so `autoFocus` applies again. */}
+      {current && <ActiveModal key={current[0]} args={current} onClose={closeModal} />}
     </ModalContext.Provider>
   );
 }

@@ -178,12 +178,12 @@ Depende de: B03
 
 Depende de: B06, B07
 
-- [ ] **T08.1 — Cliente de auth**
+- [x] **T08.1 — Cliente de auth**
   - `src/features/auth/auth-client.ts` com o client do Better Auth.
   - Mapa de erros do auth → mensagens pt-BR (email já usado, credenciais inválidas, muitas tentativas, senha curta).
   - **DONE:** funções de signUp/signIn/signOut tipadas e usadas pelos modais.
 
-- [ ] **T08.2 — Modais de login e cadastro**
+- [x] **T08.2 — Modais de login e cadastro**
   - Modal "Entrar" (email, senha) com link para "Criar conta"; modal "Criar conta" (nome, email, senha, confirmar senha). Validação no cliente com Zod (mesmas regras do servidor). Ao cadastrar, salvar `timezone` do navegador (`Intl.DateTimeFormat().resolvedOptions().timeZone`).
   - Estados de loading e erro; Enter envia; foco no primeiro campo.
   - **DONE:** cadastro e login reais funcionam pela UI; erros aparecem em pt-BR; teste do schema de validação.
