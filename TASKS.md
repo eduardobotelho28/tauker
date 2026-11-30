@@ -41,7 +41,7 @@ Depende de: B00
   - Script `typecheck` (`tsc --noEmit`).
   - **DONE:** `npm run typecheck` passa.
 
-- [ ] **T01.3 — ESLint + Prettier**
+- [x] **T01.3 — ESLint + Prettier**
   - ESLint em flat config (`eslint.config.mjs`) com as regras do Next + TypeScript; `eslint-config-prettier` para não conflitar.
   - Regras extras: proibir `any` explícito, `no-console` (permitir `warn`/`error`), imports não usados.
   - Prettier (`.prettierrc`, `.prettierignore`), `.editorconfig`.
