@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B06 · feat/app-shell
+- Bloco: B07 · feat/auth-backend
 - Data: 2026-11-30
-- Feito: `AppShell` + `Header` (logo, "Histórico", "Entrar"); client root `features/app/App.tsx`; `ModalProvider` com um modal por vez, ESC e retorno de foco; estado vazio do chat com mascote, boas-vindas e dificuldade lembrada em `localStorage`; `docs/architecture.md`. Teste placeholder removido.
-- Não feito / adiado: botão "Iniciar sessão de hoje" sem ação (vem com o domínio de sessão); `AppShell` aceita `footer` para o composer, ainda sem uso.
-- Verificar no PR: layout em 360px e desktop sem scroll horizontal; modais do header abrem, ESC fecha e o foco volta ao botão; dificuldade persiste ao recarregar.
+- Feito: Better Auth 1.7 (email + senha, mín. 8, sem verificação/reset, campos `timezone` e `preferredLevel`, rate limit no banco); schema via CLI + migration `0000`; rota `/api/auth/[...all]`; `getCurrentUser()`; IP só como hash na sessão e no rate limit.
+- Não feito / adiado: nada do bloco. Limpeza de linhas antigas de `rate_limit` fica para o `db:cleanup`.
+- Verificar no PR: fluxo por curl descrito no PR (cadastro, login, get-session, logout, 429 após 3 logins errados).
 
 ## Próximo
 
-- Bloco: B07 · feat/auth-backend
-- Atenção: env via `getEnv()`, banco via `getDb()`, novas tabelas exportadas em `src/lib/db/schema/index.ts`. Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; jsdom não implementa `showModal` (stub em `Modal.test.tsx`). Novos modais: `ModalPropsMap` + `renderModal` em `ModalProvider.tsx`. Tipo `Difficulty` está em `features/session/difficulty.ts`.
+- Bloco: B08 · feat/auth-frontend
+- Atenção: auth no servidor via `getAuth()` (lazy) e `getCurrentUser()` em `features/auth/auth.server.ts`. Opções puras do auth em `auth.options.ts` (o cliente pode precisar inferir os campos extras do usuário dali). Rate limit do login: 3 tentativas a cada 10s por IP (regra padrão do Better Auth). Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; stub de `showModal` em `Modal.test.tsx`. Novos modais: `ModalPropsMap` + `renderModal`.
 
 ## Decisões
 
@@ -36,12 +36,19 @@
 - 2026-11-30 · Client root e `ModalProvider` em `src/features/app/` — compõem várias features, então não cabem em `components/` (que não conhece regra de negócio).
 - 2026-11-30 · `openModal(name, props)` tipado com união de tuplas — garante props certas por modal sem `as`.
 - 2026-11-30 · Dificuldade lida do `localStorage` via `useSyncExternalStore` (snapshot do servidor = padrão) — evita mismatch de hidratação sem setState em effect.
+- 2026-11-30 · `getAuth()` lazy e rota chamando `toNextJsHandler(getAuth())` por request — o build importa as rotas sem env.
+- 2026-11-30 · Opções do auth separadas em `auth.options.ts` + `auth.cli.ts` para o CLI — o CLI recusa qualquer `server-only` no grafo de imports.
+- 2026-11-30 · Timestamps do schema do auth trocados para `timestamptz` após gerar — regra do projeto; o CLI gera sem timezone.
+- 2026-11-30 · IP hasheado no auth (hook `session.create.before` + `customStorage` de rate limit com upsert atômico em janela fixa) — decidido pelo Eduardo para cumprir "IP sempre como hash".
+- 2026-11-30 · `IP_HASH_SALT` é usado no auth: trocar o salt invalida a correlação de IP de sessões e rate limit antigos (sem outro impacto).
 
 ## Pendências e dúvidas em aberto
 
+- `npm audit`: 4 moderadas no esbuild antigo puxado pelo `drizzle-kit` (só dev, afeta o dev server do esbuild, que não usamos) — reavaliar quando o drizzle-kit atualizar.
 - No Windows, o Vitest falha se o terminal estiver em `c:\` minúsculo (padrão do VS Code). Rodar a partir de `C:\` — documentado no README.
 
 ## Ações manuais necessárias
 
-- `npm install`, `cp .env.example .env`, `npm run db:up` e `npm run db:migrate` após o merge.
+- `npm install` e `npm run db:migrate` (tabelas do auth) após o merge.
+
 - Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.
