@@ -48,7 +48,7 @@ Depende de: B00
   - Scripts `lint`, `format`, `format:check`.
   - **DONE:** `npm run lint` e `npm run format:check` passam no projeto inteiro.
 
-- [ ] **T01.4 — Vitest**
+- [x] **T01.4 — Vitest**
   - Instalar Vitest com suporte a alias `@/*`; ambiente `node` por padrão e `jsdom` habilitável por arquivo para testes de componente (Testing Library).
   - Scripts `test` (run único) e `test:watch`.
   - Um teste de exemplo trivial que será removido quando houver testes reais.
