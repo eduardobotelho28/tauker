@@ -5,7 +5,7 @@ Aplicação web para treinar conversação em inglês com IA. Uma sessão por di
 ## Pré-requisitos
 
 - Node 22 (veja `.nvmrc`) e npm
-- Docker (para o Postgres local, a partir dos próximos blocos)
+- Docker (Postgres local)
 - Git
 
 ## Como rodar
@@ -14,6 +14,9 @@ Aplicação web para treinar conversação em inglês com IA. Uma sessão por di
 git clone https://github.com/eduardobotelho28/tauker.git
 cd tauker
 npm install
+cp .env.example .env   # valores de dev; AI_PROVIDER=mock não precisa de chave
+npm run db:up
+npm run db:migrate
 npm run dev
 ```
 
@@ -31,6 +34,11 @@ npm run format:check   # Prettier (só verifica)
 npm run typecheck      # tsc --noEmit
 npm run test           # Vitest (run único)
 npm run test:watch     # Vitest em watch
+npm run db:up          # sobe Postgres no Docker
+npm run db:down        # derruba Postgres
+npm run db:generate    # gera migration a partir do schema
+npm run db:migrate     # aplica migrations
+npm run db:studio      # Drizzle Studio
 ```
 
 Antes de cada commit: `npm run lint && npm run typecheck && npm run test`.

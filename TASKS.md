@@ -74,24 +74,24 @@ Depende de: B01
 
 Depende de: B01
 
-- [ ] **T03.1 — Env validado**
+- [x] **T03.1 — Env validado**
   - `src/lib/env.ts` com Zod, `server-only`, falha clara no boot se faltar variável. Suporte a `SKIP_ENV_VALIDATION=1`.
   - Variáveis: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `AI_PROVIDER` (`google` | `mock`), `GOOGLE_GENERATIVE_AI_API_KEY` (obrigatória só se provider `google`), `AI_CHAT_MODEL`, `AI_GUARD_MODEL`, `AI_JUDGE_MODEL`, `AI_DAILY_CALL_BUDGET`, `IP_HASH_SALT`, `CRON_SECRET`.
   - `.env.example` com todas as chaves, valores fake e comentário curto de cada uma.
   - **DONE:** app falha com mensagem legível sem env; sobe com `.env` copiado do example (com `AI_PROVIDER=mock`); teste unitário do parsing do schema.
 
-- [ ] **T03.2 — Postgres no Docker**
+- [x] **T03.2 — Postgres no Docker**
   - `docker-compose.yml` com Postgres 16, volume nomeado, healthcheck, porta 5432, credenciais de dev.
   - Scripts `db:up` e `db:down`.
   - **DONE:** `npm run db:up` sobe um banco saudável; `DATABASE_URL` do `.env.example` conecta.
 
-- [ ] **T03.3 — Drizzle**
+- [x] **T03.3 — Drizzle**
   - Instalar `drizzle-orm`, `postgres`, `drizzle-kit`. `drizzle.config.ts` apontando para `src/lib/db/schema` e saída `drizzle/`.
   - `src/lib/db/client.ts` (singleton, `server-only`, `prepare: false` para compatibilidade com o pooler do Supabase).
   - Scripts `db:generate`, `db:migrate`, `db:studio`.
   - **DONE:** `db:generate` e `db:migrate` rodam sem erro (mesmo sem tabelas de domínio ainda); `db:studio` abre.
 
-- [ ] **T03.4 — Documentar**
+- [x] **T03.4 — Documentar**
   - `docs/database.md`: como subir o banco, gerar e aplicar migrations, convenções de nomes, observação sobre Supabase.
   - **DONE:** doc criada e linkada no `docs/README.md`.
 
