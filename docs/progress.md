@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B01 · chore/project-setup
+- Bloco: B02 · ci/github-actions
 - Data: 2026-11-30
-- Feito: app Next.js 16.4 criado sem conteúdo de template (página mínima "Tauker"); TypeScript strict com flags extras; ESLint flat + Prettier + editorconfig; Vitest com alias `@/*` e teste placeholder; README e docs iniciais.
-- Não feito / adiado: nenhuma pasta da estrutura foi criada além de `src/app` e `src/config`, porque o B02 (CI) não usa nenhuma.
-- Verificar no PR: `npm run dev` renderiza "Tauker" em `/`.
+- Feito: workflow `.github/workflows/ci.yml` (PR e push em `main`): npm ci, lint, format:check, typecheck, test e build com `SKIP_ENV_VALIDATION=1` e `AI_PROVIDER=mock`. README ganhou seção de CI.
+- Não feito / adiado: nada.
+- Verificar no PR: o job "CI / check" roda e fica verde no próprio PR.
 
 ## Próximo
 
-- Bloco: B02 · ci/github-actions
-- Atenção: o teste placeholder (`src/config/limits.test.ts`) deve sair quando houver testes reais.
+- Bloco: B03 · chore/env-and-database
+- Atenção: o teste placeholder (`src/config/limits.test.ts`) deve sair quando houver testes reais. As envs `SKIP_ENV_VALIDATION`/`AI_PROVIDER` já estão no CI; se o `env.ts` exigir mais algo no build, ajustar o workflow.
 
 ## Decisões
 
@@ -23,10 +23,12 @@
 - 2026-11-30 · Prettier ignora `CLAUDE.md`, `.claude/` e `brand/` — arquivos de instrução e assets mantidos como escritos.
 - 2026-11-30 · Testing Library e jsdom já instalados; teste de componente ativa com `// @vitest-environment jsdom`.
 
+- 2026-11-30 · CI usa `node-version-file: .nvmrc` e `concurrency` cancelando runs antigos da mesma ref — uma fonte só da versão do Node e menos minutos gastos.
+
 ## Pendências e dúvidas em aberto
 
 - No Windows, o Vitest falha se o terminal estiver em `c:\` minúsculo (padrão do VS Code). Rodar a partir de `C:\` — documentado no README.
 
 ## Ações manuais necessárias
 
-- `npm install` após o merge.
+- Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.
