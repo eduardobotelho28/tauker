@@ -1,0 +1,42 @@
+# Tauker
+
+Aplicação web para treinar conversação em inglês com IA. Uma sessão por dia: você escolhe a dificuldade, a IA puxa um assunto e conversa com você por até 5 mensagens. No fim, um professor virtual dá nota e feedback em português.
+
+## Pré-requisitos
+
+- Node 22 (veja `.nvmrc`) e npm
+- Docker (para o Postgres local, a partir dos próximos blocos)
+- Git
+
+## Como rodar
+
+```bash
+git clone https://github.com/eduardobotelho28/tauker.git
+cd tauker
+npm install
+npm run dev
+```
+
+Abra http://localhost:3000.
+
+## Comandos
+
+```bash
+npm run dev            # servidor de desenvolvimento
+npm run build          # build de produção
+npm run start          # serve o build de produção
+npm run lint           # ESLint
+npm run format         # Prettier (escreve)
+npm run format:check   # Prettier (só verifica)
+npm run typecheck      # tsc --noEmit
+npm run test           # Vitest (run único)
+npm run test:watch     # Vitest em watch
+```
+
+Antes de cada commit: `npm run lint && npm run typecheck && npm run test`.
+
+No Windows, rode os comandos com o caminho do projeto começando com `C:\` maiúsculo. Se o terminal abrir em `c:\` (padrão do VS Code), o Vitest carrega o próprio módulo duas vezes e a suíte falha com `Cannot read properties of undefined (reading 'config')`.
+
+## Documentação
+
+Veja [docs/README.md](docs/README.md).

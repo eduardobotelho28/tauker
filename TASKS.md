@@ -30,31 +30,31 @@ Estado inicial do repositório: só `CLAUDE.md`, `TASKS.md`, `.claude/` e `brand
 
 Depende de: B00
 
-- [ ] **T01.1 — Criar app Next.js**
+- [x] **T01.1 — Criar app Next.js**
   - Rodar `npx create-next-app@latest` em uma pasta temporária (a pasta do projeto não está vazia) com: TypeScript, ESLint, App Router, `src/`, alias `@/*`, **sem Tailwind**, npm. Mover os arquivos gerados para a raiz **sem sobrescrever** `CLAUDE.md`, `TASKS.md`, `.claude/`, `brand/`.
   - Remover conteúdo de exemplo (página padrão, SVGs de exemplo, estilos default).
   - Criar `.nvmrc` com `22` e `"engines": { "node": ">=22" }` no `package.json`.
   - **DONE:** `npm run dev` sobe e `/` renderiza uma página mínima "Tauker"; `npm run build` passa; nenhum arquivo de exemplo do template sobra.
 
-- [ ] **T01.2 — TypeScript strict**
+- [x] **T01.2 — TypeScript strict**
   - `tsconfig.json` com `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`.
   - Script `typecheck` (`tsc --noEmit`).
   - **DONE:** `npm run typecheck` passa.
 
-- [ ] **T01.3 — ESLint + Prettier**
+- [x] **T01.3 — ESLint + Prettier**
   - ESLint em flat config (`eslint.config.mjs`) com as regras do Next + TypeScript; `eslint-config-prettier` para não conflitar.
   - Regras extras: proibir `any` explícito, `no-console` (permitir `warn`/`error`), imports não usados.
   - Prettier (`.prettierrc`, `.prettierignore`), `.editorconfig`.
   - Scripts `lint`, `format`, `format:check`.
   - **DONE:** `npm run lint` e `npm run format:check` passam no projeto inteiro.
 
-- [ ] **T01.4 — Vitest**
+- [x] **T01.4 — Vitest**
   - Instalar Vitest com suporte a alias `@/*`; ambiente `node` por padrão e `jsdom` habilitável por arquivo para testes de componente (Testing Library).
   - Scripts `test` (run único) e `test:watch`.
   - Um teste de exemplo trivial que será removido quando houver testes reais.
   - **DONE:** `npm run test` roda e passa.
 
-- [ ] **T01.5 — Estrutura base e docs**
+- [x] **T01.5 — Estrutura base e docs**
   - Criar pastas da estrutura do `CLAUDE.md` que já serão usadas no próximo bloco (sem pastas vazias além disso).
   - `README.md` inicial: o que é o Tauker, pré-requisitos, como rodar, lista de comandos.
   - `docs/README.md` (índice da documentação) e `docs/progress.md` (template de handoff definido em `.claude/commands/next.md`).
