@@ -36,7 +36,7 @@ Depende de: B00
   - Criar `.nvmrc` com `22` e `"engines": { "node": ">=22" }` no `package.json`.
   - **DONE:** `npm run dev` sobe e `/` renderiza uma página mínima "Tauker"; `npm run build` passa; nenhum arquivo de exemplo do template sobra.
 
-- [ ] **T01.2 — TypeScript strict**
+- [x] **T01.2 — TypeScript strict**
   - `tsconfig.json` com `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`.
   - Script `typecheck` (`tsc --noEmit`).
   - **DONE:** `npm run typecheck` passa.
