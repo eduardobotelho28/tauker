@@ -169,7 +169,7 @@ Depende de: B03
   - Gerar schema das tabelas do Better Auth (CLI dele) dentro de `src/lib/db/schema/auth.ts`; gerar e aplicar migration.
   - **DONE:** tabelas `user`, `session`, `account`, `verification` (e rate limit, se aplicável) existem no banco local; migration commitada.
 
-- [ ] **T07.3 — Rotas e helpers**
+- [x] **T07.3 — Rotas e helpers**
   - `src/app/api/auth/[...all]/route.ts` com o handler do Better Auth.
   - Helper `getCurrentUser()` (server) que retorna o usuário da request ou `null`.
   - **DONE:** cadastro, login, logout e get-session funcionam via requests (testar com curl/REST client e descrever no PR); senha armazenada com hash; teste unitário de `getCurrentUser` com auth mockado.
