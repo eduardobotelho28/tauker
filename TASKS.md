@@ -74,7 +74,7 @@ Depende de: B01
 
 Depende de: B01
 
-- [ ] **T03.1 — Env validado**
+- [x] **T03.1 — Env validado**
   - `src/lib/env.ts` com Zod, `server-only`, falha clara no boot se faltar variável. Suporte a `SKIP_ENV_VALIDATION=1`.
   - Variáveis: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `AI_PROVIDER` (`google` | `mock`), `GOOGLE_GENERATIVE_AI_API_KEY` (obrigatória só se provider `google`), `AI_CHAT_MODEL`, `AI_GUARD_MODEL`, `AI_JUDGE_MODEL`, `AI_DAILY_CALL_BUDGET`, `IP_HASH_SALT`, `CRON_SECRET`.
   - `.env.example` com todas as chaves, valores fake e comentário curto de cada uma.
