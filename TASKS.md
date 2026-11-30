@@ -91,7 +91,7 @@ Depende de: B01
   - Scripts `db:generate`, `db:migrate`, `db:studio`.
   - **DONE:** `db:generate` e `db:migrate` rodam sem erro (mesmo sem tabelas de domínio ainda); `db:studio` abre.
 
-- [ ] **T03.4 — Documentar**
+- [x] **T03.4 — Documentar**
   - `docs/database.md`: como subir o banco, gerar e aplicar migrations, convenções de nomes, observação sobre Supabase.
   - **DONE:** doc criada e linkada no `docs/README.md`.
 
