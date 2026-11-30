@@ -193,7 +193,7 @@ Depende de: B06, B07
   - Logado: header mostra inicial/nome com menu (Sair). Anônimo: botão "Entrar". Botão "Histórico" só aparece logado.
   - **DONE:** recarregar mantém o login; sair volta ao estado anônimo sem reload completo.
 
-- [ ] **T08.4 — Documentar**
+- [x] **T08.4 — Documentar**
   - Seção de auth em `docs/security.md` (criar): Better Auth, hash de senha, cookies, rate limit, o que ficou fora do MVP.
   - **DONE:** doc criada e linkada.
 
