@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B03 · chore/env-and-database
+- Bloco: B04 · feat/design-system
 - Data: 2026-11-30
-- Feito: `src/lib/env.ts` (Zod, `getEnv()` lazy) + checagem no boot via `src/instrumentation.ts`; `.env.example`; Postgres 16 no docker-compose com healthcheck; Drizzle (config, `getDb()` com `prepare: false`, scripts `db:*`); `docs/database.md`.
-- Não feito / adiado: nenhuma tabela de domínio (vem nos próximos blocos).
-- Verificar no PR: `npm run db:up` fica healthy; `npm run db:migrate` roda; `npm run db:studio` abre; `npm run dev` sem `.env` falha listando as variáveis.
+- Feito: tokens (cores, espaçamento 4px, raios, tipografia, foco) e reset em `globals.css`; Inter e Fredoka via `next/font`; primitivos `Button`, `TextField`, `TextArea`, `SegmentedControl`, `Modal`, `Badge` com CSS Modules; testes de `Modal` e `SegmentedControl`; `docs/ui.md`.
+- Não feito / adiado: nada.
+- Verificar no PR: visual dos primitivos — fazer checkout do commit "add temporary component preview page" e abrir `/preview` (a página foi removida no commit seguinte); fundo e fontes corretos em `/`.
 
 ## Próximo
 
-- Bloco: B04 · feat/design-system
-- Atenção: código server lê env via `getEnv()` (não existe `env` exportado). Banco via `getDb()`. Novas tabelas: exportar em `src/lib/db/schema/index.ts`. O teste placeholder (`src/config/limits.test.ts`) ainda deve sair quando houver testes reais.
+- Bloco: B05 · feat/brand
+- Atenção: env via `getEnv()`, banco via `getDb()`, novas tabelas exportadas em `src/lib/db/schema/index.ts`. O teste placeholder (`src/config/limits.test.ts`) ainda deve sair quando houver testes reais. Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; jsdom não implementa `showModal` (ver stub em `Modal.test.tsx`).
 
 ## Decisões
 
@@ -23,12 +23,14 @@
 - 2026-11-30 · Prettier ignora `CLAUDE.md`, `.claude/` e `brand/` — arquivos de instrução e assets mantidos como escritos.
 - 2026-11-30 · Testing Library e jsdom já instalados; teste de componente ativa com `// @vitest-environment jsdom`.
 - 2026-11-30 · CI usa `node-version-file: .nvmrc` e `concurrency` cancelando runs antigos da mesma ref — uma fonte só da versão do Node e menos minutos gastos.
-
 - 2026-11-30 · Script `typecheck` roda `next typegen` antes do `tsc` — tipos globais do Next (`LayoutProps`, `PageProps`) vivem em `.next/types`, que não existe num checkout limpo (quebrava o CI).
 - 2026-11-30 · Env validado de forma lazy (`getEnv()`) e no boot do servidor (`instrumentation.ts`, pulado com `SKIP_ENV_VALIDATION=1`) — o build não precisa de valores reais e um servidor mal configurado falha ao subir, com a lista de variáveis inválidas.
 - 2026-11-30 · Modelos e `AI_DAILY_CALL_BUDGET` obrigatórios no env, sem default no código — valores ficam no `.env.example` (Gemini 2.5 Flash/Flash-Lite, 500 chamadas/dia). Chave Google vazia conta como ausente.
 - 2026-11-30 · Drizzle com `casing: "snake_case"` — colunas camelCase no TS e snake_case no banco sem repetir nomes.
 - 2026-11-30 · No Vitest, `server-only` aponta para o `empty.js` do pacote — o entry real lança fora de React Server Components.
+- 2026-11-30 · Tokens extras `--on-primary` (texto escuro sobre o roxo, branco não passa AA) e `--overlay` (backdrop do modal) — necessários e fora da paleta do CLAUDE.md.
+- 2026-11-30 · `TextField`/`TextArea` compartilham um `Field` interno (label, erro, contador) — dois usos reais.
+- 2026-11-30 · Preview de UI commitado e removido em seguida — fica no histórico para revisão visual sem sobrar no código.
 
 ## Pendências e dúvidas em aberto
 
