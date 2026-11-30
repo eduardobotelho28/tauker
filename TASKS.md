@@ -85,7 +85,7 @@ Depende de: B01
   - Scripts `db:up` e `db:down`.
   - **DONE:** `npm run db:up` sobe um banco saudável; `DATABASE_URL` do `.env.example` conecta.
 
-- [ ] **T03.3 — Drizzle**
+- [x] **T03.3 — Drizzle**
   - Instalar `drizzle-orm`, `postgres`, `drizzle-kit`. `drizzle.config.ts` apontando para `src/lib/db/schema` e saída `drizzle/`.
   - `src/lib/db/client.ts` (singleton, `server-only`, `prepare: false` para compatibilidade com o pooler do Supabase).
   - Scripts `db:generate`, `db:migrate`, `db:studio`.
