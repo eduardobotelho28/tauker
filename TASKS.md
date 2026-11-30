@@ -19,7 +19,7 @@ Estado inicial do repositório: só `CLAUDE.md`, `TASKS.md`, `.claude/` e `brand
 
 ### B00 · [MANUAL] Pré-requisitos
 
-- [ ] **T00.1 — Ambiente local** [MANUAL]
+- [x] **T00.1 — Ambiente local** [MANUAL]
   - Node 22, npm, Docker e Git instalados.
   - `git init` na pasta, commit inicial com `CLAUDE.md`, `TASKS.md`, `.claude/`, `brand/`.
   - Repositório vazio criado no GitHub e `git remote add origin …` configurado; commit inicial enviado para `main`.
