@@ -147,7 +147,7 @@ Depende de: B05
   - Dificuldade lembrada em `localStorage` (try/catch).
   - **DONE:** estado vazio fiel ao design; escolha de dificuldade persiste ao recarregar.
 
-- [ ] **T06.4 — Documentar**
+- [x] **T06.4 — Documentar**
   - `docs/architecture.md`: visão geral (SPA + route handlers), camadas (handler → service → repository/lib), estrutura de pastas, fluxo de modais.
   - **DONE:** doc criada e linkada.
 
