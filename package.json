@@ -16,7 +16,8 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "auth:generate": "auth generate --config auth.cli.ts --output src/lib/db/schema/auth.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.29",
@@ -34,6 +35,7 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "auth": "^1.7.29",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",

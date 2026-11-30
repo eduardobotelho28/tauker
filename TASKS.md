@@ -165,7 +165,7 @@ Depende de: B03
   - Rate limit nativo do Better Auth habilitado com storage no banco.
   - **DONE:** configuração compila; segredos vêm do `env.ts`.
 
-- [ ] **T07.2 — Schema e migration**
+- [x] **T07.2 — Schema e migration**
   - Gerar schema das tabelas do Better Auth (CLI dele) dentro de `src/lib/db/schema/auth.ts`; gerar e aplicar migration.
   - **DONE:** tabelas `user`, `session`, `account`, `verification` (e rate limit, se aplicável) existem no banco local; migration commitada.
 
