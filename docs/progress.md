@@ -2,15 +2,15 @@
 
 ## Último bloco
 
-- Bloco: B04 · feat/design-system
+- Bloco: B05 · feat/brand
 - Data: 2026-11-30
-- Feito: tokens (cores, espaçamento 4px, raios, tipografia, foco) e reset em `globals.css`; Inter e Fredoka via `next/font`; primitivos `Button`, `TextField`, `TextArea`, `SegmentedControl`, `Modal`, `Badge` com CSS Modules; testes de `Modal` e `SegmentedControl`; `docs/ui.md`.
+- Feito: favicon (`src/app/icon.svg`), apple icon, assets em `public/brand/`, metadata (title, description pt-BR, `themeColor`); `Mascot` (SVG inline com estados `idle`/`thinking` animados em CSS), `Wordmark` e `Logo` em `components/brand/`; seção de marca no `docs/ui.md`.
 - Não feito / adiado: nada.
-- Verificar no PR: visual dos primitivos — fazer checkout do commit "add temporary component preview page" e abrir `/preview` (a página foi removida no commit seguinte); fundo e fontes corretos em `/`.
+- Verificar no PR: favicon na aba do navegador; animação do mascote e reduced motion — fazer checkout do commit "add temporary brand preview page" e abrir `/preview`.
 
 ## Próximo
 
-- Bloco: B05 · feat/brand
+- Bloco: B06 · feat/app-shell
 - Atenção: env via `getEnv()`, banco via `getDb()`, novas tabelas exportadas em `src/lib/db/schema/index.ts`. O teste placeholder (`src/config/limits.test.ts`) ainda deve sair quando houver testes reais. Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; jsdom não implementa `showModal` (ver stub em `Modal.test.tsx`).
 
 ## Decisões
@@ -31,6 +31,8 @@
 - 2026-11-30 · Tokens extras `--on-primary` (texto escuro sobre o roxo, branco não passa AA) e `--overlay` (backdrop do modal) — necessários e fora da paleta do CLAUDE.md.
 - 2026-11-30 · `TextField`/`TextArea` compartilham um `Field` interno (label, erro, contador) — dois usos reais.
 - 2026-11-30 · Preview de UI commitado e removido em seguida — fica no histórico para revisão visual sem sobrar no código.
+- 2026-11-30 · Cores próprias do mascote viraram tokens `--mascot-*` no `globals.css` — o DONE exige só tokens e a arte usa 4 tons fora da paleta.
+- 2026-11-30 · `Wordmark` em texto Fredoka (não o path do `wordmark.svg`) — segue a task e herda os tokens de cor.
 
 ## Pendências e dúvidas em aberto
 

@@ -12,6 +12,8 @@ Todos em `src/app/globals.css`. É o único arquivo onde um valor hex pode apare
 - **Tipografia:** `--font-ui` (Inter) para tudo; `--font-brand` (Fredoka) só para a marca. Tamanhos `--text-xs` a `--text-2xl`. As fontes vêm do `next/font` no `layout.tsx`.
 - **Foco:** `:focus-visible` global com `--focus-ring` (anel roxo com respiro). Não remova o foco em componente; se precisar mudar, troque o anel, não o esconda.
 
+Tons do mascote (`--mascot-cap`, `--mascot-cap-band`, `--mascot-eye`, `--mascot-cheek`) existem só para o `Mascot`; não use em outros componentes.
+
 O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary` não passa contraste AA.
 
 ## Uso de cor
@@ -27,6 +29,15 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 - `SegmentedControl`: grupo de opções exclusivas (ex.: dificuldade). É um `radiogroup` com um só tab stop; setas, Home e End mudam a seleção.
 - `Modal`: `<dialog>` nativo aberto com `showModal()`, que já dá trap de foco, ESC e fundo inerte. Fecha também no clique fora e no botão "Fechar". Controlado por `open` + `onClose`.
 - `Badge`: rótulo pequeno com `tone` `neutral`, `primary`, `accent`, `warning` ou `danger`.
+
+## Marca (`src/components/brand/`)
+
+- `Mascot`: SVG inline do `brand/mascot.svg`, com as cores ligadas aos tokens. Props `size` (largura em px; altura na proporção 4:5), `state` (`idle` ou `thinking`) e `label` (sem ele, é decorativo e fica `aria-hidden`). Em `thinking` o olho pisca, a borla balança e o corpo "respira"; tudo em CSS e desligado com `prefers-reduced-motion`. Use o `thinking` no lugar de spinner enquanto a IA responde.
+- `Wordmark`: "tauk" em `--text` + "er" em `--primary`, em Fredoka. Prop `size` (font-size em px).
+- `Logo`: mascote + wordmark lado a lado.
+- Favicon (`src/app/icon.svg`) e apple icon (`src/app/apple-icon.png`) são servidos pelo Next a partir do `src/app/`. Demais assets ficam em `public/brand/` (versões on-light para fundo claro, PNGs em vários tamanhos). As fontes originais ficam em `brand/`.
+- Não existe `mascot.png`; o `Mascot` usa sempre o SVG inline. Se um PNG for adicionado em `public/brand/`, ele pode ser usado só no estado `idle`.
+- O `themeColor` do `layout.tsx` repete o hex de `--bg`: o metadata do Next não lê variáveis CSS.
 
 ## CSS Modules
 

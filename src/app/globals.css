@@ -17,6 +17,12 @@
   --on-primary: #16131f;
   --overlay: rgb(0 0 0 / 60%);
 
+  /* Mascot-only shades (brand/mascot.svg). */
+  --mascot-cap: #6d4fd1;
+  --mascot-cap-band: #5b3fb3;
+  --mascot-eye: #ffffff;
+  --mascot-cheek: #c4adff;
+
   /* Spacing: 4px scale. */
   --space-1: 4px;
   --space-2: 8px;
