@@ -1,6 +1,6 @@
 import type { BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { MIN_PASSWORD_LENGTH } from "@/config/limits";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/config/limits";
 import { DEFAULT_DIFFICULTY, DIFFICULTIES } from "@/features/session/difficulty";
 
 // Auth options without secrets or a DB connection. Kept free of `server-only` so the
@@ -9,6 +9,7 @@ export const authOptions = {
   emailAndPassword: {
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
+    maxPasswordLength: MAX_PASSWORD_LENGTH,
     // MVP has no email provider: no verification and no password reset.
     requireEmailVerification: false,
     autoSignIn: true,

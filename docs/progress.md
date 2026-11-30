@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B07 · feat/auth-backend
+- Bloco: B08 · feat/auth-frontend
 - Data: 2026-11-30
-- Feito: Better Auth 1.7 (email + senha, mín. 8, sem verificação/reset, campos `timezone` e `preferredLevel`, rate limit no banco); schema via CLI + migration `0000`; rota `/api/auth/[...all]`; `getCurrentUser()`; IP só como hash na sessão e no rate limit.
-- Não feito / adiado: nada do bloco. Limpeza de linhas antigas de `rate_limit` fica para o `db:cleanup`.
-- Verificar no PR: fluxo por curl descrito no PR (cadastro, login, get-session, logout, 429 após 3 logins errados).
+- Feito: `auth-client.ts` (signUp/signIn/signOut tipados, erros em pt-BR); modais "Entrar" e "Criar conta" com validação Zod e `timezone` do navegador; `page.tsx` lê o usuário no servidor (dentro de `<Suspense>`); header logado com menu "Sair" e "Histórico"; `docs/security.md`.
+- Não feito / adiado: nada do bloco.
+- Verificar no PR: cadastro e login pela UI; erros em pt-BR (email repetido, senha errada, 4 logins errados → "Muitas tentativas"); recarregar mantém login; "Sair" volta ao anônimo sem reload; Enter envia e foco cai no primeiro campo.
 
 ## Próximo
 
-- Bloco: B08 · feat/auth-frontend
-- Atenção: auth no servidor via `getAuth()` (lazy) e `getCurrentUser()` em `features/auth/auth.server.ts`. Opções puras do auth em `auth.options.ts` (o cliente pode precisar inferir os campos extras do usuário dali). Rate limit do login: 3 tentativas a cada 10s por IP (regra padrão do Better Auth). Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; stub de `showModal` em `Modal.test.tsx`. Novos modais: `ModalPropsMap` + `renderModal`.
+- Bloco: B09 · feat/session-domain
+- Atenção: usuário no servidor via `getCurrentUser()`; `IP_HASH_SALT` + `hashIp()` em `lib/identity`. `page.tsx` lê dados de request dentro de `<Suspense>` (exigência do `cacheComponents`) — novos dados de request (ex.: sessão de hoje) entram no mesmo componente `AppWithUser`. Modais: `ModalPropsMap` + `useModalContent` em `ModalProvider.tsx`. Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; stub de `showModal` em `Modal.test.tsx`.
 
 ## Decisões
 
@@ -41,6 +41,10 @@
 - 2026-11-30 · Timestamps do schema do auth trocados para `timestamptz` após gerar — regra do projeto; o CLI gera sem timezone.
 - 2026-11-30 · IP hasheado no auth (hook `session.create.before` + `customStorage` de rate limit com upsert atômico em janela fixa) — decidido pelo Eduardo para cumprir "IP sempre como hash".
 - 2026-11-30 · `IP_HASH_SALT` é usado no auth: trocar o salt invalida a correlação de IP de sessões e rate limit antigos (sem outro impacto).
+- 2026-11-30 · `page.tsx` envolve a leitura do usuário em `<Suspense fallback={null}>` — com `cacheComponents`, ler headers fora de Suspense quebra o build; o app inteiro depende do usuário, então entra de uma vez.
+- 2026-11-30 · `getCurrentUser()` faz `await headers()` antes de `getAuth()` — no prerender o Next interrompe em `headers()`; ler o env antes quebrava o build do CI (que roda sem `.env`). Para checar local, rode o build com o `.env` fora do lugar.
+- 2026-11-30 · Modal ativo remontado por nome (`key`) — troca login ↔ cadastro reaplica o `autoFocus` no primeiro campo.
+- 2026-11-30 · Limites de senha (8–128) e nome (80) em `config/limits.ts`, usados pelo Zod do cliente e pelo Better Auth.
 
 ## Pendências e dúvidas em aberto
 

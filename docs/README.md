@@ -1,6 +1,7 @@
 # Documentação
 
 - [architecture.md](architecture.md): visão geral da SPA, camadas do back-end, pastas e fluxo de modais.
+- [security.md](security.md): autenticação, senhas, cookies, rate limit, IPs e o que ficou fora do MVP.
 - [database.md](database.md): Postgres local, migrations com Drizzle, convenções e Supabase.
 - [ui.md](ui.md): tokens de design, uso de cor, primitivos de UI e padrão de CSS Modules.
 - [progress.md](progress.md): handoff entre execuções do `/next` (estado atual, decisões, pendências).

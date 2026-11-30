@@ -20,7 +20,7 @@ function Openers() {
   const { openModal } = useModal();
   return (
     <>
-      <button onClick={() => openModal("login", {})}>Abrir login</button>
+      <button onClick={() => openModal("login", { onAuthenticated: () => {} })}>Abrir login</button>
       <button onClick={() => openModal("history", {})}>Abrir histórico</button>
     </>
   );
