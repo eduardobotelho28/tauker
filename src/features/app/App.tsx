@@ -3,23 +3,28 @@
 import { Button } from "@/components/ui/Button";
 import { AppShell } from "@/components/layout/AppShell";
 import { Header } from "@/components/layout/Header";
+import { ModalProvider, useModal } from "./ModalProvider";
 
 // Client root of the SPA: the main screen is always the chat; everything else opens in modals.
 export function App() {
   return (
-    <AppShell
-      header={
-        <Header
-          actions={
-            <>
-              <Button variant="ghost">Histórico</Button>
-              <Button>Entrar</Button>
-            </>
-          }
-        />
-      }
-    >
-      <p>Em breve.</p>
-    </AppShell>
+    <ModalProvider>
+      <AppShell header={<Header actions={<HeaderActions />} />}>
+        <p>Em breve.</p>
+      </AppShell>
+    </ModalProvider>
+  );
+}
+
+function HeaderActions() {
+  const { openModal } = useModal();
+
+  return (
+    <>
+      <Button variant="ghost" onClick={() => openModal("history", {})}>
+        Histórico
+      </Button>
+      <Button onClick={() => openModal("login", {})}>Entrar</Button>
+    </>
   );
 }

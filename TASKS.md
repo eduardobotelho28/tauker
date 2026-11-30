@@ -138,7 +138,7 @@ Depende de: B05
   - Área principal centralizada (largura máx. ~760px), composer fixo no rodapé da área de chat.
   - **DONE:** layout responsivo de 360px a desktop; sem scroll horizontal.
 
-- [ ] **T06.2 — Gerência de modais**
+- [x] **T06.2 — Gerência de modais**
   - Contexto simples `ModalProvider` com `openModal(name, props)` / `closeModal()`; um modal aberto por vez.
   - **DONE:** botões do header abrem modais placeholder; ESC fecha; foco volta ao botão de origem.
 
