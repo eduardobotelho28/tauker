@@ -80,7 +80,7 @@ Depende de: B01
   - `.env.example` com todas as chaves, valores fake e comentário curto de cada uma.
   - **DONE:** app falha com mensagem legível sem env; sobe com `.env` copiado do example (com `AI_PROVIDER=mock`); teste unitário do parsing do schema.
 
-- [ ] **T03.2 — Postgres no Docker**
+- [x] **T03.2 — Postgres no Docker**
   - `docker-compose.yml` com Postgres 16, volume nomeado, healthcheck, porta 5432, credenciais de dev.
   - Scripts `db:up` e `db:down`.
   - **DONE:** `npm run db:up` sobe um banco saudável; `DATABASE_URL` do `.env.example` conecta.
