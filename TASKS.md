@@ -117,7 +117,7 @@ Depende de: B01
 
 Depende de: B04
 
-- [ ] **T05.1 — Assets**
+- [x] **T05.1 — Assets**
   - Copiar de `brand/`: `icon.svg` → `src/app/icon.svg`; `icon-180.png` → `src/app/apple-icon.png`; demais SVG/PNG → `public/brand/`.
   - Metadata no `layout.tsx`: title "Tauker", description em pt-BR, `themeColor` `#1c1b1f`.
   - **DONE:** favicon aparece no navegador; metadata presente no HTML.
