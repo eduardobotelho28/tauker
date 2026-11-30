@@ -1,7 +1,5 @@
+import { App } from "@/features/app/App";
+
 export default function Home() {
-  return (
-    <main>
-      <h1>Tauker</h1>
-    </main>
-  );
+  return <App />;
 }

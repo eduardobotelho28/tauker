@@ -133,7 +133,7 @@ Depende de: B04
 
 Depende de: B05
 
-- [ ] **T06.1 — Layout**
+- [x] **T06.1 — Layout**
   - `components/layout/AppShell` e `Header`: Logo à esquerda; à direita botão "Histórico" e botão "Entrar" (placeholders por enquanto).
   - Área principal centralizada (largura máx. ~760px), composer fixo no rodapé da área de chat.
   - **DONE:** layout responsivo de 360px a desktop; sem scroll horizontal.
