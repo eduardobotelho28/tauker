@@ -142,7 +142,7 @@ Depende de: B05
   - Contexto simples `ModalProvider` com `openModal(name, props)` / `closeModal()`; um modal aberto por vez.
   - **DONE:** botões do header abrem modais placeholder; ESC fecha; foco volta ao botão de origem.
 
-- [ ] **T06.3 — Estado vazio do chat**
+- [x] **T06.3 — Estado vazio do chat**
   - Tela inicial: mascote, texto de boas-vindas em pt-BR, `SegmentedControl` de dificuldade (Iniciante / Intermediário / Avançado) e botão "Iniciar sessão de hoje" (sem ação real ainda).
   - Dificuldade lembrada em `localStorage` (try/catch).
   - **DONE:** estado vazio fiel ao design; escolha de dificuldade persiste ao recarregar.
