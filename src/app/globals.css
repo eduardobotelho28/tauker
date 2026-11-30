@@ -1,9 +1,123 @@
+:root {
+  color-scheme: dark;
+
+  /* Colors: the only place hex values may appear. */
+  --bg: #1c1b1f;
+  --surface: #26252b;
+  --surface-2: #302f36;
+  --border: #3a3940;
+  --text: #ececf1;
+  --text-muted: #a1a0aa;
+  --primary: #9d7cf4;
+  --primary-hover: #8b68ee;
+  --primary-soft: #352c52;
+  --accent: #7ee2a8;
+  --warning: #f2c46d;
+  --danger: #f07a7a;
+  --on-primary: #16131f;
+  --overlay: rgb(0 0 0 / 60%);
+
+  /* Spacing: 4px scale. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+
+  /* Typography: font variables come from next/font in layout.tsx. */
+  --font-ui: var(--font-inter), system-ui, sans-serif;
+  --font-brand: var(--font-fredoka), var(--font-ui);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --leading: 1.5;
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary);
+  --transition: 150ms ease;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-body {
+* {
   margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: var(--leading);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+::selection {
+  background: var(--primary-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -99,7 +99,7 @@ Depende de: B01
 
 Depende de: B01
 
-- [ ] **T04.1 — Tokens e base**
+- [x] **T04.1 — Tokens e base**
   - `src/app/globals.css` com reset mínimo, tokens de cor (paleta do `CLAUDE.md`), espaçamento (4px), raios, tipografia, foco visível, `color-scheme: dark`.
   - Fontes via `next/font`: Inter (UI) e Fredoka (marca) expostas como variáveis CSS.
   - **DONE:** página mostra fundo/tipografia corretos; nenhum hex fora do `globals.css`.
