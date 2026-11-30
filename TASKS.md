@@ -159,7 +159,7 @@ Depende de: B05
 
 Depende de: B03
 
-- [ ] **T07.1 — Better Auth**
+- [x] **T07.1 — Better Auth**
   - Instalar e configurar Better Auth em `src/features/auth/auth.ts` (`server-only`): adapter Drizzle (`pg`), `emailAndPassword` habilitado (mín. 8 caracteres), sem verificação de email e sem reset de senha no MVP (sem provedor de email), sessão em cookie.
   - `additionalFields` no usuário: `timezone` (string, opcional) e `preferredLevel` (`beginner` | `intermediate` | `advanced`, default `beginner`).
   - Rate limit nativo do Better Auth habilitado com storage no banco.
