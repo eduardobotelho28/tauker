@@ -159,17 +159,17 @@ Depende de: B05
 
 Depende de: B03
 
-- [ ] **T07.1 — Better Auth**
+- [x] **T07.1 — Better Auth**
   - Instalar e configurar Better Auth em `src/features/auth/auth.ts` (`server-only`): adapter Drizzle (`pg`), `emailAndPassword` habilitado (mín. 8 caracteres), sem verificação de email e sem reset de senha no MVP (sem provedor de email), sessão em cookie.
   - `additionalFields` no usuário: `timezone` (string, opcional) e `preferredLevel` (`beginner` | `intermediate` | `advanced`, default `beginner`).
   - Rate limit nativo do Better Auth habilitado com storage no banco.
   - **DONE:** configuração compila; segredos vêm do `env.ts`.
 
-- [ ] **T07.2 — Schema e migration**
+- [x] **T07.2 — Schema e migration**
   - Gerar schema das tabelas do Better Auth (CLI dele) dentro de `src/lib/db/schema/auth.ts`; gerar e aplicar migration.
   - **DONE:** tabelas `user`, `session`, `account`, `verification` (e rate limit, se aplicável) existem no banco local; migration commitada.
 
-- [ ] **T07.3 — Rotas e helpers**
+- [x] **T07.3 — Rotas e helpers**
   - `src/app/api/auth/[...all]/route.ts` com o handler do Better Auth.
   - Helper `getCurrentUser()` (server) que retorna o usuário da request ou `null`.
   - **DONE:** cadastro, login, logout e get-session funcionam via requests (testar com curl/REST client e descrever no PR); senha armazenada com hash; teste unitário de `getCurrentUser` com auth mockado.

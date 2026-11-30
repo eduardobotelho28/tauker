@@ -33,6 +33,21 @@ O `drizzle-kit` roda fora do Next, então `drizzle.config.ts` carrega o `.env` c
 - As tabelas do Better Auth (`user`, `session`, `account`, `verification`) são geradas pelo CLI dele. As sessões de prática ficam em `practice_sessions`.
 - Queries só nos `*.repository.ts`. O acesso ao banco é via `getDb()` de `src/lib/db/client.ts`, que é `server-only`.
 
+## Tabelas do Better Auth
+
+`user`, `session`, `account`, `verification` e `rate_limit` ficam em `src/lib/db/schema/auth.ts`, gerado pelo CLI do Better Auth:
+
+```bash
+npm run auth:generate   # reescreve src/lib/db/schema/auth.ts
+npm run db:generate     # gera a migration
+```
+
+O CLI não carrega módulos `server-only`, então ele lê `auth.cli.ts` (na raiz), que monta o Better Auth só com as opções puras de `src/features/auth/auth.options.ts`. Depois de regenerar, troque os `timestamp(...)` por `timestamp(..., { withTimezone: true })`: o CLI gera sem timezone e o projeto usa `timestamptz`.
+
+O usuário tem dois campos extras: `timezone` (opcional) e `preferred_level` (`beginner` por padrão).
+
+IPs nunca ficam em texto puro: `session.ip_address` e a parte de IP das chaves de `rate_limit` guardam `sha256(ip + IP_HASH_SALT)`. O rate limit do auth usa janela fixa, com o início da janela em `last_request`.
+
 ## Supabase
 
 Em produção, use a connection string do pooler do Supabase (modo transaction, porta 6543). O pooler não suporta prepared statements, por isso o client usa `prepare: false`. Para rodar `db:migrate` contra o Supabase, use a connection string direta (porta 5432).
