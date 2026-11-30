@@ -30,7 +30,7 @@ Estado inicial do repositório: só `CLAUDE.md`, `TASKS.md`, `.claude/` e `brand
 
 Depende de: B00
 
-- [ ] **T01.1 — Criar app Next.js**
+- [x] **T01.1 — Criar app Next.js**
   - Rodar `npx create-next-app@latest` em uma pasta temporária (a pasta do projeto não está vazia) com: TypeScript, ESLint, App Router, `src/`, alias `@/*`, **sem Tailwind**, npm. Mover os arquivos gerados para a raiz **sem sobrescrever** `CLAUDE.md`, `TASKS.md`, `.claude/`, `brand/`.
   - Remover conteúdo de exemplo (página padrão, SVGs de exemplo, estilos default).
   - Criar `.nvmrc` com `22` e `"engines": { "node": ">=22" }` no `package.json`.
