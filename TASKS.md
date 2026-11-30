@@ -65,7 +65,7 @@ Depende de: B00
 
 Depende de: B01
 
-- [ ] **T02.1 — Workflow de CI**
+- [x] **T02.1 — Workflow de CI**
   - `.github/workflows/ci.yml` disparado em `pull_request` e `push` para `main`.
   - Passos: checkout → setup-node 22 com cache npm → `npm ci` → `lint` → `format:check` → `typecheck` → `test` → `build` (com `SKIP_ENV_VALIDATION=1` e `AI_PROVIDER=mock`).
   - **DONE:** YAML válido; os mesmos comandos passam localmente; README menciona o CI.

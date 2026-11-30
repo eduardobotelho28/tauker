@@ -37,6 +37,10 @@ Antes de cada commit: `npm run lint && npm run typecheck && npm run test`.
 
 No Windows, rode os comandos com o caminho do projeto começando com `C:\` maiúsculo. Se o terminal abrir em `c:\` (padrão do VS Code), o Vitest carrega o próprio módulo duas vezes e a suíte falha com `Cannot read properties of undefined (reading 'config')`.
 
+## CI
+
+O GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) roda em todo pull request e em push para `main`: `npm ci`, lint, format:check, typecheck, test e build (com `SKIP_ENV_VALIDATION=1` e `AI_PROVIDER=mock`, sem chaves reais).
+
 ## Documentação
 
 Veja [docs/README.md](docs/README.md).
