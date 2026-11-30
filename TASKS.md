@@ -99,17 +99,17 @@ Depende de: B01
 
 Depende de: B01
 
-- [ ] **T04.1 — Tokens e base**
+- [x] **T04.1 — Tokens e base**
   - `src/app/globals.css` com reset mínimo, tokens de cor (paleta do `CLAUDE.md`), espaçamento (4px), raios, tipografia, foco visível, `color-scheme: dark`.
   - Fontes via `next/font`: Inter (UI) e Fredoka (marca) expostas como variáveis CSS.
   - **DONE:** página mostra fundo/tipografia corretos; nenhum hex fora do `globals.css`.
 
-- [ ] **T04.2 — Primitivos**
+- [x] **T04.2 — Primitivos**
   - `components/ui/`: `Button` (variants `primary`, `ghost`, `danger`; estado `loading`), `TextField` (label, erro, contador opcional), `TextArea`, `SegmentedControl` (para dificuldade), `Modal` (usando `<dialog>` nativo, fecha com ESC e clique fora, trap de foco nativo), `Badge`.
   - Cada um com CSS Module próprio, tipado, acessível.
   - **DONE:** componentes renderizam numa página temporária de preview (removida no fim do bloco); teste de `Modal` (abre/fecha) e `SegmentedControl` (seleção por teclado); gate passa.
 
-- [ ] **T04.3 — Documentar**
+- [x] **T04.3 — Documentar**
   - `docs/ui.md`: tokens, regras de uso de cor, primitivos disponíveis, padrão de CSS Modules.
   - **DONE:** doc criada e linkada.
 
