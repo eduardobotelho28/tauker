@@ -54,7 +54,7 @@ Depende de: B00
   - Um teste de exemplo trivial que será removido quando houver testes reais.
   - **DONE:** `npm run test` roda e passa.
 
-- [ ] **T01.5 — Estrutura base e docs**
+- [x] **T01.5 — Estrutura base e docs**
   - Criar pastas da estrutura do `CLAUDE.md` que já serão usadas no próximo bloco (sem pastas vazias além disso).
   - `README.md` inicial: o que é o Tauker, pré-requisitos, como rodar, lista de comandos.
   - `docs/README.md` (índice da documentação) e `docs/progress.md` (template de handoff definido em `.claude/commands/next.md`).
