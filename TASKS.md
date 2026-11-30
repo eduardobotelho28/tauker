@@ -188,7 +188,7 @@ Depende de: B06, B07
   - Estados de loading e erro; Enter envia; foco no primeiro campo.
   - **DONE:** cadastro e login reais funcionam pela UI; erros aparecem em pt-BR; teste do schema de validação.
 
-- [ ] **T08.3 — Header autenticado**
+- [x] **T08.3 — Header autenticado**
   - `page.tsx` carrega o usuário no servidor e passa para o client root.
   - Logado: header mostra inicial/nome com menu (Sair). Anônimo: botão "Entrar". Botão "Histórico" só aparece logado.
   - **DONE:** recarregar mantém o login; sair volta ao estado anônimo sem reload completo.
