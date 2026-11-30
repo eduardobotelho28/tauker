@@ -122,7 +122,7 @@ Depende de: B04
   - Metadata no `layout.tsx`: title "Tauker", description em pt-BR, `themeColor` `#1c1b1f`.
   - **DONE:** favicon aparece no navegador; metadata presente no HTML.
 
-- [ ] **T05.2 — Componentes de marca**
+- [x] **T05.2 — Componentes de marca**
   - `components/brand/Mascot.tsx`: SVG inline baseado em `brand/mascot.svg`, prop `size` e prop `state: 'idle' | 'thinking'`. No `thinking`: olho piscando em loop, borla balançando, leve "respiração" (scale). Tudo CSS, desligado com `prefers-reduced-motion`.
   - `components/brand/Wordmark.tsx`: "tauk" em `--text` + "er" em `--primary`, fonte Fredoka.
   - `components/brand/Logo.tsx`: mascote + wordmark.
