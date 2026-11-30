@@ -109,7 +109,7 @@ Depende de: B01
   - Cada um com CSS Module próprio, tipado, acessível.
   - **DONE:** componentes renderizam numa página temporária de preview (removida no fim do bloco); teste de `Modal` (abre/fecha) e `SegmentedControl` (seleção por teclado); gate passa.
 
-- [ ] **T04.3 — Documentar**
+- [x] **T04.3 — Documentar**
   - `docs/ui.md`: tokens, regras de uso de cor, primitivos disponíveis, padrão de CSS Modules.
   - **DONE:** doc criada e linkada.
 
