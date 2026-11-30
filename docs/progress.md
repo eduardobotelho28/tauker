@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B05 · feat/brand
+- Bloco: B06 · feat/app-shell
 - Data: 2026-11-30
-- Feito: favicon (`src/app/icon.svg`), apple icon, assets em `public/brand/`, metadata (title, description pt-BR, `themeColor`); `Mascot` (SVG inline com estados `idle`/`thinking` animados em CSS), `Wordmark` e `Logo` em `components/brand/`; seção de marca no `docs/ui.md`.
-- Não feito / adiado: nada.
-- Verificar no PR: favicon na aba do navegador; animação do mascote e reduced motion — fazer checkout do commit "add temporary brand preview page" e abrir `/preview`.
+- Feito: `AppShell` + `Header` (logo, "Histórico", "Entrar"); client root `features/app/App.tsx`; `ModalProvider` com um modal por vez, ESC e retorno de foco; estado vazio do chat com mascote, boas-vindas e dificuldade lembrada em `localStorage`; `docs/architecture.md`. Teste placeholder removido.
+- Não feito / adiado: botão "Iniciar sessão de hoje" sem ação (vem com o domínio de sessão); `AppShell` aceita `footer` para o composer, ainda sem uso.
+- Verificar no PR: layout em 360px e desktop sem scroll horizontal; modais do header abrem, ESC fecha e o foco volta ao botão; dificuldade persiste ao recarregar.
 
 ## Próximo
 
-- Bloco: B06 · feat/app-shell
-- Atenção: env via `getEnv()`, banco via `getDb()`, novas tabelas exportadas em `src/lib/db/schema/index.ts`. O teste placeholder (`src/config/limits.test.ts`) ainda deve sair quando houver testes reais. Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; jsdom não implementa `showModal` (ver stub em `Modal.test.tsx`).
+- Bloco: B07 · feat/auth-backend
+- Atenção: env via `getEnv()`, banco via `getDb()`, novas tabelas exportadas em `src/lib/db/schema/index.ts`. Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; jsdom não implementa `showModal` (stub em `Modal.test.tsx`). Novos modais: `ModalPropsMap` + `renderModal` em `ModalProvider.tsx`. Tipo `Difficulty` está em `features/session/difficulty.ts`.
 
 ## Decisões
 
@@ -33,6 +33,9 @@
 - 2026-11-30 · Preview de UI commitado e removido em seguida — fica no histórico para revisão visual sem sobrar no código.
 - 2026-11-30 · Cores próprias do mascote viraram tokens `--mascot-*` no `globals.css` — o DONE exige só tokens e a arte usa 4 tons fora da paleta.
 - 2026-11-30 · `Wordmark` em texto Fredoka (não o path do `wordmark.svg`) — segue a task e herda os tokens de cor.
+- 2026-11-30 · Client root e `ModalProvider` em `src/features/app/` — compõem várias features, então não cabem em `components/` (que não conhece regra de negócio).
+- 2026-11-30 · `openModal(name, props)` tipado com união de tuplas — garante props certas por modal sem `as`.
+- 2026-11-30 · Dificuldade lida do `localStorage` via `useSyncExternalStore` (snapshot do servidor = padrão) — evita mismatch de hidratação sem setState em effect.
 
 ## Pendências e dúvidas em aberto
 

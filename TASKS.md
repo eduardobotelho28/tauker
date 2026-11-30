@@ -133,21 +133,21 @@ Depende de: B04
 
 Depende de: B05
 
-- [ ] **T06.1 — Layout**
+- [x] **T06.1 — Layout**
   - `components/layout/AppShell` e `Header`: Logo à esquerda; à direita botão "Histórico" e botão "Entrar" (placeholders por enquanto).
   - Área principal centralizada (largura máx. ~760px), composer fixo no rodapé da área de chat.
   - **DONE:** layout responsivo de 360px a desktop; sem scroll horizontal.
 
-- [ ] **T06.2 — Gerência de modais**
+- [x] **T06.2 — Gerência de modais**
   - Contexto simples `ModalProvider` com `openModal(name, props)` / `closeModal()`; um modal aberto por vez.
   - **DONE:** botões do header abrem modais placeholder; ESC fecha; foco volta ao botão de origem.
 
-- [ ] **T06.3 — Estado vazio do chat**
+- [x] **T06.3 — Estado vazio do chat**
   - Tela inicial: mascote, texto de boas-vindas em pt-BR, `SegmentedControl` de dificuldade (Iniciante / Intermediário / Avançado) e botão "Iniciar sessão de hoje" (sem ação real ainda).
   - Dificuldade lembrada em `localStorage` (try/catch).
   - **DONE:** estado vazio fiel ao design; escolha de dificuldade persiste ao recarregar.
 
-- [ ] **T06.4 — Documentar**
+- [x] **T06.4 — Documentar**
   - `docs/architecture.md`: visão geral (SPA + route handlers), camadas (handler → service → repository/lib), estrutura de pastas, fluxo de modais.
   - **DONE:** doc criada e linkada.
 
