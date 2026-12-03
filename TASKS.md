@@ -342,7 +342,7 @@ Depende de: B10, B13, B14
   - Service: rate limit → `canStartSession` (por `userId`, ou por `anonId` **e** `ipHash` para anônimo) → `pickTopic` → cria sessão → gera abertura da IA (com validação de saída/fallback) → salva mensagem → retorna `{ session, messages }`. Seta cookie anônimo quando preciso.
   - **DONE:** testes do service (sucesso, já fez hoje, intervalo mínimo, rate limit, IA indisponível → sessão não fica órfã: rollback ou status coerente).
 
-- [ ] **T15.3 — Sessão de hoje**
+- [x] **T15.3 — Sessão de hoje**
   - `GET /api/sessions/today`: retorna `{ state: 'none' | 'active' | 'evaluating' | 'completed' | 'evaluation_failed' | 'expired' | 'terminated', session?, messages?, evaluation?, nextAvailableAt }`. Aplica expiração lazy.
   - **DONE:** testes do service para cada estado; o `page.tsx` usa o mesmo service para o estado inicial.
 
