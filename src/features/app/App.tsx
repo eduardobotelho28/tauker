@@ -33,6 +33,7 @@ export function App({ initialUser, initialToday }: AppProps) {
       <ChatScreen
         key={user?.id ?? "anon"}
         initialToday={today}
+        isLoggedIn={user !== null}
         header={<Header actions={<HeaderActions user={user} onUserChange={handleUserChange} />} />}
       />
     </ModalProvider>

@@ -413,7 +413,7 @@ Depende de: B15
 
 Depende de: B16, B17
 
-- [ ] **T18.1 — Disparo da avaliação**
+- [x] **T18.1 — Disparo da avaliação**
   - Após o 5º turno, o cliente chama a avaliação automaticamente e mostra "Seu professor está avaliando…" com mascote `thinking`. Ao recarregar em `evaluating`, dispara de novo (endpoint idempotente).
   - **DONE:** fluxo completo do início ao resultado funciona com mock e com Gemini.
 
@@ -422,7 +422,7 @@ Depende de: B16, B17
   - Para anônimo: aviso "Crie uma conta para guardar seu histórico".
   - **DONE:** visual consistente com o design system; acessível (nota legível por leitor de tela).
 
-- [ ] **T18.3 — Falha**
+- [x] **T18.3 — Falha**
   - `evaluation_failed`: mensagem e botão "Tentar avaliar novamente".
   - **DONE:** retry funciona; respeita rate limit com mensagem adequada.
 
