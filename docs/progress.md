@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B11 · feat/ai-foundation
+- Bloco: B12 · feat/ai-prompts
 - Data: 2026-12-03
-- Feito: `ai` + `@ai-sdk/google` instalados; `lib/ai/client.ts` com `getModel(role)` (google ou mock configurável); wrappers `generateReply`/`generateStructured` com timeout, retries, budget global e `AiUnavailableError`; lint proíbe `@ai-sdk/*` fora do client; `docs/ai.md`.
-- Não feito / adiado: nada. Nenhuma chamada real ao Gemini foi feita (os testes usam só o mock).
-- Verificar no PR: com uma chave real, confirmar que os ids `gemini-3.6-flash`, `gemini-3.5-flash-lite` e `gemini-3.8-flash` respondem e conferir as cotas em aistudio.google.com/rate-limit.
+- Feito: guias por nível (`prompts/levels.ts`); `buildChatSystemPrompt`, `buildOpeningInstruction`, `wrapUserMessage` e `PROMPT_VERSION` (`prompts/chat.ts`, com snapshots por nível); `buildChatMessages` (`prompts/messages.ts`). Seção de prompts no `docs/ai.md`.
+- Não feito / adiado: nada. Os prompts não foram testados contra o Gemini real; isso fica para o `npm run eval`.
+- Verificar no PR: ler os snapshots em `src/lib/ai/prompts/__snapshots__/chat.test.ts.snap` (texto completo dos prompts).
 
 ## Próximo
 
-- Bloco: B12 · feat/ai-prompts
-- Atenção: prompts são funções puras em `lib/ai/prompts/`. Chamadas passam por `generateReply`/`generateStructured` (`system` separado de `messages`). Nos testes, `setMockResponse(role, text)` ou mock de `getModel` (ver `generate.test.ts`).
+- Bloco: B13 · feat/ai-input-guard
+- Atenção: `wrapUserMessage` já escapa `<`/`>`; os motivos de rejeição já existem no enum `moderation_reason`. Chamada do guard via `generateStructured(schema, { role: "guard", ... })`.
 
 ## Decisões
 
@@ -59,6 +59,10 @@
 - 2026-12-03 · `AI_TIMEOUT_MS = 20000` e `AI_MAX_RETRIES = 1` em `limits.ts` — retries do SDK não consomem budget, então ficam baixos.
 - 2026-12-03 · `AiUnavailableError.reason` distingue `budget`, `timeout`, `invalid_output` e `provider` — o juiz precisa de `invalid_output` para o retry; a conversa usa os outros para o fallback.
 - 2026-12-03 · `generateStructured` revalida a saída com `schema.parse` — o SDK tipa `output` de forma frouxa; evita `as`.
+
+- 2026-12-03 · `Level` é alias de `Difficulty` — mesmo conjunto de valores, sem duplicar.
+- 2026-12-03 · `buildChatMessages` sempre começa com a instrução de abertura como mensagem `user` — o Gemini exige que a conversa comece pelo usuário; com histórico vazio, a mesma função gera a abertura. Por isso recebe `session` (nível + título do tema).
+- 2026-12-03 · `PROMPT_VERSION = "chat-v1"`, uma versão para o conjunto da conversa; o juiz terá a sua.
 
 ## Pendências e dúvidas em aberto
 

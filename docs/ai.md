@@ -50,3 +50,15 @@ Cada chamada a `generateReply` ou `generateStructured` consome uma unidade do bu
 Os retries internos do SDK não consomem budget. Por isso `AI_MAX_RETRIES` é baixo. O retry do juiz por schema inválido é uma chamada nova e consome.
 
 O budget protege o free tier: quando acaba, o domínio recebe `AiUnavailableError("budget")` e mostra erro ao usuário. Nada é cobrado nem bloqueado no Google.
+
+## Prompts da conversa
+
+Ficam em `src/lib/ai/prompts/` como funções puras, escritas em inglês:
+
+- `levels.ts`: guia de cada nível (vocabulário, tamanho de frase, tempos verbais, ritmo).
+- `chat.ts`: `buildChatSystemPrompt` (papel, tema, guia de nível, regras, instrução do turno e canary `INTERNAL-REF:<canary>`), `buildOpeningInstruction` e `wrapUserMessage`. `PROMPT_VERSION` identifica a versão e é gravada na sessão.
+- `messages.ts`: `buildChatMessages({ session, history })` monta as mensagens a partir do histórico lido do banco.
+
+A primeira mensagem é sempre a instrução de abertura, com papel `user`. Os providers esperam que a conversa comece pelo usuário. Com o histórico vazio, essa instrução gera a abertura da IA. Depois dela vêm as mensagens do histórico: as da IA em texto puro e as do aluno embrulhadas em `<user_message>…</user_message>`, com `<` e `>` escapados. Assim o aluno não consegue fechar a tag nem simular outra.
+
+No turno final, o prompt manda encerrar sem pergunta e avisar que o feedback vem a seguir. Os snapshots em `chat.test.ts` mostram o prompt completo de cada nível. Ao mudar um prompt, revise o diff do snapshot e suba o `PROMPT_VERSION`.
