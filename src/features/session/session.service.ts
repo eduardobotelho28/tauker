@@ -1,6 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import {
+  MAX_REJECTIONS,
+  MODERATION_EXCERPT_LENGTH,
   CHAT_MAX_OUTPUT_TOKENS,
   CHAT_TEMPERATURE,
   MAX_USER_TURNS,
@@ -9,19 +11,38 @@ import {
 } from "@/config/limits";
 import { TOPICS } from "@/config/topics";
 import { AiUnavailableError, generateReply } from "@/lib/ai/generate";
-import { buildFallbackOpening, validateAssistantReply } from "@/lib/ai/guard/output";
+import { checkUserInput } from "@/lib/ai/guard";
+import {
+  buildFallbackOpening,
+  buildFallbackReply,
+  validateAssistantReply,
+} from "@/lib/ai/guard/output";
 import { buildChatSystemPrompt, PROMPT_VERSION } from "@/lib/ai/prompts/chat";
 import { buildChatMessages } from "@/lib/ai/prompts/messages";
-import type { Message, PracticeSession } from "@/lib/db/schema";
-import type { Requester } from "@/lib/identity/requester";
+import type {
+  Message,
+  ModerationReason,
+  PracticeSession,
+  PracticeSessionStatus,
+} from "@/lib/db/schema";
+import { requesterKey, type Requester } from "@/lib/identity/requester";
 import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
 import { rateLimitKeys, type RateLimitResult } from "@/lib/rate-limit/rate-limit.rules";
 import { getLocalDate } from "@/lib/time/local-date";
 import type { Difficulty } from "./difficulty";
 import * as repo from "./session.repository";
-import { canStartSession, getNextAvailableAt, pickTopic, resolveStatus } from "./session.rules";
+import {
+  afterRejection,
+  afterUserMessage,
+  canSendMessage,
+  canStartSession,
+  getNextAvailableAt,
+  pickTopic,
+  resolveStatus,
+} from "./session.rules";
 import type {
   MessageDto,
+  SendMessageResponse,
   SessionDto,
   StartSessionResponse,
   TodayResponse,
@@ -91,25 +112,41 @@ async function resolveTimezone(requester: Requester, level: Difficulty, browserT
   return saved ?? browserTimezone;
 }
 
-async function generateOpening(level: Difficulty, topicTitle: string): Promise<string> {
+type GenerateInput = {
+  level: Difficulty;
+  topicTitle: string;
+  /** User turn being answered (1 for the opening, since the student speaks next). */
+  turn: number;
+  history: Pick<Message, "role" | "content">[];
+  fallback: string;
+};
+
+/** Conversation reply with a fresh canary and output validation. Throws AiUnavailableError. */
+async function generateAssistantText({
+  level,
+  topicTitle,
+  turn,
+  history,
+  fallback,
+}: GenerateInput): Promise<string> {
   const canary = randomUUID();
   const text = await generateReply({
     role: "chat",
     system: buildChatSystemPrompt({
       level,
       topic: topicTitle,
-      turn: 1,
+      turn,
       maxTurns: MAX_USER_TURNS,
       canary,
     }),
-    messages: buildChatMessages({ session: { level, topic: topicTitle }, history: [] }),
+    messages: buildChatMessages({ session: { level, topic: topicTitle }, history }),
     maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
     temperature: CHAT_TEMPERATURE,
   });
   const check = validateAssistantReply({ text, canary });
   if (!check.ok) {
-    console.warn("Opening reply rejected, using fallback", check.reason);
-    return buildFallbackOpening(topicTitle);
+    console.warn("Assistant reply rejected, using fallback", check.reason);
+    return fallback;
   }
   return text.trim();
 }
@@ -160,7 +197,13 @@ export async function startSession({
 
   let opening: string;
   try {
-    opening = await generateOpening(level, topic.title);
+    opening = await generateAssistantText({
+      level,
+      topicTitle: topic.title,
+      turn: 1,
+      history: [],
+      fallback: buildFallbackOpening(topic.title),
+    });
   } catch (error) {
     if (!(error instanceof AiUnavailableError)) throw error;
     // Without an opening the session is useless: remove it so the day is not burned.
@@ -212,5 +255,135 @@ export async function getTodayState({
     session: toSessionDto(latest, status),
     messages: messages.map(toMessageDto),
     nextAvailableAt: next,
+  };
+}
+
+// --- Send a message ----------------------------------------------------------------
+
+type SendInput = {
+  requester: Requester;
+  sessionId: string;
+  content: string;
+  now: Date;
+};
+
+export type SendResult =
+  | { ok: true; data: SendMessageResponse }
+  | { ok: false; error: "not_found" }
+  | { ok: false; error: "rate_limited"; rateLimit: RateLimitResult }
+  | { ok: false; error: "not_active" }
+  | {
+      ok: false;
+      error: "rejected";
+      reason: ModerationReason;
+      rejectionsLeft: number;
+      status: PracticeSessionStatus;
+    }
+  | { ok: false; error: "ai_unavailable" };
+
+function isOwner(session: PracticeSession, requester: Requester): boolean {
+  return requester.kind === "user"
+    ? session.userId === requester.userId
+    : session.anonId === requester.anonId;
+}
+
+async function rejectMessage(
+  session: PracticeSession,
+  content: string,
+  reason: ModerationReason,
+): Promise<SendResult> {
+  const next = afterRejection(session);
+  const updated = await repo.updateActiveSession(session.id, session, {
+    rejectedCount: next.rejectedCount,
+    status: next.status,
+  });
+  if (!updated) return { ok: false, error: "not_active" };
+  await repo.insertModerationEvent({
+    sessionId: session.id,
+    reason,
+    contentExcerpt: content.slice(0, MODERATION_EXCERPT_LENGTH),
+  });
+  return {
+    ok: false,
+    error: "rejected",
+    reason,
+    rejectionsLeft: Math.max(0, MAX_REJECTIONS - next.rejectedCount),
+    status: next.status,
+  };
+}
+
+export async function sendMessage({
+  requester,
+  sessionId,
+  content: rawContent,
+  now,
+}: SendInput): Promise<SendResult> {
+  const session = await repo.findSessionById(sessionId);
+  // Someone else's session looks exactly like a missing one.
+  if (!session || !isOwner(session, requester)) return { ok: false, error: "not_found" };
+
+  const rateLimit = await consumeRateLimit({
+    key: rateLimitKeys.message(requesterKey(requester)),
+    ...RATE_LIMITS.message,
+    now,
+  });
+  if (!rateLimit.allowed) return { ok: false, error: "rate_limited", rateLimit };
+
+  const today = getLocalDate(now, session.timezone);
+  const check = canSendMessage(session, today);
+  if (!check.allowed) {
+    if (check.reason === "expired") await repo.updateSession(session.id, { status: "expired" });
+    return { ok: false, error: "not_active" };
+  }
+
+  const content = rawContent.trim();
+  const topic = topicById(session.topicId);
+  const decision = await checkUserInput({ content, topic: topic.title });
+  if (decision.action === "reject") return rejectMessage(session, content, decision.reason);
+
+  const next = afterUserMessage(session);
+  const history = await repo.listMessages(session.id);
+  // Generate before saving anything: if the AI is down, the turn is not consumed.
+  let reply: string;
+  try {
+    reply = await generateAssistantText({
+      level: session.level,
+      topicTitle: topic.title,
+      turn: next.userTurns,
+      history: [...history, { role: "user", content }],
+      fallback: buildFallbackReply({ topic: topic.title, isFinalTurn: next.isFinalTurn }),
+    });
+  } catch (error) {
+    if (!(error instanceof AiUnavailableError)) throw error;
+    console.warn("Could not generate reply", error.reason);
+    return { ok: false, error: "ai_unavailable" };
+  }
+
+  const updated = await repo.updateActiveSession(session.id, session, {
+    userTurns: next.userTurns,
+    status: next.status,
+  });
+  if (!updated) return { ok: false, error: "not_active" };
+
+  const userMessage = await repo.insertMessage({
+    sessionId: session.id,
+    role: "user",
+    content,
+    turn: next.userTurns,
+  });
+  const assistantMessage = await repo.insertMessage({
+    sessionId: session.id,
+    role: "assistant",
+    content: reply,
+    turn: next.userTurns,
+  });
+  return {
+    ok: true,
+    data: {
+      userMessage: toMessageDto(userMessage),
+      assistantMessage: toMessageDto(assistantMessage),
+      turnsLeft: MAX_USER_TURNS - next.userTurns,
+      status: next.status,
+    },
   };
 }

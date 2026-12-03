@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MESSAGE_MAX_LENGTH } from "@/config/limits";
 import { isValidTimezone } from "@/lib/time/local-date";
 import { DIFFICULTIES } from "./difficulty";
 
@@ -51,7 +52,26 @@ export const todayResponseSchema = z.object({
   nextAvailableAt: z.iso.datetime().nullable(),
 });
 
+export const sendMessageBodySchema = z.object({
+  content: z.string().max(MESSAGE_MAX_LENGTH * 2),
+});
+
+export const sendMessageResponseSchema = z.object({
+  userMessage: messageDtoSchema,
+  assistantMessage: messageDtoSchema,
+  turnsLeft: z.number().int(),
+  status: sessionStatusSchema,
+});
+
+/** `error.details` of a 422 MESSAGE_REJECTED. */
+export const messageRejectedDetailsSchema = z.object({
+  reason: z.string(),
+  rejectionsLeft: z.number().int(),
+  status: sessionStatusSchema,
+});
+
 export type SessionDto = z.infer<typeof sessionDtoSchema>;
 export type MessageDto = z.infer<typeof messageDtoSchema>;
 export type StartSessionResponse = z.infer<typeof startSessionResponseSchema>;
 export type TodayResponse = z.infer<typeof todayResponseSchema>;
+export type SendMessageResponse = z.infer<typeof sendMessageResponseSchema>;
