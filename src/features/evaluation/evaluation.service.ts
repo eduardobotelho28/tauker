@@ -61,8 +61,9 @@ async function runJudge(
     } catch (error) {
       if (!(error instanceof AiUnavailableError)) throw error;
       console.warn(`Judge attempt ${attempt} failed`, error.reason);
-      // No budget left: a retry cannot succeed.
-      if (error.reason === "budget") return null;
+      // Overload and timeouts were already retried inside generateStructured; no budget
+      // left means a retry cannot succeed. Only a malformed answer is worth another call.
+      if (error.reason !== "invalid_output") return null;
     }
   }
   return null;

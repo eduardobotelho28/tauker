@@ -37,9 +37,14 @@ export const RATE_LIMITS = {
 export const AI_BUDGET_WINDOW_SECONDS = 60 * 60 * 24;
 
 // AI calls
-export const AI_TIMEOUT_MS = 20_000;
-// One SDK retry for transient provider errors; each wrapper call counts once against the budget.
-export const AI_MAX_RETRIES = 1;
+// Free-tier Gemini sometimes hangs or answers 503: several short attempts beat one long
+// wait. The last attempt uses AI_FALLBACK_MODEL when it differs from the role's model.
+// The guard is fail-open, so it gets a single quick try. Each attempt counts in the budget.
+export const AI_CALL_POLICY = {
+  chat: { attempts: 3, timeoutMs: 10_000 },
+  guard: { attempts: 1, timeoutMs: 6_000 },
+  judge: { attempts: 2, timeoutMs: 30_000 },
+} as const;
 
 // Input guard (deterministic checks)
 /** Same character this many times in a row is treated as keyboard mashing. */
@@ -53,12 +58,12 @@ export const LANGUAGE_DETECTION_MIN_LENGTH = 20;
 export const ASSISTANT_REPLY_MAX_LENGTH = 1200;
 
 // Conversation model
-export const CHAT_MAX_OUTPUT_TOKENS = 300;
+export const CHAT_MAX_OUTPUT_TOKENS = 400;
 export const CHAT_TEMPERATURE = 0.7;
 
 // Judge
-/** Room for 5 scores plus pt-BR feedback with up to 6 corrections. */
-export const JUDGE_MAX_OUTPUT_TOKENS = 2000;
+/** Room for the judge's thinking budget plus 5 scores and pt-BR feedback with up to 6 corrections. */
+export const JUDGE_MAX_OUTPUT_TOKENS = 4000;
 export const JUDGE_TEMPERATURE = 0.2;
 /** One retry when the judge's output is invalid or the call fails. */
 export const JUDGE_MAX_ATTEMPTS = 2;

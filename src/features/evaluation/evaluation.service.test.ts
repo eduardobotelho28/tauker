@@ -167,12 +167,15 @@ describe("evaluateSession", () => {
     expect(repo.insertEvaluation).not.toHaveBeenCalled();
   });
 
-  it("does not retry when the AI budget is spent", async () => {
-    vi.mocked(generateStructured).mockRejectedValue(new AiUnavailableError("budget"));
+  it.each(["budget", "provider", "timeout"] as const)(
+    "does not retry after a %s failure (already retried by generateStructured)",
+    async (reason) => {
+      vi.mocked(generateStructured).mockRejectedValue(new AiUnavailableError(reason));
 
-    await expect(evaluate()).resolves.toEqual({ ok: false, error: "evaluation_failed" });
-    expect(generateStructured).toHaveBeenCalledTimes(1);
-  });
+      await expect(evaluate()).resolves.toEqual({ ok: false, error: "evaluation_failed" });
+      expect(generateStructured).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("can retry a failed evaluation", async () => {
     vi.mocked(sessionRepo.findSessionById).mockResolvedValue(

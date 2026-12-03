@@ -40,6 +40,7 @@ npm run db:generate    # gera migration a partir do schema
 npm run db:migrate     # aplica migrations
 npm run db:studio      # Drizzle Studio
 npm run auth:generate  # regenera o schema do Better Auth
+npm run ai:smoke       # testa prompts contra o provider real (usa o .env e o budget)
 ```
 
 Antes de cada commit: `npm run lint && npm run typecheck && npm run test`.

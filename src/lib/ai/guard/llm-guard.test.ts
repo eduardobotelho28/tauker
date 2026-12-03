@@ -45,7 +45,7 @@ describe("runLlmGuard", () => {
   it("fails open with a warning on invalid output", async () => {
     setMockResponse("guard", "not json");
     await expect(runLlmGuard(input)).resolves.toBeNull();
-    expect(console.warn).toHaveBeenCalledOnce();
+    expect(console.warn).toHaveBeenCalledWith("LLM guard failed, failing open", expect.anything());
   });
 
   it("fails open when the budget is spent", async () => {
@@ -55,6 +55,6 @@ describe("runLlmGuard", () => {
       resetAt: new Date(),
     });
     await expect(runLlmGuard(input)).resolves.toBeNull();
-    expect(console.warn).toHaveBeenCalledOnce();
+    expect(console.warn).toHaveBeenCalledWith("LLM guard failed, failing open", expect.anything());
   });
 });

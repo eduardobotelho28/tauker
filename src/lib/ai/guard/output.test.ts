@@ -33,7 +33,7 @@ describe("validateAssistantReply", () => {
 describe("buildFallbackReply", () => {
   it("keeps the conversation on topic with a question on regular turns", () => {
     const reply = buildFallbackReply({ topic: "Your family", isFinalTurn: false });
-    expect(reply).toContain("Your family");
+    expect(reply).toContain("your family");
     expect(reply.trim().endsWith("?")).toBe(true);
     expect(validateAssistantReply({ text: reply, canary })).toEqual({ ok: true });
   });

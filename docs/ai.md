@@ -17,7 +17,36 @@ O código de domínio não chama o SDK direto. Ele usa os wrappers de `src/lib/a
 - `generateReply(options)`: texto livre, usado na conversa.
 - `generateStructured(schema, options)`: saída validada por um schema Zod, usada no guard e no juiz.
 
-Os dois recebem `system` e `messages` separados (o conteúdo do usuário nunca entra no system prompt), além de `maxOutputTokens` e `temperature`. Cada chamada tem timeout de `AI_TIMEOUT_MS` e até `AI_MAX_RETRIES` retries automáticos do SDK, ambos definidos em `src/config/limits.ts`.
+Os dois recebem `system` e `messages` separados (o conteúdo do usuário nunca entra no system prompt), além de `maxOutputTokens` e `temperature`. Timeout e número de tentativas de cada papel vêm de `AI_CALL_POLICY`, em `src/config/limits.ts` (ver "Modelo reserva"). O retry automático do SDK fica desligado.
+
+### Raciocínio do Gemini e limite de tokens
+
+Os modelos Gemini 3.x "pensam" antes de responder, e esses tokens contam no `maxOutputTokens`. Com um limite curto, o pensamento consome quase tudo e a resposta visível sai cortada no meio. O JSON do juiz também sai cortado e não passa na validação.
+
+Por isso `getProviderOptions(role)`, em `client.ts`, configura o `thinkingLevel` por papel:
+
+- conversa: `minimal`;
+- guard: `minimal`;
+- juiz: `low`, porque a leitura da rubrica melhora com um pouco de raciocínio e o `gemini-3.8-flash` não tem `minimal`.
+
+O nível é usado em vez de um `thinkingBudget` numérico porque o `gemini-3.5-flash-lite` recusa `thinkingBudget: 0` (HTTP 400). Ao trocar de modelo, confira se ele aceita o nível do papel: o modelo da conversa e o do guard precisam ter `minimal`.
+
+Os limites de saída têm folga: 400 tokens na conversa, 200 no guard e 4000 no juiz.
+
+Uma resposta de `generateReply` que termina por limite de tokens (`finishReason: "length"`) nunca é mostrada. Ela vira `AiUnavailableError("invalid_output")`, e a conversa usa a resposta de fallback.
+
+Toda falha é logada com `warn`, com o papel, o motivo e a mensagem do provider (sem prompt e sem chave).
+
+### Testar contra o provider real
+
+`npm run ai:smoke` (`scripts/ai-smoke.mts`) usa o `.env` e o banco no ar, e imprime:
+
+1. uma abertura;
+2. a resposta a um aluno confuso;
+3. o guard numa frase em português;
+4. o juiz numa transcrição curta.
+
+Cada chamada conta no budget. Rode depois de mexer em prompt, modelo ou limite: os testes usam só o mock e não pegam esse tipo de problema.
 
 Qualquer falha vira `AiUnavailableError` com um `reason`:
 
@@ -47,7 +76,7 @@ Esse é o modo usado nos testes e no build de CI. Para mudar a resposta de um pa
 
 Cada chamada a `generateReply` ou `generateStructured` consome uma unidade do budget global antes de chamar o modelo. O contador usa o mesmo rate limiter em Postgres dos endpoints, com a chave `ai:global:YYYY-MM-DD` (dia em UTC) e janela de 24h.
 
-Os retries internos do SDK não consomem budget. Por isso `AI_MAX_RETRIES` é baixo. O retry do juiz por schema inválido é uma chamada nova e consome.
+Cada tentativa consome budget, inclusive o retry do juiz por schema inválido.
 
 O budget protege o free tier: quando acaba, o domínio recebe `AiUnavailableError("budget")` e mostra erro ao usuário. Nada é cobrado nem bloqueado no Google.
 
@@ -96,7 +125,7 @@ Antes de mostrar ou gravar a resposta da conversa, `validateAssistantReply({ tex
 - contiver o canary ou o marcador `INTERNAL-REF`, sem diferenciar maiúsculas;
 - for detectada como outro idioma pelo `tinyld`.
 
-Quando a resposta é rejeitada, ou o modelo está indisponível, o aluno recebe `buildFallbackReply({ topic, isFinalTurn })`: uma frase neutra em inglês. Nos turnos normais ela retoma o tema com uma pergunta; no último, encerra e avisa que o feedback vem a seguir. O fallback passa pela mesma validação nos testes.
+Quando a resposta é rejeitada ou vem cortada, o aluno recebe `buildFallbackReply({ topic, isFinalTurn })`: uma frase natural em inglês ("Sorry, I lost my train of thought…"). Se o modelo estiver indisponível (timeout, provider, budget), a mensagem não é salva e a API responde 503. Nos turnos normais ela retoma o tema com uma pergunta; no último, encerra e avisa que o feedback vem a seguir. O fallback passa pela mesma validação nos testes.
 
 ## Pipeline completo de uma mensagem
 
@@ -152,3 +181,7 @@ O endpoint é idempotente:
 - a tabela `evaluations` tem `session_id` único, e um insert concorrente é ignorado.
 
 Cada avaliação grava o modelo usado (`judge_model`) e o `JUDGE_PROMPT_VERSION`. O `GET /api/sessions/today` inclui a avaliação quando a sessão está `completed`.
+
+## Modelo reserva
+
+Os modelos do free tier do Gemini devolvem 503 ("high demand") ou demoram demais de forma intermitente. Por isso cada papel tem uma política em `AI_CALL_POLICY` (`limits.ts`): várias tentativas curtas em vez de uma longa. A conversa tem 3 tentativas de 10 s, o juiz 2 de 30 s e o guard 1 de 6 s (ele é fail-open, então insistir só atrasaria a resposta). Só erro do provider e timeout geram nova tentativa; cada uma conta no budget diário. A última tentativa usa `AI_FALLBACK_MODEL` (padrão `gemini-3.5-flash-lite`; vazio desliga) quando ele é diferente do modelo do papel; se for igual, repete o próprio modelo. Resposta cortada ou inválida não gera nova tentativa aqui: ela vai para o fallback de texto da sessão ou para o retry do juiz, que só repete em saída inválida. O modelo reserva precisa aceitar `thinkingLevel` `minimal` e `low`. O `judge_model` gravado na avaliação continua sendo o modelo configurado do papel, mesmo quando quem respondeu foi o reserva.

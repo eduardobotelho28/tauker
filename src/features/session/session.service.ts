@@ -124,6 +124,16 @@ type GenerateInput = {
   fallback: string;
 };
 
+/** A truncated or malformed reply is replaced by the fallback; other failures still throw. */
+async function generateReplyOrNull(options: Parameters<typeof generateReply>[0]) {
+  try {
+    return await generateReply(options);
+  } catch (error) {
+    if (error instanceof AiUnavailableError && error.reason === "invalid_output") return null;
+    throw error;
+  }
+}
+
 /** Conversation reply with a fresh canary and output validation. Throws AiUnavailableError. */
 async function generateAssistantText({
   level,
@@ -133,7 +143,7 @@ async function generateAssistantText({
   fallback,
 }: GenerateInput): Promise<string> {
   const canary = randomUUID();
-  const text = await generateReply({
+  const text = await generateReplyOrNull({
     role: "chat",
     system: buildChatSystemPrompt({
       level,
@@ -146,6 +156,7 @@ async function generateAssistantText({
     maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
     temperature: CHAT_TEMPERATURE,
   });
+  if (text === null) return fallback;
   const check = validateAssistantReply({ text, canary });
   if (!check.ok) {
     console.warn("Assistant reply rejected, using fallback", check.reason);

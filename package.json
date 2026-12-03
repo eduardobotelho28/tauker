@@ -17,7 +17,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "auth:generate": "auth generate --config auth.cli.ts --output src/lib/db/schema/auth.ts"
+    "auth:generate": "auth generate --config auth.cli.ts --output src/lib/db/schema/auth.ts",
+    "ai:smoke": "node --env-file=.env --conditions=react-server --import tsx scripts/ai-smoke.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.130",
@@ -45,6 +46,7 @@
     "eslint-config-prettier": "^10.1.9",
     "jsdom": "^29.1.1",
     "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

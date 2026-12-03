@@ -17,7 +17,7 @@ describe("buildChatSystemPrompt", () => {
 
   it("asks for a question on regular turns", () => {
     const prompt = buildChatSystemPrompt({ ...base, level: "beginner" });
-    expect(prompt).toContain("End your reply with one question");
+    expect(prompt).toContain("End your reply with exactly one follow-up question");
     expect(prompt).not.toContain("Do NOT ask a question");
   });
 

@@ -192,7 +192,7 @@ describe("startSession", () => {
     await start();
 
     const content = vi.mocked(repo.insertMessage).mock.calls[0]?.[0].content;
-    expect(content).toMatch(/^Hi! Today let's talk about/);
+    expect(content).toMatch(/^Hi there! Today let's chat about/);
   });
 });
 
@@ -403,7 +403,18 @@ describe("sendMessage", () => {
 
     const result = await send();
 
-    expect(result.ok && result.data.assistantMessage.content).toMatch(/^That's interesting!/);
+    expect(result.ok && result.data.assistantMessage.content).toMatch(
+      /^Sorry, I lost my train of thought/,
+    );
+  });
+
+  it("uses the fallback reply when the model reply is truncated", async () => {
+    vi.mocked(generateReply).mockRejectedValue(new AiUnavailableError("invalid_output"));
+
+    const result = await send();
+
+    expect(result.ok && result.data.assistantMessage.content).toMatch(/^Sorry, I lost/);
+    expect(repo.updateActiveSession).toHaveBeenCalled();
   });
 
   it("does not consume the turn when the AI is unavailable", async () => {
