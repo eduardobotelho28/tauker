@@ -401,7 +401,7 @@ Depende de: B15
   - `evaluation.rules.ts`: `computeOverall(scores)` (média, 1 casa decimal), `scoreTone(score)` (`good` | `medium` | `low`), `filterCorrections` (descarta correções cujo `original` não aparece nas mensagens do aluno).
   - **DONE:** testes cobrindo arredondamento e filtro.
 
-- [ ] **T17.4 — Service e endpoint**
+- [x] **T17.4 — Service e endpoint**
   - `POST /api/sessions/:id/evaluation` (idempotente): dono → rate limit → status deve ser `evaluating` ou `evaluation_failed` (se já `completed`, retorna a avaliação existente) → chama juiz (temperatura baixa) → valida → 1 retry → salva avaliação e marca `completed`; falhou → `evaluation_failed`.
   - **DONE:** testes do service: sucesso, idempotência, retry com sucesso, falha dupla, sessão em status errado.
 

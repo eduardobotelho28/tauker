@@ -55,3 +55,10 @@ export const ASSISTANT_REPLY_MAX_LENGTH = 1200;
 // Conversation model
 export const CHAT_MAX_OUTPUT_TOKENS = 300;
 export const CHAT_TEMPERATURE = 0.7;
+
+// Judge
+/** Room for 5 scores plus pt-BR feedback with up to 6 corrections. */
+export const JUDGE_MAX_OUTPUT_TOKENS = 2000;
+export const JUDGE_TEMPERATURE = 0.2;
+/** One retry when the judge's output is invalid or the call fails. */
+export const JUDGE_MAX_ATTEMPTS = 2;

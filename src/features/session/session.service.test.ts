@@ -4,6 +4,7 @@ import type { Message, PracticeSession } from "@/lib/db/schema";
 import type { Requester } from "@/lib/identity/requester";
 import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
 import * as repo from "./session.repository";
+import { findEvaluationBySessionId } from "@/features/evaluation/evaluation.repository";
 import { checkUserInput } from "@/lib/ai/guard";
 import { getTodayState, sendMessage, startSession } from "./session.service";
 
@@ -24,6 +25,9 @@ vi.mock("./session.repository", () => ({
   insertModerationEvent: vi.fn(),
 }));
 vi.mock("@/lib/ai/guard", () => ({ checkUserInput: vi.fn() }));
+vi.mock("@/features/evaluation/evaluation.repository", () => ({
+  findEvaluationBySessionId: vi.fn(),
+}));
 vi.mock("@/lib/rate-limit/rate-limit", () => ({ consumeRateLimit: vi.fn() }));
 vi.mock("@/lib/ai/generate", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/ai/generate")>();
@@ -225,6 +229,28 @@ describe("getTodayState", () => {
       expect(repo.updateSession).not.toHaveBeenCalled();
     },
   );
+
+  it("includes the evaluation of a completed session", async () => {
+    vi.mocked(repo.findLatestOwnSession).mockResolvedValue(session({ status: "completed" }));
+    vi.mocked(findEvaluationBySessionId).mockResolvedValue({
+      id: "e1",
+      sessionId: session().id,
+      grammar: 7,
+      vocabulary: 6,
+      coherence: 8,
+      engagement: 9,
+      spelling: 7,
+      overall: 7.4,
+      feedback: { corrections: [], strengths: ["a"], improvements: ["b"], summary: "c" },
+      judgeModel: "mock-judge",
+      promptVersion: "judge-v1",
+      createdAt: NOW,
+    });
+
+    const result = await today();
+
+    expect(result.evaluation).toMatchObject({ overall: 7.4, scores: { grammar: 7 } });
+  });
 
   it("expires an active session from a previous day and stores the new status", async () => {
     vi.mocked(repo.findLatestOwnSession).mockResolvedValue(

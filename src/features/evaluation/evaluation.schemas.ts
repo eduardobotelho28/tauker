@@ -25,3 +25,22 @@ export type Criterion = (typeof CRITERIA)[number];
 export type Correction = z.infer<typeof correctionSchema>;
 export type EvaluationFeedback = z.infer<typeof evaluationFeedbackSchema>;
 export type Scores = Record<Criterion, number>;
+
+const scoreSchema = z.int().min(0).max(10);
+
+export const scoresSchema = z.object({
+  grammar: scoreSchema,
+  vocabulary: scoreSchema,
+  coherence: scoreSchema,
+  engagement: scoreSchema,
+  spelling: scoreSchema,
+});
+
+export const evaluationDtoSchema = z.object({
+  scores: scoresSchema,
+  overall: z.number().min(0).max(10),
+  feedback: evaluationFeedbackSchema,
+  createdAt: z.iso.datetime(),
+});
+
+export type EvaluationDto = z.infer<typeof evaluationDtoSchema>;

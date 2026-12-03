@@ -19,7 +19,14 @@ const DEFAULT_MOCK_RESPONSES: Record<ModelRole, string> = {
     isInjectionAttempt: false,
     isAbusive: false,
   }),
-  judge: "{}",
+  judge: JSON.stringify({
+    scores: { grammar: 7, vocabulary: 7, coherence: 8, engagement: 8, spelling: 7 },
+    corrections: [],
+    strengths: ["Você manteve a conversa e respondeu ao que foi perguntado."],
+    improvements: ["Tente desenvolver mais as respostas, com exemplos."],
+    summary:
+      "Avaliação simulada (AI_PROVIDER=mock). Com um provider real, aqui vem o feedback do professor.",
+  }),
 };
 
 let mockResponses = { ...DEFAULT_MOCK_RESPONSES };
@@ -47,8 +54,10 @@ function createMockModel(role: ModelRole): LanguageModel {
   });
 }
 
-function modelIdFor(role: ModelRole): string {
+/** Model id recorded with results (e.g. the judge on each evaluation). */
+export function modelIdFor(role: ModelRole): string {
   const env = getEnv();
+  if (env.AI_PROVIDER === "mock") return `mock-${role}`;
   if (role === "chat") return env.AI_CHAT_MODEL;
   if (role === "guard") return env.AI_GUARD_MODEL;
   return env.AI_JUDGE_MODEL;

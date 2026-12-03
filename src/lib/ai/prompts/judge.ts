@@ -1,7 +1,8 @@
-import { z } from "zod";
+import type { z } from "zod";
 import {
   evaluationFeedbackSchema,
   MAX_CORRECTIONS,
+  scoresSchema,
 } from "@/features/evaluation/evaluation.schemas";
 import type { Message } from "@/lib/db/schema";
 import type { Level } from "./levels";
@@ -9,17 +10,7 @@ import type { Level } from "./levels";
 /** Stored on the evaluation; bump when the judge prompt or rubric changes. */
 export const JUDGE_PROMPT_VERSION = "judge-v1";
 
-const scoreSchema = z.int().min(0).max(10);
-
-export const judgeOutputSchema = evaluationFeedbackSchema.extend({
-  scores: z.object({
-    grammar: scoreSchema,
-    vocabulary: scoreSchema,
-    coherence: scoreSchema,
-    engagement: scoreSchema,
-    spelling: scoreSchema,
-  }),
-});
+export const judgeOutputSchema = evaluationFeedbackSchema.extend({ scores: scoresSchema });
 
 export type JudgeOutput = z.infer<typeof judgeOutputSchema>;
 
