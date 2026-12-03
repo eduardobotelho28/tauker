@@ -40,3 +40,10 @@ export const AI_BUDGET_WINDOW_SECONDS = 60 * 60 * 24;
 export const AI_TIMEOUT_MS = 20_000;
 // One SDK retry for transient provider errors; each wrapper call counts once against the budget.
 export const AI_MAX_RETRIES = 1;
+
+// Input guard (deterministic checks)
+/** Same character this many times in a row is treated as keyboard mashing. */
+export const MAX_REPEATED_CHAR_RUN = 6;
+export const MAX_URLS_PER_MESSAGE = 1;
+/** Below this length, local language detection is unreliable; the LLM guard decides. */
+export const LANGUAGE_DETECTION_MIN_LENGTH = 20;

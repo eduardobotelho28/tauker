@@ -294,7 +294,7 @@ Depende de: B09, B11
 
 Depende de: B12
 
-- [ ] **T13.1 — Checagens determinísticas**
+- [x] **T13.1 — Checagens determinísticas**
   - `guard/deterministic.ts`: tamanho mín./máx., vazio após trim, caractere repetido excessivo, só símbolos/números, URL em excesso. Retorna `{ ok: true } | { ok: false, reason }`.
   - **DONE:** testes com casos válidos e cada motivo de rejeição.
 
