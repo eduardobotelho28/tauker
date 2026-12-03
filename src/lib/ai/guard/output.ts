@@ -34,12 +34,12 @@ export function buildFallbackReply({
   isFinalTurn: boolean;
 }): string {
   if (isFinalTurn) {
-    return "Thank you for this nice conversation! Your feedback is coming next.";
+    return "Thanks so much for chatting with me today! Your teacher's feedback is coming next.";
   }
-  return `That's interesting! Let's keep talking about "${topic}". Could you tell me a little more?`;
+  return `Sorry, I lost my train of thought for a second! Could you tell me a bit more about ${topic.toLowerCase()}?`;
 }
 
 /** Safe opening used when the model's opening message is rejected. */
 export function buildFallbackOpening(topic: string): string {
-  return `Hi! Today let's talk about "${topic}". What can you tell me about it?`;
+  return `Hi there! Today let's chat about ${topic.toLowerCase()}. What comes to your mind first when you think about it?`;
 }
