@@ -321,7 +321,7 @@ Depende de: B12
   - `buildFallbackReply({ topic, isFinalTurn })` em inglês, neutra.
   - **DONE:** testes de cada motivo e do fallback.
 
-- [ ] **T14.2 — Documentar**
+- [x] **T14.2 — Documentar**
   - `docs/ai.md`: pipeline completo de entrada e saída, defesas de prompt injection, decisão fail-open do guard e o porquê.
   - **DONE:** doc atualizada.
 

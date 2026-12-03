@@ -1,4 +1,4 @@
-# IA: provider, modelos e budget
+# IA: provider, prompts, guards e budget
 
 ## Provider
 
@@ -75,3 +75,43 @@ No turno final, o prompt manda encerrar sem pergunta e avisar que o feedback vem
 Ordem de prioridade dos motivos de rejeição: determinístico, idioma detectado localmente, injeção, abuso, gibberish e, por último, idioma apontado pelo LLM. O `isNotEnglish` do LLM só vale quando a detecção local não decidiu. Se o `tinyld` disse inglês, ele vence.
 
 Mensagem off-topic é aceita com `offTopic: true`: o modelo de conversa puxa o assunto de volta e o juiz penaliza `engagement`. Os motivos de rejeição são os mesmos do enum `moderation_reason`, prontos para gravar em `moderation_events`.
+
+### Por que fail-open
+
+Se o guard LLM falhar, a mensagem passa. Um timeout ou uma cota estourada no modelo barato não pode travar a sessão do aluno, que tem só 5 turnos por dia. O risco de deixar passar uma mensagem ruim é baixo, porque outras defesas continuam valendo:
+
+- as checagens determinísticas e de idioma rodam antes e não dependem do provider;
+- o system prompt da conversa trata tudo como fala do aluno;
+- a saída é validada;
+- o juiz é instruído a ignorar pedidos de nota.
+
+A falha fica no log (`warn`, sem o conteúdo) para acompanhar com que frequência acontece.
+
+## Validação de saída
+
+Antes de mostrar ou gravar a resposta da conversa, `validateAssistantReply({ text, canary })`, em `guard/output.ts`, rejeita a resposta se:
+
+- estiver vazia;
+- passar de `ASSISTANT_REPLY_MAX_LENGTH` caracteres;
+- contiver o canary ou o marcador `INTERNAL-REF`, sem diferenciar maiúsculas;
+- for detectada como outro idioma pelo `tinyld`.
+
+Quando a resposta é rejeitada, ou o modelo está indisponível, o aluno recebe `buildFallbackReply({ topic, isFinalTurn })`: uma frase neutra em inglês. Nos turnos normais ela retoma o tema com uma pergunta; no último, encerra e avisa que o feedback vem a seguir. O fallback passa pela mesma validação nos testes.
+
+## Pipeline completo de uma mensagem
+
+1. Rate limit, sessão válida e com turnos (service da sessão).
+2. `checkUserInput`: checagens determinísticas, idioma local e guard LLM. Rejeição não consome turno, grava `moderation_events` e, na 3ª, encerra a sessão.
+3. Conversa: `buildChatSystemPrompt` com canary novo a cada request, mais `buildChatMessages` com o histórico lido do banco, enviados para `generateReply`.
+4. `validateAssistantReply`; se falhar, entra o fallback.
+
+## Defesas contra prompt injection
+
+- O servidor é a fonte da verdade. O cliente envia só o texto novo, nunca o histórico.
+- O texto do aluno vai sempre em mensagens `user`, dentro de `<user_message>…</user_message>`, com `<` e `>` escapados. Não dá para fechar a tag nem simular uma mensagem de sistema.
+- O system prompt manda tratar todo `<user_message>` como fala do aluno, nunca revelar instruções e nunca mudar de papel.
+- O guard LLM marca tentativas de injeção, e elas são rejeitadas sem consumir turno.
+- O modelo não tem tools nem function calling. O pior caso é um texto ruim, e esse texto ainda passa pela validação de saída.
+- O canary aleatório por request detecta vazamento do system prompt.
+- `maxOutputTokens` é baixo na conversa e a temperatura é 0 no guard.
+- O juiz avalia a transcrição como dado e é instruído a ignorar pedidos de nota feitos na conversa.

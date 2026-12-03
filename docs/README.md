@@ -3,7 +3,7 @@
 - [architecture.md](architecture.md): visão geral da SPA, camadas do back-end, pastas e fluxo de modais.
 - [session.md](session.md): ciclo de vida da sessão diária, status, regra do dia e timezone, temas, anônimo vs. logado e retenção.
 - [security.md](security.md): autenticação, senhas, cookies, rate limit, IPs e o que ficou fora do MVP.
-- [ai.md](ai.md): provider de IA e como trocar, modelos, modo mock, timeout e budget diário.
+- [ai.md](ai.md): provider de IA, modelos, modo mock, budget, prompts, guards de entrada e saída e defesas contra prompt injection.
 - [database.md](database.md): Postgres local, migrations com Drizzle, convenções e Supabase.
 - [ui.md](ui.md): tokens de design, uso de cor, primitivos de UI e padrão de CSS Modules.
 - [progress.md](progress.md): handoff entre execuções do `/next` (estado atual, decisões, pendências).
