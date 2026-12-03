@@ -20,6 +20,8 @@
     "auth:generate": "auth generate --config auth.cli.ts --output src/lib/db/schema/auth.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.130",
+    "ai": "^7.0.188",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",

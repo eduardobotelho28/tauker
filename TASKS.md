@@ -261,7 +261,7 @@ Depende de: B07, B09
 
 Depende de: B03
 
-- [ ] **T11.1 — Cliente**
+- [x] **T11.1 — Cliente**
   - Instalar `ai` e `@ai-sdk/google`. Conferir na documentação os modelos Gemini disponíveis no free tier e ajustar os defaults do `.env.example` (`AI_CHAT_MODEL`, `AI_GUARD_MODEL` mais barato, `AI_JUDGE_MODEL`).
   - `src/lib/ai/client.ts` (`server-only`): `getModel('chat' | 'guard' | 'judge')` resolvido por `AI_PROVIDER`. `mock` usa os modelos de teste do AI SDK com respostas determinísticas configuráveis.
   - Wrappers finos `generateReply(...)` e `generateStructured(schema, ...)` com timeout, `maxOutputTokens` e consumo do budget global; erros do provider viram um erro de domínio `AiUnavailableError`.
