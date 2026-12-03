@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B13 · feat/ai-input-guard
+- Bloco: B14 · feat/ai-output-guard
 - Data: 2026-12-03
-- Feito: checagens determinísticas, detecção de idioma com `tinyld`, guard LLM (`prompts/guard.ts` + `guard/llm-guard.ts`, fail-open) e `decide` puro; `checkUserInput` orquestra tudo com curto-circuito. Seção do guard no `docs/ai.md`.
-- Não feito / adiado: nada. O prompt do guard ainda não foi testado contra o Gemini real (fica para o `npm run eval`).
-- Verificar no PR: o texto do prompt do guard em `src/lib/ai/prompts/guard.ts`.
+- Feito: `validateAssistantReply` (vazio, tamanho, canary, idioma) e `buildFallbackReply` em `guard/output.ts`; `docs/ai.md` com o pipeline completo, a justificativa do fail-open e as defesas contra prompt injection.
+- Não feito / adiado: nada.
+- Verificar no PR: leitura do `docs/ai.md`.
 
 ## Próximo
 
-- Bloco: B14 · feat/ai-output-guard
-- Atenção: `checkUserInput` devolve `{ action: "reject", reason }` com `reason` do enum `moderation_reason`; gravar o evento e contar a rejeição é trabalho do service da sessão. O mock do guard já inclui `isNotEnglish`.
+- Bloco: B15 · feat/session-api
+- Atenção: o service de mensagem junta tudo: `checkUserInput` → `buildChatSystemPrompt` (canary novo por request, ex.: `randomUUID()`) + `buildChatMessages` → `generateReply` → `validateAssistantReply`; em `AiUnavailableError` ou saída inválida, usar `buildFallbackReply`.
 
 ## Decisões
 
@@ -68,6 +68,10 @@
 - 2026-12-03 · Mapeamento determinístico → `moderation_reason`: vazio/curto `too_short`, longo `too_long`, caractere repetido `repetition`, sem letras `gibberish`, mais de 1 URL `spam`. Limites (`MAX_REPEATED_CHAR_RUN = 6`, `MAX_URLS_PER_MESSAGE = 1`, `LANGUAGE_DETECTION_MIN_LENGTH = 20`) em `limits.ts`.
 - 2026-12-03 · Prioridade da rejeição: injeção > abuso > gibberish > idioma (LLM) — grava o motivo mais grave.
 - 2026-12-03 · Guard fail-open também quando o budget acaba — a chamada de conversa seguinte falha de qualquer forma e devolve o erro certo.
+
+- 2026-12-03 · `ASSISTANT_REPLY_MAX_LENGTH = 1200` em `limits.ts` — folga sobre 2–4 frases; acima disso a resposta é descartada.
+- 2026-12-03 · Validação de saída também rejeita o marcador `INTERNAL-REF` (sem o canary) — pega vazamento parcial do prompt.
+- 2026-12-03 · Motivos de rejeição da saída (`empty`, `too_long`, `canary_leak`, `not_english`) são um tipo próprio, fora do enum `moderation_reason` — não são moderação do aluno.
 
 ## Pendências e dúvidas em aberto
 

@@ -47,3 +47,7 @@ export const MAX_REPEATED_CHAR_RUN = 6;
 export const MAX_URLS_PER_MESSAGE = 1;
 /** Below this length, local language detection is unreliable; the LLM guard decides. */
 export const LANGUAGE_DETECTION_MIN_LENGTH = 20;
+
+// Output guard
+/** Assistant replies longer than this are discarded (prompt asks for 2-4 sentences). */
+export const ASSISTANT_REPLY_MAX_LENGTH = 1200;
