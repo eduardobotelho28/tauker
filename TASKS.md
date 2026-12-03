@@ -333,7 +333,7 @@ Depende de: B12
 
 Depende de: B10, B13, B14
 
-- [ ] **T15.1 — Repository**
+- [x] **T15.1 — Repository**
   - `session.repository.ts`: buscar sessão do dia por requester, última sessão iniciada, últimos temas do usuário, criar sessão, inserir mensagem, listar mensagens, atualizar status/turnos/rejeições, inserir `moderation_events`.
   - **DONE:** funções tipadas, sem regra de negócio; usadas pelo service.
 

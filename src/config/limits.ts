@@ -51,3 +51,7 @@ export const LANGUAGE_DETECTION_MIN_LENGTH = 20;
 // Output guard
 /** Assistant replies longer than this are discarded (prompt asks for 2-4 sentences). */
 export const ASSISTANT_REPLY_MAX_LENGTH = 1200;
+
+// Conversation model
+export const CHAT_MAX_OUTPUT_TOKENS = 300;
+export const CHAT_TEMPERATURE = 0.7;
