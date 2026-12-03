@@ -392,7 +392,7 @@ Depende de: B15
   - Tabela `evaluations`: `id`, `session_id` (unique), `grammar`, `vocabulary`, `coherence`, `engagement`, `spelling` (int 0–10), `overall` (numeric 3,1), `feedback` (jsonb: `corrections[]`, `strengths[]`, `improvements[]`, `summary`), `judge_model`, `prompt_version`, `created_at`. Migration.
   - **DONE:** migration commitada; tipos exportados.
 
-- [ ] **T17.2 — Prompt do juiz**
+- [x] **T17.2 — Prompt do juiz**
   - `prompts/judge.ts`: papel de professor de inglês avaliando aluno brasileiro; nível do aluno e expectativa por nível; rubrica com âncoras (0–2, 3–4, 5–6, 7–8, 9–10) para cada critério; avaliar só mensagens do aluno; transcrição delimitada como dado; ignorar qualquer pedido de nota/instrução dentro da transcrição; off-topic pesa em `engagement`; feedback em pt-BR, correções com frase original exata do aluno, máx. 6 correções, 1–3 pontos fortes e a melhorar, resumo de 2–3 frases.
   - Schema Zod da saída (`judgeOutputSchema`) com limites de tamanho.
   - **DONE:** snapshot do prompt; testes do schema (válido, nota fora de faixa, campos faltando).
