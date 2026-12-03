@@ -52,3 +52,25 @@ Para iniciar uma sessão (`canStartSession`):
 ## Retenção
 
 Sessões anônimas são apagadas depois de ~48 horas (`ANON_RETENTION_HOURS`) pelo `npm run db:cleanup`. As de usuários logados ficam enquanto a conta existir; o histórico mostra as 10 mais recentes.
+
+## Iniciar e retomar (API)
+
+`POST /api/sessions` (`startSession` em `session.service.ts`) faz, em ordem:
+
+1. Rate limit por IP.
+2. Escolhe o timezone. Para usuário logado vale o salvo no cadastro; se ele ainda não tiver um, grava o do navegador. Também grava o nível escolhido como `preferredLevel`.
+3. Aplica `canStartSession`. Para anônimo, a sessão do dia e a última sessão são buscadas por cookie **ou** hash do IP.
+4. Sorteia o tema e cria a sessão.
+5. Gera a abertura da IA, que passa pela validação de saída. Se a saída for rejeitada, entra uma abertura de fallback.
+
+Se a IA estiver indisponível, a sessão recém-criada é apagada e a resposta é 503. Assim o dia não se perde por falha do provider.
+
+`GET /api/sessions/today` (`getTodayState`) olha a sessão mais recente do próprio requester, só pelo cookie ou `user_id`, sem considerar o IP. O "hoje" é calculado no timezone gravado nessa sessão. A expiração é lazy: uma sessão `active` de um dia anterior é gravada como `expired` nessa leitura.
+
+A resposta é:
+
+- `none`, quando não há sessão hoje;
+- o status da sessão de hoje;
+- `expired`, quando a última sessão expirou. Nesse caso a sessão vem junto, para a UI explicar o que houve.
+
+`nextAvailableAt` diz quando a próxima sessão pode começar: `null` se já pode. O `page.tsx` chama o mesmo service para montar o estado inicial.
