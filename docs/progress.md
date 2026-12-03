@@ -18,6 +18,8 @@
 
 ## Decisões
 
+- 2026-12-03 · Modelo reserva `AI_FALLBACK_MODEL` (padrão `gemini-3.5-flash-lite`), tentado uma vez em 503/timeout — o free tier do Gemini dava 503 com frequência. `.env.example` passa a usar o flash-lite na conversa.
+
 - 2026-11-30 · `AGENTS.md` (gerado pelo `next dev` 16) fica commitado — o `next dev` o recria a cada execução e sujaria o working tree.
 - 2026-11-30 · Mantidos `cacheComponents` e `partialPrefetching` do template do Next 16 — são o padrão atual do create-next-app.
 - 2026-11-30 · `@types/node` em `^22` (template vinha com `^20`) — alinha com Node 22 e resolve peer do Vitest 5.
@@ -117,13 +119,13 @@
 
 ## Pendências e dúvidas em aberto
 
-- `gemini-3.6-flash` deu 503 ("high demand") de forma intermitente no free tier durante os testes — avaliar um modelo reserva para 503 e timeout (proposto ao Eduardo, ainda sem decisão).
-
 - Duas requisições simultâneas de início podem criar duas sessões no mesmo dia (sem índice único). O risco é baixo com o rate limit, mas dá para fechar com um índice único parcial depois.
 - `npm audit`: 4 moderadas no esbuild antigo puxado pelo `drizzle-kit` (só dev, afeta o dev server do esbuild, que não usamos) — reavaliar quando o drizzle-kit atualizar.
 - No Windows, o Vitest falha se o terminal estiver em `c:\` minúsculo (padrão do VS Code). Rodar a partir de `C:\` — documentado no README.
 
 ## Ações manuais necessárias
+
+- Opcional: `AI_FALLBACK_MODEL` no `.env` (sem ela, o padrão é `gemini-3.5-flash-lite`). Recomendado `AI_CHAT_MODEL=gemini-3.5-flash-lite`.
 
 - `npm install` (deps novas: `ai`, `@ai-sdk/google`, `tinyld`).
 - No `.env` local, atualizar `AI_CHAT_MODEL`, `AI_GUARD_MODEL` e `AI_JUDGE_MODEL` conforme o `.env.example` (só se usar `AI_PROVIDER=google`).

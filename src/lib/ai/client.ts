@@ -86,6 +86,18 @@ export function modelIdFor(role: ModelRole): string {
   return env.AI_JUDGE_MODEL;
 }
 
+/**
+ * Model tried once when the role's model is overloaded or times out. Null under mock,
+ * when disabled, or when it is the role's own model (retrying it would not help).
+ */
+export function getFallbackModel(role: ModelRole): LanguageModel | null {
+  const env = getEnv();
+  const fallbackId = env.AI_FALLBACK_MODEL;
+  if (env.AI_PROVIDER === "mock" || !fallbackId || fallbackId === modelIdFor(role)) return null;
+  const google = createGoogleGenerativeAI({ apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY });
+  return google(fallbackId);
+}
+
 export function getModel(role: ModelRole): LanguageModel {
   const env = getEnv();
   switch (env.AI_PROVIDER) {

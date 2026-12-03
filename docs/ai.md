@@ -181,3 +181,7 @@ O endpoint é idempotente:
 - a tabela `evaluations` tem `session_id` único, e um insert concorrente é ignorado.
 
 Cada avaliação grava o modelo usado (`judge_model`) e o `JUDGE_PROMPT_VERSION`. O `GET /api/sessions/today` inclui a avaliação quando a sessão está `completed`.
+
+## Modelo reserva
+
+Os modelos do free tier do Gemini devolvem 503 ("high demand") de forma intermitente. Quando a chamada de um papel falha por erro do provider ou por timeout, `generate.ts` tenta uma única vez com `AI_FALLBACK_MODEL` (padrão `gemini-3.5-flash-lite`; vazio desliga). Essa segunda chamada também conta no budget diário. Resposta cortada ou inválida não aciona o reserva: ela continua indo para o fallback de texto da sessão ou para o retry do juiz. O modelo reserva precisa aceitar `thinkingLevel` `minimal` e `low`. O `judge_model` gravado na avaliação continua sendo o modelo configurado do papel, mesmo quando quem respondeu foi o reserva.

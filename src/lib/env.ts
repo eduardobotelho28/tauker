@@ -15,6 +15,11 @@ export const envSchema = z
     AI_CHAT_MODEL: z.string().min(1),
     AI_GUARD_MODEL: z.string().min(1),
     AI_JUDGE_MODEL: z.string().min(1),
+    // Tried once when the role's model is overloaded (503) or times out. Empty disables it.
+    AI_FALLBACK_MODEL: z.preprocess(
+      (value) => (value === undefined ? "gemini-3.5-flash-lite" : value === "" ? undefined : value),
+      z.string().optional(),
+    ),
     AI_DAILY_CALL_BUDGET: z.coerce.number().int().positive(),
     IP_HASH_SALT: z.string().min(16),
     CRON_SECRET: z.string().min(16),

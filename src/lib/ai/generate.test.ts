@@ -2,7 +2,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
-import { getModel, resetMockResponses, setMockResponse } from "./client";
+import { getFallbackModel, getModel, resetMockResponses, setMockResponse } from "./client";
 import { AiUnavailableError, generateReply, generateStructured } from "./generate";
 
 vi.mock("@/lib/env", () => ({
@@ -19,7 +19,11 @@ vi.mock("@/lib/rate-limit/rate-limit", () => ({ consumeRateLimit: vi.fn() }));
 
 vi.mock("./client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./client")>();
-  return { ...actual, getModel: vi.fn(actual.getModel) };
+  return {
+    ...actual,
+    getModel: vi.fn(actual.getModel),
+    getFallbackModel: vi.fn(() => null),
+  };
 });
 
 const actualClient = await vi.importActual<typeof import("./client")>("./client");
@@ -127,5 +131,33 @@ describe("generateStructured", () => {
     await expect(generateStructured(schema, { ...options, role: "judge" })).rejects.toMatchObject({
       reason: "invalid_output",
     });
+  });
+});
+
+describe("fallback model", () => {
+  it("answers with the fallback model when the main one fails", async () => {
+    vi.mocked(getModel).mockReturnValue(failingModel());
+    vi.mocked(getFallbackModel).mockReturnValue(actualClient.getModel("chat"));
+
+    await expect(generateReply(options)).resolves.toBe(
+      "That sounds interesting! Can you tell me a bit more about it?",
+    );
+    expect(consumeRateLimit).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not use the fallback for a truncated reply", async () => {
+    vi.mocked(getModel).mockReturnValue(truncatedModel());
+    const fallback = actualClient.getModel("chat");
+    vi.mocked(getFallbackModel).mockReturnValue(fallback);
+
+    await expect(generateReply(options)).rejects.toMatchObject({ reason: "invalid_output" });
+    expect(consumeRateLimit).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports the fallback's failure when both fail", async () => {
+    vi.mocked(getModel).mockReturnValue(failingModel());
+    vi.mocked(getFallbackModel).mockReturnValue(failingModel());
+
+    await expect(generateReply(options)).rejects.toBeInstanceOf(AiUnavailableError);
   });
 });

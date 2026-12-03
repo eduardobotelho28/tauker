@@ -1,11 +1,11 @@
 import "server-only";
-import { generateText, Output, type ModelMessage } from "ai";
+import { generateText, Output, type LanguageModel, type ModelMessage } from "ai";
 import type { z } from "zod";
 import { AI_BUDGET_WINDOW_SECONDS, AI_MAX_RETRIES, AI_TIMEOUT_MS } from "@/config/limits";
 import { getEnv } from "@/lib/env";
 import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
 import { rateLimitKeys } from "@/lib/rate-limit/rate-limit.rules";
-import { getModel, getProviderOptions, type ModelRole } from "./client";
+import { getFallbackModel, getModel, getProviderOptions, type ModelRole } from "./client";
 
 export type AiFailureReason = "budget" | "timeout" | "provider" | "invalid_output";
 
@@ -67,16 +67,12 @@ function toAiError(error: unknown, role: ModelRole): AiUnavailableError {
   return aiError;
 }
 
-function callSettings({
-  role,
-  system,
-  messages,
-  maxOutputTokens,
-  temperature,
-  timeoutMs,
-}: CallOptions) {
+function callSettings(
+  model: LanguageModel,
+  { role, system, messages, maxOutputTokens, temperature, timeoutMs }: CallOptions,
+) {
   return {
-    model: getModel(role),
+    model,
     providerOptions: getProviderOptions(role),
     system,
     messages,
@@ -87,11 +83,34 @@ function callSettings({
   };
 }
 
-/** Plain text reply (conversation). */
-export async function generateReply(options: CallOptions): Promise<string> {
+/**
+ * Runs `call` with the role's model; if the provider is overloaded or times out, tries the
+ * fallback model once (free-tier Gemini models return 503 "high demand" intermittently).
+ */
+async function withFallback<T>(
+  role: ModelRole,
+  call: (model: LanguageModel) => Promise<T>,
+): Promise<T> {
   await consumeBudget();
   try {
-    const result = await generateText(callSettings(options));
+    return await call(getModel(role));
+  } catch (error) {
+    const aiError = toAiError(error, role);
+    const fallback = getFallbackModel(role);
+    if (!fallback || aiError.reason === "invalid_output") throw aiError;
+    await consumeBudget();
+    try {
+      return await call(fallback);
+    } catch (fallbackError) {
+      throw toAiError(fallbackError, role);
+    }
+  }
+}
+
+/** Plain text reply (conversation). */
+export async function generateReply(options: CallOptions): Promise<string> {
+  return withFallback(options.role, async (model) => {
+    const result = await generateText(callSettings(model, options));
     // A reply cut by the token limit reads as broken English: never show it.
     if (result.finishReason === "length") {
       throw new AiUnavailableError("invalid_output", {
@@ -99,9 +118,7 @@ export async function generateReply(options: CallOptions): Promise<string> {
       });
     }
     return result.text;
-  } catch (error) {
-    throw toAiError(error, options.role);
-  }
+  });
 }
 
 /** Structured output validated against `schema` (guard, judge). */
@@ -109,15 +126,12 @@ export async function generateStructured<Schema extends z.ZodType>(
   schema: Schema,
   options: CallOptions,
 ): Promise<z.infer<Schema>> {
-  await consumeBudget();
-  try {
+  return withFallback(options.role, async (model) => {
     const result = await generateText({
-      ...callSettings(options),
+      ...callSettings(model, options),
       output: Output.object({ schema }),
     });
     // Re-parse so the return type comes from the Zod schema itself (the SDK types it loosely).
     return schema.parse(result.output);
-  } catch (error) {
-    throw toAiError(error, options.role);
-  }
+  });
 }
