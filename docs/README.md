@@ -1,5 +1,6 @@
 # Documentação
 
+- [api.md](api.md): endpoints, payloads e códigos de erro.
 - [architecture.md](architecture.md): visão geral da SPA, camadas do back-end, pastas e fluxo de modais.
 - [session.md](session.md): ciclo de vida da sessão diária, status, regra do dia e timezone, temas, anônimo vs. logado e retenção.
 - [security.md](security.md): autenticação, senhas, cookies, rate limit, IPs e o que ficou fora do MVP.
