@@ -44,7 +44,7 @@ O `timezone` é um nome IANA, vindo do navegador. Para usuário logado, vale o t
   "session": {
     "id": "uuid",
     "level": "beginner",
-    "topic": { "id": "family", "label": "Sua família" },
+    "topic": { "id": "family", "title": "Your family", "label": "Sua família" },
     "status": "active",
     "userTurns": 0,
     "maxTurns": 5,

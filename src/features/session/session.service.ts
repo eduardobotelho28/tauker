@@ -65,7 +65,7 @@ export function toSessionDto(session: PracticeSession, status = session.status):
   return {
     id: session.id,
     level: session.level,
-    topic: { id: topic.id, label: topic.labelPt },
+    topic: { id: topic.id, title: topic.title, label: topic.labelPt },
     status,
     userTurns: session.userTurns,
     maxTurns: MAX_USER_TURNS,

@@ -11,6 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { DIFFICULTIES } from "@/features/session/difficulty";
+import { MODERATION_REASONS } from "@/features/session/moderation-reasons";
 import { user } from "./auth";
 
 // Column names come from `casing: "snake_case"` (drizzle.config.ts and the db client).
@@ -28,16 +29,7 @@ export const practiceSessionStatus = pgEnum("practice_session_status", [
 
 export const messageRole = pgEnum("message_role", ["assistant", "user"]);
 
-export const moderationReason = pgEnum("moderation_reason", [
-  "too_short",
-  "too_long",
-  "repetition",
-  "spam",
-  "wrong_language",
-  "gibberish",
-  "injection",
-  "abusive",
-]);
+export const moderationReason = pgEnum("moderation_reason", MODERATION_REASONS);
 
 export const practiceSessions = pgTable(
   "practice_sessions",
