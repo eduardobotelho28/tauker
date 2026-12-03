@@ -248,7 +248,7 @@ Depende de: B07, B09
   - Limites em `limits.ts`: mensagens 10/min por requester; início de sessão 5/hora por `ipHash`; avaliação 5/hora por sessão; budget global de IA por dia (`AI_DAILY_CALL_BUDGET`) com chave `ai:global:YYYY-MM-DD`.
   - **DONE:** testes da função de janela; helper `rateLimitResponse()` retorna 429 com `Retry-After` no formato de erro padrão.
 
-- [ ] **T10.3 — Helpers HTTP**
+- [x] **T10.3 — Helpers HTTP**
   - `src/lib/http/`: `jsonOk`, `jsonError(code, status)`, `error-codes.ts` (ex.: `RATE_LIMITED`, `SESSION_NOT_FOUND`, `SESSION_ALREADY_TODAY`, `SESSION_NOT_ACTIVE`, `MESSAGE_REJECTED`, `VALIDATION_ERROR`, `UNAUTHORIZED`, `AI_UNAVAILABLE`, `EVALUATION_FAILED`), `parseBody(schema, request)`.
   - Cliente: `apiFetch` tipado que transforma o erro padrão em `ApiError`.
   - **DONE:** testes de `parseBody` (válido/inválido) e `apiFetch` (sucesso/erro).
