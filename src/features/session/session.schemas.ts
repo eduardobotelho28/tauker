@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MESSAGE_MAX_LENGTH } from "@/config/limits";
 import { isValidTimezone } from "@/lib/time/local-date";
 import { DIFFICULTIES } from "./difficulty";
+import { MODERATION_REASONS } from "./moderation-reasons";
 
 // Shared by the API (input validation) and the client (response validation).
 
@@ -22,7 +23,7 @@ export const sessionStatusSchema = z.enum([
 export const sessionDtoSchema = z.object({
   id: z.uuid(),
   level: z.enum(DIFFICULTIES),
-  topic: z.object({ id: z.string(), label: z.string() }),
+  topic: z.object({ id: z.string(), title: z.string(), label: z.string() }),
   status: sessionStatusSchema,
   userTurns: z.number().int(),
   maxTurns: z.number().int(),
@@ -65,7 +66,7 @@ export const sendMessageResponseSchema = z.object({
 
 /** `error.details` of a 422 MESSAGE_REJECTED. */
 export const messageRejectedDetailsSchema = z.object({
-  reason: z.string(),
+  reason: z.enum(MODERATION_REASONS),
   rejectionsLeft: z.number().int(),
   status: sessionStatusSchema,
 });

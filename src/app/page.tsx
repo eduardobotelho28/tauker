@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/features/auth/auth.server";
 import { App } from "@/features/app/App";
@@ -16,7 +17,9 @@ export default function Home() {
 }
 
 async function AppWithUser() {
-  // Read the request first (see getCurrentUser): the build prerenders without env.
+  // Mark the render as request-time before anything reads the clock, random ids, env or the
+  // database (the build prerenders without env).
+  await connection();
   const requestHeaders = await headers();
   const [user, { requester }] = await Promise.all([getCurrentUser(), getRequester(requestHeaders)]);
   // Same service as GET /api/sessions/today. A visitor without the anon cookie simply has no

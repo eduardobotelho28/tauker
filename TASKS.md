@@ -360,23 +360,23 @@ Depende de: B10, B13, B14
 
 Depende de: B08, B15
 
-- [ ] **T16.1 — Iniciar e retomar**
+- [x] **T16.1 — Iniciar e retomar**
   - Botão "Iniciar sessão de hoje" chama a API com dificuldade e timezone; mostra o tema (título em inglês + rótulo pt-BR) e a abertura da IA.
   - Ao carregar a página com sessão `active`, retoma a conversa.
   - **DONE:** fluxo real funciona com `AI_PROVIDER=mock` e com Gemini; recarregar no meio da sessão mantém tudo.
 
-- [ ] **T16.2 — Lista de mensagens e composer**
+- [x] **T16.2 — Lista de mensagens e composer**
   - Mensagens da IA sem bolha, do usuário em bolha. Auto-scroll para a última. Composer com textarea que cresce, contador de caracteres, Enter envia / Shift+Enter quebra linha, desabilitado enquanto aguarda. Contador de turnos `3/5` visível.
   - Mascote `thinking` enquanto aguarda a resposta.
   - **DONE:** teste do composer (bloqueia vazio/acima do limite e durante envio); UX fluida no mobile.
 
-- [ ] **T16.3 — Rejeições e erros**
+- [x] **T16.3 — Rejeições e erros**
   - Mensagem rejeitada: aviso em pt-BR inline (motivo amigável + tentativas restantes), texto volta para o composer para edição.
   - 429, IA indisponível e erro genérico: aviso não bloqueante com opção de tentar de novo.
   - Sessão `terminated`: estado final explicando o motivo.
   - **DONE:** cada código de erro tem mensagem pt-BR mapeada; nenhum erro quebra a tela.
 
-- [ ] **T16.4 — Estados de bloqueio**
+- [x] **T16.4 — Estados de bloqueio**
   - Sessão do dia já concluída/expirada: composer travado + aviso "Próxima sessão em HH:MM:SS" com contagem regressiva até `nextAvailableAt`.
   - **DONE:** contador correto e atualiza a cada segundo sem re-render da lista inteira.
 

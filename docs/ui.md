@@ -46,3 +46,19 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 - Nada de estilo global fora do `globals.css`. Utilitário global disponível: `.visually-hidden`.
 - Animações respeitam `prefers-reduced-motion` (regra global no `globals.css`).
 - Layout precisa funcionar a partir de 360px de largura.
+
+## Tela do chat
+
+`ChatScreen` (`features/chat/components/`) é a tela principal. Ela recebe o estado de hoje carregado pelo servidor (`initialToday`) e muda de forma conforme o `state`:
+
+- `none` ou `expired`: estado vazio. O aluno escolhe a dificuldade e clica em "Iniciar sessão de hoje". Se a última sessão expirou, aparece um aviso explicando. Se ainda não pode começar, o botão dá lugar à contagem regressiva.
+- `active`: no topo, o tema (título em inglês e rótulo em pt-BR), o nível e o turno (`3/5`). Abaixo, a conversa e o composer fixo no rodapé.
+- `evaluating`, `completed`, `evaluation_failed` e `terminated`: a conversa continua visível, o composer some e dá lugar a um aviso final com a contagem até a próxima sessão.
+
+Detalhes que valem lembrar:
+
+- As mensagens da IA aparecem como texto puro e as do aluno numa bolha `--primary-soft` à direita. A mensagem enviada aparece na hora, com o mascote em `thinking` logo abaixo. A lista rola até o fim sozinha, sem animação quando há `prefers-reduced-motion`.
+- No composer, Enter envia e Shift+Enter quebra a linha. Ele cresce até 200px, mostra o contador de caracteres e bloqueia mensagem curta, mensagem acima de 500 caracteres e envio em andamento.
+- Quando a mensagem é recusada, o texto volta para o composer e um aviso inline explica o motivo e quantas tentativas restam. Em erro de rede, 429 ou IA fora, o texto também volta e o aviso oferece "Tentar de novo". Todo código de erro da API tem mensagem pt-BR em `chat-messages.ts`, e o typecheck falha se faltar uma.
+- O `Countdown` guarda o próprio estado. Só ele re-renderiza a cada segundo, não a lista. Ao zerar, recarrega o estado de hoje.
+- Login e logout recarregam o estado de hoje e remontam a tela, porque a sessão é de outra identidade.

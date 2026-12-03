@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Mascot } from "@/components/brand/Mascot";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -12,6 +12,7 @@ import {
   saveDifficulty,
   type Difficulty,
 } from "@/features/session/difficulty";
+import { Countdown } from "./Countdown";
 import styles from "./ChatEmptyState.module.css";
 
 const difficultyOptions = DIFFICULTIES.map((value) => ({
@@ -23,7 +24,23 @@ function subscribeToNothing() {
   return () => {};
 }
 
-export function ChatEmptyState() {
+type ChatEmptyStateProps = {
+  onStart: (difficulty: Difficulty) => void;
+  starting: boolean;
+  /** When set, a new session is not allowed yet: shows a countdown instead of the button. */
+  availableAt: string | null;
+  onAvailable: () => void;
+  /** Shown above the controls (e.g. yesterday's session expired, or a start error). */
+  notice?: ReactNode;
+};
+
+export function ChatEmptyState({
+  onStart,
+  starting,
+  availableAt,
+  onAvailable,
+  notice,
+}: ChatEmptyStateProps) {
   // The stored value is read only in the browser (server snapshot = default), avoiding a
   // hydration mismatch. The user's pick lives in state so the UI updates even if storage is blocked.
   const storedDifficulty = useSyncExternalStore(
@@ -51,6 +68,7 @@ export function ChatEmptyState() {
           nota e dicas em português.
         </p>
       </div>
+      {notice}
       <div className={styles.controls}>
         <SegmentedControl
           label="Dificuldade"
@@ -58,7 +76,15 @@ export function ChatEmptyState() {
           value={difficulty}
           onChange={handleDifficultyChange}
         />
-        <Button>Iniciar sessão de hoje</Button>
+        {availableAt ? (
+          <p className={styles.wait}>
+            Próxima sessão em <Countdown target={availableAt} onDone={onAvailable} />
+          </p>
+        ) : (
+          <Button loading={starting} onClick={() => onStart(difficulty)}>
+            Iniciar sessão de hoje
+          </Button>
+        )}
       </div>
     </section>
   );
