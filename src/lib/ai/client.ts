@@ -14,6 +14,7 @@ const DEFAULT_MOCK_RESPONSES: Record<ModelRole, string> = {
   chat: "That sounds interesting! Can you tell me a bit more about it?",
   guard: JSON.stringify({
     isGibberish: false,
+    isNotEnglish: false,
     isOffTopic: false,
     isInjectionAttempt: false,
     isAbusive: false,

@@ -294,20 +294,20 @@ Depende de: B09, B11
 
 Depende de: B12
 
-- [ ] **T13.1 — Checagens determinísticas**
+- [x] **T13.1 — Checagens determinísticas**
   - `guard/deterministic.ts`: tamanho mín./máx., vazio após trim, caractere repetido excessivo, só símbolos/números, URL em excesso. Retorna `{ ok: true } | { ok: false, reason }`.
   - **DONE:** testes com casos válidos e cada motivo de rejeição.
 
-- [ ] **T13.2 — Detecção de idioma**
+- [x] **T13.2 — Detecção de idioma**
   - `guard/language.ts` com `tinyld`: só decide para textos com tamanho mínimo confiável (ex.: ≥ 20 caracteres); abaixo disso, deixa para o guard LLM.
   - **DONE:** testes com inglês, português, espanhol e textos curtos.
 
-- [ ] **T13.3 — Guard LLM**
+- [x] **T13.3 — Guard LLM**
   - `prompts/guard.ts` + `guard/llm-guard.ts`: prompt classificador com o tema da sessão e a mensagem delimitada; saída Zod `{ isGibberish, isNotEnglish, isOffTopic, isInjectionAttempt, isAbusive }`; temperatura 0; modelo `guard`.
   - Falha/timeout do guard → fail-open com log `warn`.
   - **DONE:** testes com provider mock para cada flag e para falha.
 
-- [ ] **T13.4 — Decisão**
+- [x] **T13.4 — Decisão**
   - `guard/decide.ts` (pura): combina os resultados → `{ action: 'accept' } | { action: 'accept', offTopic: true } | { action: 'reject', reason }`.
   - `guard/index.ts`: `checkUserInput({ content, topic })` orquestra determinístico → idioma → LLM → decisão, parando no primeiro reject.
   - **DONE:** testes da decisão (matriz de flags) e da orquestração (curto-circuito sem chamar LLM quando o determinístico rejeita).

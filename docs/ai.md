@@ -62,3 +62,16 @@ Ficam em `src/lib/ai/prompts/` como funções puras, escritas em inglês:
 A primeira mensagem é sempre a instrução de abertura, com papel `user`. Os providers esperam que a conversa comece pelo usuário. Com o histórico vazio, essa instrução gera a abertura da IA. Depois dela vêm as mensagens do histórico: as da IA em texto puro e as do aluno embrulhadas em `<user_message>…</user_message>`, com `<` e `>` escapados. Assim o aluno não consegue fechar a tag nem simular outra.
 
 No turno final, o prompt manda encerrar sem pergunta e avisar que o feedback vem a seguir. Os snapshots em `chat.test.ts` mostram o prompt completo de cada nível. Ao mudar um prompt, revise o diff do snapshot e suba o `PROMPT_VERSION`.
+
+## Guard de entrada
+
+`checkUserInput({ content, topic })`, em `src/lib/ai/guard/`, decide se uma mensagem do aluno entra na conversa. As etapas rodam em ordem, da mais barata para a mais cara, e param na primeira rejeição:
+
+1. `deterministic.ts`: confere o tamanho (2–500 caracteres após o trim) e rejeita o mesmo caractere repetido 6 vezes ou mais, texto sem nenhuma letra e mais de 1 URL. Os limites ficam em `limits.ts`.
+2. `language.ts`: detecta o idioma localmente com `tinyld`, só em textos com 20 caracteres ou mais. Abaixo disso a detecção erra muito, então devolve `unknown` e a decisão fica com o guard LLM.
+3. `llm-guard.ts`: o modelo `guard` responde, com temperatura 0, as flags `isGibberish`, `isNotEnglish`, `isOffTopic`, `isInjectionAttempt` e `isAbusive`. Se o guard falhar (timeout, budget, saída inválida), o pipeline segue sem ele (fail-open) e loga um `warn` sem o conteúdo da mensagem.
+4. `decide.ts`: função pura que combina tudo.
+
+Ordem de prioridade dos motivos de rejeição: determinístico, idioma detectado localmente, injeção, abuso, gibberish e, por último, idioma apontado pelo LLM. O `isNotEnglish` do LLM só vale quando a detecção local não decidiu. Se o `tinyld` disse inglês, ele vence.
+
+Mensagem off-topic é aceita com `offTopic: true`: o modelo de conversa puxa o assunto de volta e o juiz penaliza `engagement`. Os motivos de rejeição são os mesmos do enum `moderation_reason`, prontos para gravar em `moderation_events`.
