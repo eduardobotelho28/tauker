@@ -302,7 +302,7 @@ Depende de: B12
   - `guard/language.ts` com `tinyld`: só decide para textos com tamanho mínimo confiável (ex.: ≥ 20 caracteres); abaixo disso, deixa para o guard LLM.
   - **DONE:** testes com inglês, português, espanhol e textos curtos.
 
-- [ ] **T13.3 — Guard LLM**
+- [x] **T13.3 — Guard LLM**
   - `prompts/guard.ts` + `guard/llm-guard.ts`: prompt classificador com o tema da sessão e a mensagem delimitada; saída Zod `{ isGibberish, isNotEnglish, isOffTopic, isInjectionAttempt, isAbusive }`; temperatura 0; modelo `guard`.
   - Falha/timeout do guard → fail-open com log `warn`.
   - **DONE:** testes com provider mock para cada flag e para falha.
