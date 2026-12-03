@@ -41,4 +41,11 @@ describe("jsonOk / jsonError", () => {
       error: { code: "SESSION_NOT_FOUND", message: "No session" },
     });
   });
+
+  it("adds details only when given", async () => {
+    const error = jsonError("MESSAGE_REJECTED", 422, "Rejected", undefined, { reason: "spam" });
+    expect(await error.json()).toEqual({
+      error: { code: "MESSAGE_REJECTED", message: "Rejected", details: { reason: "spam" } },
+    });
+  });
 });

@@ -8,6 +8,8 @@ export class ApiError extends Error {
     message: string,
     /** Seconds from `Retry-After`, when the server sent it (429). */
     readonly retryAfter: number | null = null,
+    /** Extra data for some codes; validate it with a schema before use. */
+    readonly details: Record<string, unknown> | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -15,7 +17,11 @@ export class ApiError extends Error {
 }
 
 const errorBodySchema = z.object({
-  error: z.object({ code: z.enum(ERROR_CODES), message: z.string() }),
+  error: z.object({
+    code: z.enum(ERROR_CODES),
+    message: z.string(),
+    details: z.record(z.string(), z.unknown()).optional(),
+  }),
 });
 
 type ApiFetchInit = Omit<RequestInit, "body"> & { body?: unknown };
@@ -46,8 +52,8 @@ export async function apiFetch<Schema extends z.ZodType>(
     const parsed = errorBodySchema.safeParse(payload);
     const retryAfter = Number(response.headers.get("Retry-After")) || null;
     if (parsed.success) {
-      const { code, message } = parsed.data.error;
-      throw new ApiError(code, response.status, message, retryAfter);
+      const { code, message, details } = parsed.data.error;
+      throw new ApiError(code, response.status, message, retryAfter, details ?? null);
     }
     throw new ApiError("INTERNAL_ERROR", response.status, `HTTP ${response.status}`, retryAfter);
   }
