@@ -1,0 +1,54 @@
+# Sessão diária
+
+Uma sessão de prática é uma conversa curta em inglês, com no máximo 5 mensagens do usuário, avaliada no fim. Cada pessoa tem direito a uma por dia. Os números ficam em `src/config/limits.ts`; as regras puras, em `src/features/session/session.rules.ts`.
+
+## Dados
+
+- `practice_sessions`: uma linha por sessão. Tem um dono, que é **ou** um usuário logado (`user_id`) **ou** um anônimo (`anon_id`); um `CHECK` no banco impede os dois ou nenhum. Guarda também o hash do IP, o nível, o tema, o dia local (`local_date`) e o timezone usado para calculá-lo, o status, os contadores de turnos e rejeições e a versão do prompt.
+- `messages`: a conversa, lida do banco a cada mensagem (o cliente nunca manda histórico). O `turn` é o turno do usuário a que a mensagem pertence; a abertura da IA é o turno 0.
+- `moderation_events`: mensagens rejeitadas pelo guard, com o motivo e só um trecho de até 120 caracteres.
+
+Apagar uma sessão apaga as mensagens e os eventos dela (cascade). Apagar um usuário apaga as sessões dele.
+
+## Ciclo de vida
+
+```
+active ──(5º turno)──► evaluating ──► completed
+   │                       └────────► evaluation_failed ──(tentar de novo)──► evaluating
+   ├──(3ª rejeição)──► terminated
+   └──(dia virou)────► expired
+```
+
+- **`active`**: a conversa está acontecendo. O servidor sorteia o tema e a IA abre a conversa.
+- Cada mensagem aceita soma um turno (`afterUserMessage`). No 5º, a IA encerra a conversa e a sessão vai para **`evaluating`**.
+- Mensagem rejeitada pelo guard (lixo, injeção, idioma errado, abuso) **não** gasta turno, mas soma uma rejeição (`afterRejection`). Na 3ª, a sessão vira **`terminated`**, sem nota.
+- O juiz avalia e a sessão vira **`completed`**. Se a saída do juiz for inválida duas vezes, vira **`evaluation_failed`** e o usuário pode pedir a avaliação de novo.
+- Uma sessão **`active`** de um dia anterior vira **`expired`** (`resolveStatus`) e não recebe nota. No mesmo dia, uma sessão ativa pode ser retomada.
+
+Só uma sessão `active` aceita mensagens, e só enquanto houver turnos (`canSendMessage`).
+
+## O "dia" e o timezone
+
+O dia é o dia do calendário **no fuso do usuário**, calculado com `Intl` em `src/lib/time/` (`getLocalDate`). O fuso vem do navegador; para usuário logado, o salvo no cadastro.
+
+Para iniciar uma sessão (`canStartSession`):
+
+1. Não pode existir sessão no dia local de hoje, em qualquer status. Terminada ou expirada também conta.
+2. A última sessão precisa ter começado há pelo menos 20 horas (`MIN_HOURS_BETWEEN_SESSIONS`). Sem isso, trocar o timezone do navegador faria "amanhã" chegar mais cedo.
+
+`getNextLocalMidnight` dá o instante em que o próximo dia local começa, usado no contador "próxima sessão em…". Ele trata a mudança de horário de verão.
+
+## Temas
+
+`src/config/topics.ts` tem ~100 temas com título em inglês (para o modelo), rótulo em pt-BR (para a UI) e os níveis em que fazem sentido: concretos e do dia a dia para iniciante, abstratos e de opinião para avançado. O `id` fica gravado nas sessões, então nunca deve ser renomeado nem reaproveitado.
+
+`pickTopic` filtra pelo nível e exclui os 10 temas mais recentes do usuário logado. Se a exclusão não deixar nenhum, ela é ignorada. Recebe `random` por parâmetro, para os testes serem determinísticos.
+
+## Anônimo e logado
+
+- **Logado**: identificado pelo `user_id`. Tem histórico das 10 últimas sessões, com conversa e notas, e os temas recentes dele são evitados no sorteio.
+- **Anônimo**: identificado por um cookie (`anon_id`) mais o hash do IP, para que limpar o cookie não libere outra sessão no mesmo dia. Não tem histórico. A sessão só fica no banco para o servidor manter o contexto da conversa.
+
+## Retenção
+
+Sessões anônimas são apagadas depois de ~48 horas (`ANON_RETENTION_HOURS`) pelo `npm run db:cleanup`. As de usuários logados ficam enquanto a conta existir; o histórico mostra as 10 mais recentes.

@@ -229,7 +229,7 @@ Depende de: B03
   - `session.rules.ts` (puras): `canStartSession({ todaySession, lastSessionStartedAt, now })` (bloqueia se já houve sessão no dia local **ou** se a última começou há menos de `MIN_HOURS_BETWEEN_SESSIONS`, para evitar troca de timezone); `resolveStatus` (sessão `active` de dia anterior → `expired`); `canSendMessage`; `afterUserMessage` (incrementa turno, decide se é o turno final); `afterRejection` (incrementa, decide `terminated`).
   - **DONE:** testes para todas as transições e bordas (5º turno, 3ª rejeição, sessão expirada, dia virando).
 
-- [ ] **T09.6 — Documentar**
+- [x] **T09.6 — Documentar**
   - `docs/session.md`: ciclo de vida da sessão, status, regras do dia/timezone, anônimo vs logado, retenção.
   - **DONE:** doc criada e linkada.
 
