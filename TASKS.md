@@ -205,7 +205,7 @@ Depende de: B06, B07
 
 Depende de: B03
 
-- [ ] **T09.1 — Constantes**
+- [x] **T09.1 — Constantes**
   - `src/config/limits.ts`: `MAX_USER_TURNS = 5`, `MAX_REJECTIONS = 3`, `HISTORY_SIZE = 10`, `MESSAGE_MIN_LENGTH = 2`, `MESSAGE_MAX_LENGTH = 500`, `RECENT_TOPICS_EXCLUDED = 10`, `ANON_RETENTION_HOURS = 48`, `MIN_HOURS_BETWEEN_SESSIONS = 20` e os limites de rate limit (definidos no B10).
   - **DONE:** nenhum desses números aparece hardcoded fora daqui.
 
