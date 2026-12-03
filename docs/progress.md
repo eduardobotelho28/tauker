@@ -2,16 +2,23 @@
 
 ## Último bloco
 
-- Bloco: B15 · feat/session-api (parte 1 de 2: T15.1–T15.3)
+- Bloco: B15 · feat/session-api (parte 2: T15.4 e T15.5), na branch `feat/session-messages`
 - Data: 2026-12-03
-- Feito: `session.repository.ts`; `startSession` e `getTodayState` em `session.service.ts`; rotas `POST /api/sessions` e `GET /api/sessions/today`; `page.tsx` carrega o estado de hoje e passa `initialToday` para o `App`. Schemas Zod de request e response em `session.schemas.ts`; `getNextAvailableAt` nas rules.
-- Não feito / adiado: T15.4 (enviar mensagem) e T15.5 (`docs/api.md`), deixados para o próximo `/next` para o PR ficar revisável. O bloco tinha 3 endpoints mais o service de mensagens.
-- Verificar no PR: smoke test feito contra o Postgres local com `AI_PROVIDER=mock`. Today vazio, início, segundo início (409 com o horário), today ativo, body inválido (400) e página (200) se comportaram como esperado.
+- Feito:
+  - `sendMessage` no service e `POST /api/sessions/:id/messages`, fazendo: dono → rate limit → `canSendMessage` → guard → resposta da IA com validação e fallback → update condicional do turno → salva as duas mensagens.
+  - Rejeição devolve 422 com `details`.
+  - Erros de API ganharam `details` opcional.
+  - Criado o `docs/api.md`.
+- Não feito / adiado: nada.
+- Verificar no PR: smoke test contra o Postgres local com mock, em que a mensagem aceita, a rejeição (422, evento gravado), a sessão de outra pessoa (404), os 5 turnos levando a `evaluating`, o envio após o fim (409) e o `GET /today` deram o esperado.
 
 ## Próximo
 
-- Bloco: B15 · feat/session-api (parte 2: T15.4 e T15.5). Criar a branch `feat/session-messages` a partir da `main`, depois do merge desta parte.
-- Atenção: o repository já tem `insertMessage`, `listMessages`, `updateSession` e `insertModerationEvent`. Falta `findSessionById`. `getRequester` agora recebe `Headers`. A geração da abertura (`generateOpening` no service) é o modelo para a resposta do turno. `initialToday` chega ao `App` mas só é usado no B16.
+- Bloco: B16 · feat/chat-ui
+- Atenção:
+  - Contrato em `docs/api.md`. Schemas de resposta prontos em `session.schemas.ts` (`startSessionResponseSchema`, `todayResponseSchema`, `sendMessageResponseSchema`, `messageRejectedDetailsSchema` para o `ApiError.details`).
+  - `initialToday` já chega ao `App` (hoje como `_initialToday`).
+  - O `topic` do DTO só tem o rótulo pt-BR. O T16.1 pede também o título em inglês: adicionar `title` ao `SessionDto`.
 
 ## Decisões
 
@@ -73,7 +80,7 @@
 - 2026-12-03 · Validação de saída também rejeita o marcador `INTERNAL-REF` (sem o canary) — pega vazamento parcial do prompt.
 - 2026-12-03 · Motivos de rejeição da saída (`empty`, `too_long`, `canary_leak`, `not_english`) são um tipo próprio, fora do enum `moderation_reason` — não são moderação do aluno.
 
-- 2026-12-03 · B15 dividido em duas partes (T15.1–T15.3 e T15.4–T15.5) — o bloco inteiro seria um PR grande demais.
+- 2026-12-03 · B15 dividido em dois PRs (`feat/session-api` e `feat/session-messages`) — o bloco inteiro seria um PR grande demais.
 - 2026-12-03 · IA indisponível ao abrir a sessão → a sessão é apagada e a API responde 503 `AI_UNAVAILABLE`; se a saída for inválida, usa `buildFallbackOpening` — o usuário não perde o dia por falha do provider.
 - 2026-12-03 · `GET /today` olha só sessões do próprio requester (cookie ou `user_id`, sem IP) e usa o timezone gravado na sessão — não exige timezone na query e não mostra a sessão de outra pessoa no mesmo IP.
 - 2026-12-03 · Estado `expired` é devolvido enquanto a última sessão do requester for uma expirada, mesmo de dias atrás — mais simples; a UI mostra o aviso e o botão de iniciar.
@@ -81,6 +88,12 @@
 - 2026-12-03 · `getRequester(headers)` recebe `Headers` em vez de `Request` — o `page.tsx` também precisa dele.
 - 2026-12-03 · `CHAT_MAX_OUTPUT_TOKENS = 300` e `CHAT_TEMPERATURE = 0.7` em `limits.ts`. A abertura usa `turn: 1` no system prompt, porque a próxima fala é a 1ª do aluno.
 - 2026-12-03 · Usuário logado: timezone do cadastro vence o do navegador e só é gravado se estiver vazio; `preferredLevel` é atualizado a cada início.
+
+- 2026-12-03 · Erros de API podem trazer `error.details` (opcional) — o 422 `MESSAGE_REJECTED` precisa de `reason`, `rejectionsLeft` e `status` sem fugir do formato único; `ApiError.details` expõe isso no cliente.
+- 2026-12-03 · Ao enviar mensagem, a resposta da IA é gerada antes de gravar qualquer coisa. Se a IA estiver indisponível, a API responde 503 e o turno não é consumido, para o aluno reenviar. Saída inválida usa o fallback.
+- 2026-12-03 · Turno e rejeição são gravados com update condicional (`status = active` e contadores esperados) — duas mensagens simultâneas não pegam o mesmo turno; quem perde recebe 409.
+- 2026-12-03 · Sessão de outra pessoa e id malformado respondem 404 `SESSION_NOT_FOUND` — não revela que a sessão existe.
+- 2026-12-03 · Body de mensagem limitado a 1000 caracteres no Zod. O limite real (2–500) é do guard, para a rejeição contar como tentativa e ter motivo.
 
 ## Pendências e dúvidas em aberto
 

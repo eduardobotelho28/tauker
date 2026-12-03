@@ -61,6 +61,39 @@ export async function findLatestOwnSession(owner: SessionOwner): Promise<Practic
   return row ?? null;
 }
 
+export async function findSessionById(id: string): Promise<PracticeSession | null> {
+  const [row] = await getDb()
+    .select()
+    .from(practiceSessions)
+    .where(eq(practiceSessions.id, id))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * Updates the session only if it is still active with the expected counter, so two
+ * concurrent messages cannot both take the same turn. Returns false when it lost the race.
+ */
+export async function updateActiveSession(
+  id: string,
+  expected: { userTurns: number; rejectedCount: number },
+  patch: SessionPatch,
+): Promise<boolean> {
+  const rows = await getDb()
+    .update(practiceSessions)
+    .set(patch)
+    .where(
+      and(
+        eq(practiceSessions.id, id),
+        eq(practiceSessions.status, "active"),
+        eq(practiceSessions.userTurns, expected.userTurns),
+        eq(practiceSessions.rejectedCount, expected.rejectedCount),
+      ),
+    )
+    .returning({ id: practiceSessions.id });
+  return rows.length > 0;
+}
+
 export async function findRecentTopicIds(userId: string, limit: number): Promise<string[]> {
   const rows = await getDb()
     .select({ topicId: practiceSessions.topicId })

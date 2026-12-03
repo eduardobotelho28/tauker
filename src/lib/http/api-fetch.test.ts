@@ -50,6 +50,17 @@ describe("apiFetch", () => {
     expect(error).toMatchObject({ code: "RATE_LIMITED", status: 429, retryAfter: 30 });
   });
 
+  it("keeps error details when the server sends them", async () => {
+    mockFetch(
+      Response.json(
+        { error: { code: "MESSAGE_REJECTED", message: "x", details: { reason: "spam" } } },
+        { status: 422 },
+      ),
+    );
+    const error = await catchApiError(apiFetch("/api/x", schema));
+    expect(error).toMatchObject({ code: "MESSAGE_REJECTED", details: { reason: "spam" } });
+  });
+
   it("reports non-standard errors and network failures as INTERNAL_ERROR", async () => {
     mockFetch(new Response("<html>", { status: 502 }));
     expect(await catchApiError(apiFetch("/api/x", schema))).toMatchObject({

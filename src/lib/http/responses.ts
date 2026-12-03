@@ -1,7 +1,10 @@
 import type { z } from "zod";
 import type { ErrorCode } from "./error-codes";
 
-export type ErrorBody = { error: { code: ErrorCode; message: string } };
+/** `details` carries extra machine-readable data for a specific code (e.g. MESSAGE_REJECTED). */
+export type ErrorBody = {
+  error: { code: ErrorCode; message: string; details?: Record<string, unknown> };
+};
 
 export function jsonOk<T>(data: T, init?: ResponseInit): Response {
   return Response.json(data, init);
@@ -12,8 +15,9 @@ export function jsonError(
   status: number,
   message: string = code,
   headers?: HeadersInit,
+  details?: Record<string, unknown>,
 ): Response {
-  const body: ErrorBody = { error: { code, message } };
+  const body: ErrorBody = { error: { code, message, ...(details ? { details } : {}) } };
   return Response.json(body, { status, headers });
 }
 

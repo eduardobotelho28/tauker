@@ -346,13 +346,13 @@ Depende de: B10, B13, B14
   - `GET /api/sessions/today`: retorna `{ state: 'none' | 'active' | 'evaluating' | 'completed' | 'evaluation_failed' | 'expired' | 'terminated', session?, messages?, evaluation?, nextAvailableAt }`. Aplica expiração lazy.
   - **DONE:** testes do service para cada estado; o `page.tsx` usa o mesmo service para o estado inicial.
 
-- [ ] **T15.4 — Enviar mensagem**
+- [x] **T15.4 — Enviar mensagem**
   - `POST /api/sessions/:id/messages` body `{ content }`.
   - Service: dono da sessão → rate limit → `canSendMessage` → `checkUserInput` → se rejeita: registra evento, incrementa rejeição, retorna 422 `MESSAGE_REJECTED` com `reason`, `rejectionsLeft` e status (pode virar `terminated`) → se aceita: salva mensagem do usuário, gera resposta (histórico do banco), valida saída/fallback, salva, atualiza turno; no turno final muda status para `evaluating`.
   - Resposta: `{ userMessage, assistantMessage, turnsLeft, status }`.
   - **DONE:** testes do service cobrindo: aceite normal, off-topic aceito, rejeição sem consumo de turno, 3ª rejeição encerra, 5º turno muda para `evaluating`, sessão de outro requester → 404, sessão não ativa → 409, saída inválida → fallback.
 
-- [ ] **T15.5 — Documentar**
+- [x] **T15.5 — Documentar**
   - `docs/api.md` (criar): endpoints, payloads, códigos de erro.
   - **DONE:** doc criada e linkada.
 
