@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B09 · feat/session-domain
+- Bloco: B10 · feat/identity-and-rate-limit
 - Data: 2026-12-03
-- Feito: constantes de produto em `config/limits.ts`; tabelas `practice_sessions`, `messages`, `moderation_events` (migration `0001`); `lib/time` (`getLocalDate`, `getNextLocalMidnight`, `isValidTimezone`); 99 temas + `pickTopic`; regras puras da sessão; `docs/session.md`.
-- Não feito / adiado: constantes de rate limit (o T09.1 diz que são definidas no B10).
-- Verificar no PR: revisar a lista de temas (`config/topics.ts`) e os níveis de cada um.
+- Feito: `getRequester` (usuário ou cookie `tauker_anon` + hash do IP); helpers HTTP (`jsonOk`, `jsonError`, `parseBody`, códigos de erro) e `apiFetch`/`ApiError` no cliente; tabela `rate_limits` (migration `0002`), `consumeRateLimit` atômico, `rateLimitResponse` e `RATE_LIMITS`.
+- Não feito / adiado: nada. T10.3 foi feito antes do T10.2 porque `rateLimitResponse` usa `jsonError`.
+- Verificar no PR: nada visual; `consumeRateLimit` foi exercitado contra o Postgres local (3 permitidos, 4º bloqueado, nova janela zera).
 
 ## Próximo
 
-- Bloco: B10 · feat/identity-and-rate-limit
-- Atenção: regras puras em `features/session/session.rules.ts` (recebem `now`/`today`/`random`). Tipos das tabelas exportados de `@/lib/db/schema` (`PracticeSession`, `Message`, `ModerationReason`…). `practice_sessions` exige exatamente um de `user_id`/`anon_id` (CHECK). Para trecho de moderação use `MODERATION_EXCERPT_LENGTH`. Faltam as constantes de rate limit em `limits.ts`.
+- Bloco: B11 · feat/ai-foundation
+- Atenção: handlers usam `getRequester(request)` e precisam devolver `setCookie` quando não for null. Budget de IA: `consumeRateLimit({ key: rateLimitKeys.aiBudget(now), limit: getEnv().AI_DAILY_CALL_BUDGET, windowSeconds: AI_BUDGET_WINDOW_SECONDS, now })`. Erros: `jsonError(code, status)` com códigos de `lib/http/error-codes.ts`. Regras puras da sessão em `features/session/session.rules.ts`.
 
 ## Decisões
 
@@ -50,6 +50,10 @@
 - 2026-12-03 · `messages.turn` = turno do usuário a que a mensagem pertence; abertura da IA é o turno 0.
 - 2026-12-03 · Uma sessão no dia local bloqueia outra em qualquer status (inclusive `terminated`/`expired`) — "1 sessão por dia".
 - 2026-12-03 · `MODERATION_EXCERPT_LENGTH = 120` adicionado a `limits.ts` — número do TASKS que precisava de casa.
+- 2026-12-03 · `apiFetch(path, schema, init)` exige um schema Zod da resposta — tipagem sem `as` e resposta do servidor validada na fronteira.
+- 2026-12-03 · Código `INTERNAL_ERROR` adicionado à lista — erros de rede e respostas fora do formato no cliente precisavam de um código.
+- 2026-12-03 · Janelas de rate limit alinhadas ao epoch (fixas) — um upsert por hit, sem leitura prévia; budget de IA por dia UTC.
+- 2026-12-03 · Cookie anônimo só é aceito se for uuid; qualquer outro valor é trocado por um novo.
 
 ## Pendências e dúvidas em aberto
 
@@ -58,5 +62,5 @@
 
 ## Ações manuais necessárias
 
-- `npm run db:migrate` (tabelas da sessão) após o merge.
+- `npm run db:migrate` (tabela `rate_limits`) após o merge.
 - Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.

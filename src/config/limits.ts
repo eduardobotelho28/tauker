@@ -24,3 +24,14 @@ export const MODERATION_EXCERPT_LENGTH = 120;
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 128;
 export const MAX_NAME_LENGTH = 80;
+
+// Rate limits (fixed windows). AI budget's daily cap comes from AI_DAILY_CALL_BUDGET.
+export const RATE_LIMITS = {
+  /** Messages per requester (user or anonymous cookie). */
+  message: { limit: 10, windowSeconds: 60 },
+  /** Session starts per hashed IP. */
+  sessionStart: { limit: 5, windowSeconds: 60 * 60 },
+  /** Evaluation attempts per session. */
+  evaluation: { limit: 5, windowSeconds: 60 * 60 },
+} as const;
+export const AI_BUDGET_WINDOW_SECONDS = 60 * 60 * 24;

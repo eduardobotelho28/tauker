@@ -17,6 +17,8 @@ O fluxo é sempre **route handler → service → repository / lib**.
 - **Repository** (`features/*/x.repository.ts`): único lugar com queries Drizzle. Funções pequenas, sem lógica.
 - **Rules** (`features/*/x.rules.ts`): funções puras (datas, transições de status, sorteio de tema, nota). Recebem tudo por parâmetro, inclusive `now` e `random`, para serem testáveis sem mocks.
 
+Erros da API seguem um formato só: `{ error: { code, message } }` com o status HTTP certo. Os códigos ficam em `src/lib/http/error-codes.ts` e o `message` é uma dica em inglês para quem desenvolve; o texto em pt-BR para o usuário é escolhido no front a partir do `code`. `parseBody` valida o corpo com Zod e já devolve o 400; no cliente, `apiFetch` valida a resposta com um schema e transforma erros em `ApiError`.
+
 Módulos que só rodam no servidor (env, db, ai, services, repositories) importam `server-only`, o que quebra o build se alguém os importar no cliente.
 
 O provider de IA fica isolado em `src/lib/ai/client.ts`: é o único arquivo que importa SDK de provider. Fora isso, nada de interfaces ou camadas "para trocar depois".

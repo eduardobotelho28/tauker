@@ -30,6 +30,26 @@ A rota `/api/auth/[...all]` entrega tudo ao handler do Better Auth.
 - Regras padrão: 100 requisições a cada 10s por IP e rota; login e cadastro, 3 a cada 10s. Ao estourar, a API responde 429 e a UI mostra "Muitas tentativas…".
 - A janela é fixa e o contador é atualizado com um upsert atômico (`auth.repository.ts`).
 
+## Quem está chamando
+
+`getRequester(request)` (`src/lib/identity/requester.ts`) resolve quem fez a requisição:
+
+- **Logado**: pelo cookie de sessão do Better Auth.
+- **Anônimo**: pelo cookie `tauker_anon`, um uuid com `HttpOnly`, `SameSite=Lax`, `Secure` em produção e validade de 1 ano. Se ele não existir ou não for um uuid, um novo é gerado e o handler precisa devolver o `Set-Cookie` que a função retorna.
+
+Nos dois casos vem junto o hash do IP. O IP é o primeiro endereço de `x-forwarded-for`, com `x-real-ip` como alternativa. Na Vercel esses headers são escritos pela plataforma, então o cliente não consegue forjá-los.
+
+## Rate limit da aplicação
+
+Separado do rate limit do auth: tabela `rate_limits` com janela fixa alinhada ao relógio (`src/lib/rate-limit/`). Cada hit é um upsert atômico que devolve a contagem da janela, então requisições simultâneas não escapam do limite.
+
+- Mensagens: 10 por minuto por requester.
+- Início de sessão: 5 por hora por hash de IP.
+- Avaliação: 5 por hora por sessão.
+- Budget global de chamadas de IA: `AI_DAILY_CALL_BUDGET` por dia UTC (chave `ai:global:YYYY-MM-DD`).
+
+Os números ficam em `RATE_LIMITS` (`src/config/limits.ts`). Ao estourar, a API responde 429 com `Retry-After` e o erro padrão `RATE_LIMITED`.
+
 ## IPs
 
 IP é dado pessoal, então nunca é salvo em texto puro: o projeto guarda `sha256(ip + IP_HASH_SALT)` (`src/lib/identity/ip-hash.ts`).
@@ -40,4 +60,4 @@ No auth isso vale para `session.ip_address` (hook na criação da sessão) e par
 
 - Verificação de email e "esqueci minha senha": exigem um provedor de email, que o MVP não tem. Quem esquecer a senha perde o acesso ao histórico (a conta continua no banco).
 - Login social, 2FA e troca de senha/email pela interface.
-- Limpeza das linhas antigas de `rate_limit` (planejada para o `db:cleanup`).
+- Limpeza das linhas antigas de `rate_limit` e `rate_limits` (planejada para o `db:cleanup`).
