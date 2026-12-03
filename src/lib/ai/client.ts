@@ -1,6 +1,6 @@
 import "server-only";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import type { LanguageModel } from "ai";
+import type { generateText, LanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { getEnv } from "@/lib/env";
 
@@ -38,6 +38,24 @@ export function setMockResponse(role: ModelRole, text: string): void {
 
 export function resetMockResponses(): void {
   mockResponses = { ...DEFAULT_MOCK_RESPONSES };
+}
+
+type ProviderOptions = Parameters<typeof generateText>[0]["providerOptions"];
+
+// Gemini 3.x models "think" before answering and those tokens count against
+// maxOutputTokens: with thinking on, short limits cut the visible answer in half.
+// Chat and guard need none; the judge gets a small budget for a better rubric reading.
+const THINKING_BUDGET: Record<ModelRole, number> = { chat: 0, guard: 0, judge: 1024 };
+
+/** Provider-specific call options for a role (undefined when there are none). */
+export function getProviderOptions(role: ModelRole): ProviderOptions {
+  const env = getEnv();
+  switch (env.AI_PROVIDER) {
+    case "mock":
+      return undefined;
+    case "google":
+      return { google: { thinkingConfig: { thinkingBudget: THINKING_BUDGET[role] } } };
+  }
 }
 
 function createMockModel(role: ModelRole): LanguageModel {

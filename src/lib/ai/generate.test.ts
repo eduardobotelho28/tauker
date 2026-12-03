@@ -45,6 +45,20 @@ function hangingModel() {
   });
 }
 
+function truncatedModel() {
+  return new MockLanguageModelV4({
+    doGenerate: async () => ({
+      content: [{ type: "text", text: "It is nice to meet you! I love traveling to new" }],
+      finishReason: { unified: "length", raw: "MAX_TOKENS" },
+      usage: {
+        inputTokens: { total: 0, noCache: 0, cacheRead: undefined, cacheWrite: undefined },
+        outputTokens: { total: 0, text: 0, reasoning: undefined },
+      },
+      warnings: [],
+    }),
+  });
+}
+
 function failingModel() {
   return new MockLanguageModelV4({
     doGenerate: async () => {
@@ -54,6 +68,7 @@ function failingModel() {
 }
 
 beforeEach(() => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   allowBudget(true);
   vi.mocked(getModel).mockImplementation(actualClient.getModel);
 });
@@ -61,6 +76,7 @@ beforeEach(() => {
 afterEach(() => {
   resetMockResponses();
   vi.clearAllMocks();
+  vi.mocked(console.warn).mockRestore();
 });
 
 describe("generateReply", () => {
@@ -83,6 +99,11 @@ describe("generateReply", () => {
     const error = await generateReply({ ...options, timeoutMs: 20 }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AiUnavailableError);
     expect(error).toMatchObject({ reason: "timeout" });
+  });
+
+  it("fails with reason invalid_output when the reply was cut by the token limit", async () => {
+    vi.mocked(getModel).mockReturnValue(truncatedModel());
+    await expect(generateReply(options)).rejects.toMatchObject({ reason: "invalid_output" });
   });
 
   it("fails with reason provider on other errors", async () => {

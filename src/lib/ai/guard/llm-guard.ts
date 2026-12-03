@@ -13,7 +13,7 @@ export const guardFlagsSchema = z.object({
 
 export type GuardFlags = z.infer<typeof guardFlagsSchema>;
 
-const GUARD_MAX_OUTPUT_TOKENS = 100;
+const GUARD_MAX_OUTPUT_TOKENS = 200;
 
 /**
  * Classifies a student message with the cheap model. Returns null when the guard is

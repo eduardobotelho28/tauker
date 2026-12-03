@@ -5,7 +5,7 @@ import { AI_BUDGET_WINDOW_SECONDS, AI_MAX_RETRIES, AI_TIMEOUT_MS } from "@/confi
 import { getEnv } from "@/lib/env";
 import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
 import { rateLimitKeys } from "@/lib/rate-limit/rate-limit.rules";
-import { getModel, type ModelRole } from "./client";
+import { getModel, getProviderOptions, type ModelRole } from "./client";
 
 export type AiFailureReason = "budget" | "timeout" | "provider" | "invalid_output";
 
@@ -52,11 +52,19 @@ function isInvalidOutput(error: unknown): boolean {
   );
 }
 
-function toAiError(error: unknown): AiUnavailableError {
+function classify(error: unknown): AiUnavailableError {
   if (error instanceof AiUnavailableError) return error;
   if (isTimeout(error)) return new AiUnavailableError("timeout", { cause: error });
   if (isInvalidOutput(error)) return new AiUnavailableError("invalid_output", { cause: error });
   return new AiUnavailableError("provider", { cause: error });
+}
+
+/** Logs the reason and the provider's message (never the prompt) and returns the domain error. */
+function toAiError(error: unknown, role: ModelRole): AiUnavailableError {
+  const aiError = classify(error);
+  const cause = aiError.cause instanceof Error ? aiError.cause.message : "";
+  console.warn(`AI call failed (${role}): ${aiError.reason}`, cause.slice(0, 300));
+  return aiError;
 }
 
 function callSettings({
@@ -69,6 +77,7 @@ function callSettings({
 }: CallOptions) {
   return {
     model: getModel(role),
+    providerOptions: getProviderOptions(role),
     system,
     messages,
     maxOutputTokens,
@@ -83,9 +92,15 @@ export async function generateReply(options: CallOptions): Promise<string> {
   await consumeBudget();
   try {
     const result = await generateText(callSettings(options));
+    // A reply cut by the token limit reads as broken English: never show it.
+    if (result.finishReason === "length") {
+      throw new AiUnavailableError("invalid_output", {
+        cause: new Error("Reply truncated by maxOutputTokens"),
+      });
+    }
     return result.text;
   } catch (error) {
-    throw toAiError(error);
+    throw toAiError(error, options.role);
   }
 }
 
@@ -103,6 +118,6 @@ export async function generateStructured<Schema extends z.ZodType>(
     // Re-parse so the return type comes from the Zod schema itself (the SDK types it loosely).
     return schema.parse(result.output);
   } catch (error) {
-    throw toAiError(error);
+    throw toAiError(error, options.role);
   }
 }

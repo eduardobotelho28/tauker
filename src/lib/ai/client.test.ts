@@ -1,0 +1,57 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getEnv, parseEnv } from "@/lib/env";
+import { getProviderOptions, modelIdFor } from "./client";
+
+vi.mock("@/lib/env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/env")>();
+  return { ...actual, getEnv: vi.fn() };
+});
+
+function useEnv(provider: "google" | "mock") {
+  vi.mocked(getEnv).mockReturnValue(
+    parseEnv({
+      DATABASE_URL: "postgres://u:p@localhost:5432/db",
+      BETTER_AUTH_SECRET: "x".repeat(32),
+      BETTER_AUTH_URL: "http://localhost:3000",
+      AI_PROVIDER: provider,
+      GOOGLE_GENERATIVE_AI_API_KEY: "key",
+      AI_CHAT_MODEL: "chat-model",
+      AI_GUARD_MODEL: "guard-model",
+      AI_JUDGE_MODEL: "judge-model",
+      AI_DAILY_CALL_BUDGET: "100",
+      IP_HASH_SALT: "s".repeat(16),
+      CRON_SECRET: "c".repeat(16),
+    }),
+  );
+}
+
+afterEach(() => vi.clearAllMocks());
+
+describe("getProviderOptions", () => {
+  it("turns Gemini thinking off for chat and guard, with a small budget for the judge", () => {
+    useEnv("google");
+    expect(getProviderOptions("chat")).toEqual({
+      google: { thinkingConfig: { thinkingBudget: 0 } },
+    });
+    expect(getProviderOptions("guard")).toEqual({
+      google: { thinkingConfig: { thinkingBudget: 0 } },
+    });
+    expect(getProviderOptions("judge")).toEqual({
+      google: { thinkingConfig: { thinkingBudget: 1024 } },
+    });
+  });
+
+  it("has no options for the mock provider", () => {
+    useEnv("mock");
+    expect(getProviderOptions("chat")).toBeUndefined();
+  });
+});
+
+describe("modelIdFor", () => {
+  it("returns the configured model per role", () => {
+    useEnv("google");
+    expect(modelIdFor("judge")).toBe("judge-model");
+    useEnv("mock");
+    expect(modelIdFor("judge")).toBe("mock-judge");
+  });
+});
