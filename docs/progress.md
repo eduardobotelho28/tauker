@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B12 · feat/ai-prompts
+- Bloco: B13 · feat/ai-input-guard
 - Data: 2026-12-03
-- Feito: guias por nível (`prompts/levels.ts`); `buildChatSystemPrompt`, `buildOpeningInstruction`, `wrapUserMessage` e `PROMPT_VERSION` (`prompts/chat.ts`, com snapshots por nível); `buildChatMessages` (`prompts/messages.ts`). Seção de prompts no `docs/ai.md`.
-- Não feito / adiado: nada. Os prompts não foram testados contra o Gemini real; isso fica para o `npm run eval`.
-- Verificar no PR: ler os snapshots em `src/lib/ai/prompts/__snapshots__/chat.test.ts.snap` (texto completo dos prompts).
+- Feito: checagens determinísticas, detecção de idioma com `tinyld`, guard LLM (`prompts/guard.ts` + `guard/llm-guard.ts`, fail-open) e `decide` puro; `checkUserInput` orquestra tudo com curto-circuito. Seção do guard no `docs/ai.md`.
+- Não feito / adiado: nada. O prompt do guard ainda não foi testado contra o Gemini real (fica para o `npm run eval`).
+- Verificar no PR: o texto do prompt do guard em `src/lib/ai/prompts/guard.ts`.
 
 ## Próximo
 
-- Bloco: B13 · feat/ai-input-guard
-- Atenção: `wrapUserMessage` já escapa `<`/`>`; os motivos de rejeição já existem no enum `moderation_reason`. Chamada do guard via `generateStructured(schema, { role: "guard", ... })`.
+- Bloco: B14 · feat/ai-output-guard
+- Atenção: `checkUserInput` devolve `{ action: "reject", reason }` com `reason` do enum `moderation_reason`; gravar o evento e contar a rejeição é trabalho do service da sessão. O mock do guard já inclui `isNotEnglish`.
 
 ## Decisões
 
@@ -64,6 +64,11 @@
 - 2026-12-03 · `buildChatMessages` sempre começa com a instrução de abertura como mensagem `user` — o Gemini exige que a conversa comece pelo usuário; com histórico vazio, a mesma função gera a abertura. Por isso recebe `session` (nível + título do tema).
 - 2026-12-03 · `PROMPT_VERSION = "chat-v1"`, uma versão para o conjunto da conversa; o juiz terá a sua.
 
+- 2026-12-03 · Guard ganhou a flag `isNotEnglish` (pedida no TASKS, ausente no CLAUDE.md) — cobre textos curtos que o `tinyld` não decide. Se o `tinyld` disse inglês, ele vence.
+- 2026-12-03 · Mapeamento determinístico → `moderation_reason`: vazio/curto `too_short`, longo `too_long`, caractere repetido `repetition`, sem letras `gibberish`, mais de 1 URL `spam`. Limites (`MAX_REPEATED_CHAR_RUN = 6`, `MAX_URLS_PER_MESSAGE = 1`, `LANGUAGE_DETECTION_MIN_LENGTH = 20`) em `limits.ts`.
+- 2026-12-03 · Prioridade da rejeição: injeção > abuso > gibberish > idioma (LLM) — grava o motivo mais grave.
+- 2026-12-03 · Guard fail-open também quando o budget acaba — a chamada de conversa seguinte falha de qualquer forma e devolve o erro certo.
+
 ## Pendências e dúvidas em aberto
 
 - `npm audit`: 4 moderadas no esbuild antigo puxado pelo `drizzle-kit` (só dev, afeta o dev server do esbuild, que não usamos) — reavaliar quando o drizzle-kit atualizar.
@@ -71,7 +76,7 @@
 
 ## Ações manuais necessárias
 
-- `npm install` (novas deps `ai` e `@ai-sdk/google`).
+- `npm install` (deps novas: `ai`, `@ai-sdk/google`, `tinyld`).
 - No `.env` local, atualizar `AI_CHAT_MODEL`, `AI_GUARD_MODEL` e `AI_JUDGE_MODEL` conforme o `.env.example` (só se usar `AI_PROVIDER=google`).
 - `npm run db:migrate` (tabela `rate_limits`), se ainda não rodou.
 - Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.
