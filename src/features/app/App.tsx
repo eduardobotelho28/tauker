@@ -2,29 +2,39 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { AppShell } from "@/components/layout/AppShell";
 import { Header } from "@/components/layout/Header";
 import { signOut, type SessionUser } from "@/features/auth/auth-client";
 import { UserMenu } from "@/features/auth/components/UserMenu";
 import type { TodayResponse } from "@/features/session/session.schemas";
-import { ChatEmptyState } from "@/features/chat/components/ChatEmptyState";
+import { ChatScreen } from "@/features/chat/components/ChatScreen";
+import { fetchToday } from "@/features/session/api";
 import { ModalProvider, useModal } from "./ModalProvider";
 
 type AppProps = {
   initialUser: SessionUser | null;
-  /** Today's session state, loaded by the server; rendered by the chat UI (B16). */
+  /** Today's session state, loaded by the server with the same service as the API. */
   initialToday: TodayResponse;
 };
 
 // Client root of the SPA: the main screen is always the chat; everything else opens in modals.
-export function App({ initialUser, initialToday: _initialToday }: AppProps) {
+export function App({ initialUser, initialToday }: AppProps) {
   const [user, setUser] = useState(initialUser);
+  const [today, setToday] = useState(initialToday);
+
+  // Logging in or out changes who "today" belongs to: reload it, then swap both together.
+  async function handleUserChange(nextUser: SessionUser | null) {
+    const nextToday = await fetchToday().catch(() => null);
+    setUser(nextUser);
+    if (nextToday) setToday(nextToday);
+  }
 
   return (
     <ModalProvider>
-      <AppShell header={<Header actions={<HeaderActions user={user} onUserChange={setUser} />} />}>
-        <ChatEmptyState />
-      </AppShell>
+      <ChatScreen
+        key={user?.id ?? "anon"}
+        initialToday={today}
+        header={<Header actions={<HeaderActions user={user} onUserChange={handleUserChange} />} />}
+      />
     </ModalProvider>
   );
 }
