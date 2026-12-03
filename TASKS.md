@@ -397,7 +397,7 @@ Depende de: B15
   - Schema Zod da saída (`judgeOutputSchema`) com limites de tamanho.
   - **DONE:** snapshot do prompt; testes do schema (válido, nota fora de faixa, campos faltando).
 
-- [ ] **T17.3 — Regras da nota**
+- [x] **T17.3 — Regras da nota**
   - `evaluation.rules.ts`: `computeOverall(scores)` (média, 1 casa decimal), `scoreTone(score)` (`good` | `medium` | `low`), `filterCorrections` (descarta correções cujo `original` não aparece nas mensagens do aluno).
   - **DONE:** testes cobrindo arredondamento e filtro.
 
