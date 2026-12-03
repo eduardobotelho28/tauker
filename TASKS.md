@@ -225,7 +225,7 @@ Depende de: B03
   - `pickTopic({ level, excludeIds, random })` pura: filtra por nível, exclui recentes; se sobrar nada, ignora exclusão.
   - **DONE:** testes: respeita nível, exclui recentes, fallback funciona, determinístico com `random` fixo; ids únicos (teste).
 
-- [ ] **T09.5 — Regras da sessão**
+- [x] **T09.5 — Regras da sessão**
   - `session.rules.ts` (puras): `canStartSession({ todaySession, lastSessionStartedAt, now })` (bloqueia se já houve sessão no dia local **ou** se a última começou há menos de `MIN_HOURS_BETWEEN_SESSIONS`, para evitar troca de timezone); `resolveStatus` (sessão `active` de dia anterior → `expired`); `canSendMessage`; `afterUserMessage` (incrementa turno, decide se é o turno final); `afterRejection` (incrementa, decide `terminated`).
   - **DONE:** testes para todas as transições e bordas (5º turno, 3ª rejeição, sessão expirada, dia virando).
 
