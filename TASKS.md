@@ -388,7 +388,7 @@ Depende de: B08, B15
 
 Depende de: B15
 
-- [ ] **T17.1 — Schema**
+- [x] **T17.1 — Schema**
   - Tabela `evaluations`: `id`, `session_id` (unique), `grammar`, `vocabulary`, `coherence`, `engagement`, `spelling` (int 0–10), `overall` (numeric 3,1), `feedback` (jsonb: `corrections[]`, `strengths[]`, `improvements[]`, `summary`), `judge_model`, `prompt_version`, `created_at`. Migration.
   - **DONE:** migration commitada; tipos exportados.
 
