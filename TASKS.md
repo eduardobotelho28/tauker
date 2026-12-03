@@ -209,7 +209,7 @@ Depende de: B03
   - `src/config/limits.ts`: `MAX_USER_TURNS = 5`, `MAX_REJECTIONS = 3`, `HISTORY_SIZE = 10`, `MESSAGE_MIN_LENGTH = 2`, `MESSAGE_MAX_LENGTH = 500`, `RECENT_TOPICS_EXCLUDED = 10`, `ANON_RETENTION_HOURS = 48`, `MIN_HOURS_BETWEEN_SESSIONS = 20` e os limites de rate limit (definidos no B10).
   - **DONE:** nenhum desses números aparece hardcoded fora daqui.
 
-- [ ] **T09.2 — Schema**
+- [x] **T09.2 — Schema**
   - `practice_sessions`: `id` (uuid), `user_id` (fk nullable), `anon_id` (nullable), `ip_hash`, `level` (enum), `topic_id`, `local_date` (date), `timezone`, `status` (enum: `active`, `evaluating`, `completed`, `evaluation_failed`, `expired`, `terminated`), `user_turns`, `rejected_count`, `prompt_version`, `created_at`, `completed_at`. Índices para busca por (`user_id`, `local_date`), (`anon_id`, `local_date`), (`ip_hash`, `local_date`).
   - `messages`: `id`, `session_id` (fk, cascade), `role` (`assistant` | `user`), `content`, `turn`, `created_at`.
   - `moderation_events`: `id`, `session_id`, `reason` (enum), `content_excerpt` (máx. 120 chars), `created_at`.
