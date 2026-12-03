@@ -267,7 +267,7 @@ Depende de: B03
   - Wrappers finos `generateReply(...)` e `generateStructured(schema, ...)` com timeout, `maxOutputTokens` e consumo do budget global; erros do provider viram um erro de domínio `AiUnavailableError`.
   - **DONE:** nenhum outro arquivo importa `@ai-sdk/google` (regra de lint `no-restricted-imports`); testes com provider mock cobrindo sucesso, timeout e budget estourado.
 
-- [ ] **T11.2 — Documentar**
+- [x] **T11.2 — Documentar**
   - `docs/ai.md` (criar): provider e como trocar, envs, modo mock, budget.
   - **DONE:** doc criada e linkada.
 

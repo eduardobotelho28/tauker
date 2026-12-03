@@ -1,0 +1,52 @@
+# IA: provider, modelos e budget
+
+## Provider
+
+Só `src/lib/ai/client.ts` conhece o provider. Ele exporta `getModel(role)`, com `role` igual a `chat`, `guard` ou `judge`, e resolve o modelo pela env `AI_PROVIDER`. Uma regra de lint (`no-restricted-imports`) impede qualquer outro arquivo de importar `@ai-sdk/*`.
+
+Para trocar de provider:
+
+1. Instalar o pacote do AI SDK do novo provider.
+2. Adicionar o valor ao enum `AI_PROVIDER` em `src/lib/env.ts`.
+3. Adicionar um `case` em `getModel`.
+
+O resto do código não muda.
+
+O código de domínio não chama o SDK direto. Ele usa os wrappers de `src/lib/ai/generate.ts`:
+
+- `generateReply(options)`: texto livre, usado na conversa.
+- `generateStructured(schema, options)`: saída validada por um schema Zod, usada no guard e no juiz.
+
+Os dois recebem `system` e `messages` separados (o conteúdo do usuário nunca entra no system prompt), além de `maxOutputTokens` e `temperature`. Cada chamada tem timeout de `AI_TIMEOUT_MS` e até `AI_MAX_RETRIES` retries automáticos do SDK, ambos definidos em `src/config/limits.ts`.
+
+Qualquer falha vira `AiUnavailableError` com um `reason`:
+
+- `budget`: o budget diário acabou. O modelo nem é chamado.
+- `timeout`: o provider demorou demais.
+- `invalid_output`: a saída não bateu com o schema. O juiz usa isso para decidir o retry.
+- `provider`: qualquer outro erro (rede, cota, chave inválida).
+
+## Envs
+
+- `AI_PROVIDER`: `google` ou `mock`.
+- `GOOGLE_GENERATIVE_AI_API_KEY`: obrigatória quando o provider é `google`.
+- `AI_CHAT_MODEL`, `AI_GUARD_MODEL`, `AI_JUDGE_MODEL`: id do modelo de cada papel. Os padrões do `.env.example` são `gemini-3.6-flash` para a conversa, `gemini-3.5-flash-lite` (o mais barato) para o guard e `gemini-3.8-flash` para o juiz. Os três têm free tier, mas o Google não publica os limites por modelo na página de preços. Confira os seus em aistudio.google.com/rate-limit. O `gemini-3.8-flash` tem a menor cota diária, por isso fica só com o juiz, que roda uma vez por sessão.
+- `AI_DAILY_CALL_BUDGET`: máximo de chamadas de IA por dia, somando todos os usuários.
+
+## Modo mock
+
+Com `AI_PROVIDER=mock` não é preciso ter chave. Os modelos são o `MockLanguageModelV4` do AI SDK, com respostas fixas por papel:
+
+- `chat`: uma frase genérica em inglês.
+- `guard`: todas as flags `false`.
+- `judge`: `{}`.
+
+Esse é o modo usado nos testes e no build de CI. Para mudar a resposta de um papel, use `setMockResponse(role, text)`, e `resetMockResponses()` para voltar ao padrão. Nos testes também dá para mockar `getModel` e devolver um modelo que falha ou demora.
+
+## Budget
+
+Cada chamada a `generateReply` ou `generateStructured` consome uma unidade do budget global antes de chamar o modelo. O contador usa o mesmo rate limiter em Postgres dos endpoints, com a chave `ai:global:YYYY-MM-DD` (dia em UTC) e janela de 24h.
+
+Os retries internos do SDK não consomem budget. Por isso `AI_MAX_RETRIES` é baixo. O retry do juiz por schema inválido é uma chamada nova e consome.
+
+O budget protege o free tier: quando acaba, o domínio recebe `AiUnavailableError("budget")` e mostra erro ao usuário. Nada é cobrado nem bloqueado no Google.
