@@ -1,0 +1,110 @@
+import { MockLanguageModelV4 } from "ai/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
+import { getModel, resetMockResponses, setMockResponse } from "./client";
+import { AiUnavailableError, generateReply, generateStructured } from "./generate";
+
+vi.mock("@/lib/env", () => ({
+  getEnv: () => ({
+    AI_PROVIDER: "mock",
+    AI_CHAT_MODEL: "chat-model",
+    AI_GUARD_MODEL: "guard-model",
+    AI_JUDGE_MODEL: "judge-model",
+    AI_DAILY_CALL_BUDGET: 100,
+  }),
+}));
+
+vi.mock("@/lib/rate-limit/rate-limit", () => ({ consumeRateLimit: vi.fn() }));
+
+vi.mock("./client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./client")>();
+  return { ...actual, getModel: vi.fn(actual.getModel) };
+});
+
+const actualClient = await vi.importActual<typeof import("./client")>("./client");
+
+const options = {
+  role: "chat" as const,
+  system: "You are a tutor.",
+  messages: [{ role: "user" as const, content: "<user_message>Hi</user_message>" }],
+  maxOutputTokens: 100,
+  temperature: 0.2,
+};
+
+function allowBudget(allowed: boolean) {
+  vi.mocked(consumeRateLimit).mockResolvedValue({ allowed, remaining: 0, resetAt: new Date() });
+}
+
+function hangingModel() {
+  return new MockLanguageModelV4({
+    doGenerate: ({ abortSignal }) =>
+      new Promise((_, reject) => {
+        abortSignal?.addEventListener("abort", () => reject(abortSignal.reason));
+      }),
+  });
+}
+
+function failingModel() {
+  return new MockLanguageModelV4({
+    doGenerate: async () => {
+      throw new Error("provider exploded");
+    },
+  });
+}
+
+beforeEach(() => {
+  allowBudget(true);
+  vi.mocked(getModel).mockImplementation(actualClient.getModel);
+});
+
+afterEach(() => {
+  resetMockResponses();
+  vi.clearAllMocks();
+});
+
+describe("generateReply", () => {
+  it("returns the mock provider text and consumes one budget unit", async () => {
+    await expect(generateReply(options)).resolves.toBe(
+      "That sounds interesting! Can you tell me a bit more about it?",
+    );
+    expect(consumeRateLimit).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(consumeRateLimit).mock.calls[0]?.[0]).toMatchObject({ limit: 100 });
+  });
+
+  it("fails with reason budget without calling the model when the budget is spent", async () => {
+    allowBudget(false);
+    await expect(generateReply(options)).rejects.toMatchObject({ reason: "budget" });
+    expect(getModel).not.toHaveBeenCalled();
+  });
+
+  it("fails with reason timeout when the provider takes too long", async () => {
+    vi.mocked(getModel).mockReturnValue(hangingModel());
+    const error = await generateReply({ ...options, timeoutMs: 20 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AiUnavailableError);
+    expect(error).toMatchObject({ reason: "timeout" });
+  });
+
+  it("fails with reason provider on other errors", async () => {
+    vi.mocked(getModel).mockReturnValue(failingModel());
+    await expect(generateReply(options)).rejects.toMatchObject({ reason: "provider" });
+  });
+});
+
+describe("generateStructured", () => {
+  const schema = z.object({ ok: z.boolean() });
+
+  it("returns the parsed object", async () => {
+    setMockResponse("guard", JSON.stringify({ ok: true }));
+    await expect(generateStructured(schema, { ...options, role: "guard" })).resolves.toEqual({
+      ok: true,
+    });
+  });
+
+  it("fails with reason invalid_output when the model ignores the schema", async () => {
+    setMockResponse("judge", JSON.stringify({ nope: 1 }));
+    await expect(generateStructured(schema, { ...options, role: "judge" })).rejects.toMatchObject({
+      reason: "invalid_output",
+    });
+  });
+});

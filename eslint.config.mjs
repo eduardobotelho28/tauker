@@ -16,6 +16,23 @@ const eslintConfig = defineConfig([
       "no-console": ["error", { allow: ["warn", "error"] }],
     },
   },
+  {
+    // Only src/lib/ai/client.ts may know the AI provider.
+    ignores: ["src/lib/ai/client.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@ai-sdk/*"],
+              message: "Import models from @/lib/ai/client; only it knows the provider.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
 ]);

@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B10 · feat/identity-and-rate-limit
+- Bloco: B11 · feat/ai-foundation
 - Data: 2026-12-03
-- Feito: `getRequester` (usuário ou cookie `tauker_anon` + hash do IP); helpers HTTP (`jsonOk`, `jsonError`, `parseBody`, códigos de erro) e `apiFetch`/`ApiError` no cliente; tabela `rate_limits` (migration `0002`), `consumeRateLimit` atômico, `rateLimitResponse` e `RATE_LIMITS`.
-- Não feito / adiado: nada. T10.3 foi feito antes do T10.2 porque `rateLimitResponse` usa `jsonError`.
-- Verificar no PR: nada visual; `consumeRateLimit` foi exercitado contra o Postgres local (3 permitidos, 4º bloqueado, nova janela zera).
+- Feito: `ai` + `@ai-sdk/google` instalados; `lib/ai/client.ts` com `getModel(role)` (google ou mock configurável); wrappers `generateReply`/`generateStructured` com timeout, retries, budget global e `AiUnavailableError`; lint proíbe `@ai-sdk/*` fora do client; `docs/ai.md`.
+- Não feito / adiado: nada. Nenhuma chamada real ao Gemini foi feita (os testes usam só o mock).
+- Verificar no PR: com uma chave real, confirmar que os ids `gemini-3.6-flash`, `gemini-3.5-flash-lite` e `gemini-3.8-flash` respondem e conferir as cotas em aistudio.google.com/rate-limit.
 
 ## Próximo
 
-- Bloco: B11 · feat/ai-foundation
-- Atenção: handlers usam `getRequester(request)` e precisam devolver `setCookie` quando não for null. Budget de IA: `consumeRateLimit({ key: rateLimitKeys.aiBudget(now), limit: getEnv().AI_DAILY_CALL_BUDGET, windowSeconds: AI_BUDGET_WINDOW_SECONDS, now })`. Erros: `jsonError(code, status)` com códigos de `lib/http/error-codes.ts`. Regras puras da sessão em `features/session/session.rules.ts`.
+- Bloco: B12 · feat/ai-prompts
+- Atenção: prompts são funções puras em `lib/ai/prompts/`. Chamadas passam por `generateReply`/`generateStructured` (`system` separado de `messages`). Nos testes, `setMockResponse(role, text)` ou mock de `getModel` (ver `generate.test.ts`).
 
 ## Decisões
 
@@ -25,7 +25,7 @@
 - 2026-11-30 · CI usa `node-version-file: .nvmrc` e `concurrency` cancelando runs antigos da mesma ref — uma fonte só da versão do Node e menos minutos gastos.
 - 2026-11-30 · Script `typecheck` roda `next typegen` antes do `tsc` — tipos globais do Next (`LayoutProps`, `PageProps`) vivem em `.next/types`, que não existe num checkout limpo (quebrava o CI).
 - 2026-11-30 · Env validado de forma lazy (`getEnv()`) e no boot do servidor (`instrumentation.ts`, pulado com `SKIP_ENV_VALIDATION=1`) — o build não precisa de valores reais e um servidor mal configurado falha ao subir, com a lista de variáveis inválidas.
-- 2026-11-30 · Modelos e `AI_DAILY_CALL_BUDGET` obrigatórios no env, sem default no código — valores ficam no `.env.example` (Gemini 2.5 Flash/Flash-Lite, 500 chamadas/dia). Chave Google vazia conta como ausente.
+- 2026-11-30 · Modelos e `AI_DAILY_CALL_BUDGET` obrigatórios no env, sem default no código — valores ficam no `.env.example` (500 chamadas/dia; modelos revistos no B11). Chave Google vazia conta como ausente.
 - 2026-11-30 · Drizzle com `casing: "snake_case"` — colunas camelCase no TS e snake_case no banco sem repetir nomes.
 - 2026-11-30 · No Vitest, `server-only` aponta para o `empty.js` do pacote — o entry real lança fora de React Server Components.
 - 2026-11-30 · Tokens extras `--on-primary` (texto escuro sobre o roxo, branco não passa AA) e `--overlay` (backdrop do modal) — necessários e fora da paleta do CLAUDE.md.
@@ -55,6 +55,11 @@
 - 2026-12-03 · Janelas de rate limit alinhadas ao epoch (fixas) — um upsert por hit, sem leitura prévia; budget de IA por dia UTC.
 - 2026-12-03 · Cookie anônimo só é aceito se for uuid; qualquer outro valor é trocado por um novo.
 
+- 2026-12-03 · Modelos padrão: `gemini-3.6-flash` (chat), `gemini-3.5-flash-lite` (guard), `gemini-3.8-flash` (juiz) — os três com free tier na página oficial de preços; o 3.8 tem a menor cota diária, então fica só no juiz.
+- 2026-12-03 · `AI_TIMEOUT_MS = 20000` e `AI_MAX_RETRIES = 1` em `limits.ts` — retries do SDK não consomem budget, então ficam baixos.
+- 2026-12-03 · `AiUnavailableError.reason` distingue `budget`, `timeout`, `invalid_output` e `provider` — o juiz precisa de `invalid_output` para o retry; a conversa usa os outros para o fallback.
+- 2026-12-03 · `generateStructured` revalida a saída com `schema.parse` — o SDK tipa `output` de forma frouxa; evita `as`.
+
 ## Pendências e dúvidas em aberto
 
 - `npm audit`: 4 moderadas no esbuild antigo puxado pelo `drizzle-kit` (só dev, afeta o dev server do esbuild, que não usamos) — reavaliar quando o drizzle-kit atualizar.
@@ -62,5 +67,7 @@
 
 ## Ações manuais necessárias
 
-- `npm run db:migrate` (tabela `rate_limits`) após o merge.
+- `npm install` (novas deps `ai` e `@ai-sdk/google`).
+- No `.env` local, atualizar `AI_CHAT_MODEL`, `AI_GUARD_MODEL` e `AI_JUDGE_MODEL` conforme o `.env.example` (só se usar `AI_PROVIDER=google`).
+- `npm run db:migrate` (tabela `rate_limits`), se ainda não rodou.
 - Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.

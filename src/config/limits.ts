@@ -35,3 +35,8 @@ export const RATE_LIMITS = {
   evaluation: { limit: 5, windowSeconds: 60 * 60 },
 } as const;
 export const AI_BUDGET_WINDOW_SECONDS = 60 * 60 * 24;
+
+// AI calls
+export const AI_TIMEOUT_MS = 20_000;
+// One SDK retry for transient provider errors; each wrapper call counts once against the budget.
+export const AI_MAX_RETRIES = 1;
