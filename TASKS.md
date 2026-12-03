@@ -417,7 +417,7 @@ Depende de: B16, B17
   - Após o 5º turno, o cliente chama a avaliação automaticamente e mostra "Seu professor está avaliando…" com mascote `thinking`. Ao recarregar em `evaluating`, dispara de novo (endpoint idempotente).
   - **DONE:** fluxo completo do início ao resultado funciona com mock e com Gemini.
 
-- [ ] **T18.2 — Card de resultado**
+- [x] **T18.2 — Card de resultado**
   - Card inline no fim do chat: nota geral em destaque, 5 critérios com nome pt-BR e barra/valor colorido por `scoreTone`, correções (original riscado → corrigido + explicação), pontos fortes, pontos a melhorar, resumo.
   - Para anônimo: aviso "Crie uma conta para guardar seu histórico".
   - **DONE:** visual consistente com o design system; acessível (nota legível por leitor de tela).
