@@ -237,7 +237,7 @@ Depende de: B03
 
 Depende de: B07, B09
 
-- [ ] **T10.1 — Identidade do requester**
+- [x] **T10.1 — Identidade do requester**
   - `src/lib/identity/`: cookie `tauker_anon` (uuid, `httpOnly`, `secure` em prod, `sameSite=lax`, 1 ano); extração de IP (`x-forwarded-for` primeiro valor, fallback) e `hashIp` com `IP_HASH_SALT`.
   - `getRequester(request)` → `{ kind: 'user', userId, ipHash } | { kind: 'anon', anonId, ipHash }`; cria o cookie anônimo quando necessário (retornando o header a ser setado).
   - **DONE:** testes de extração de IP, hash estável e determinístico, criação/reuso do cookie.
