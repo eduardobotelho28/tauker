@@ -307,7 +307,7 @@ Depende de: B12
   - Falha/timeout do guard → fail-open com log `warn`.
   - **DONE:** testes com provider mock para cada flag e para falha.
 
-- [ ] **T13.4 — Decisão**
+- [x] **T13.4 — Decisão**
   - `guard/decide.ts` (pura): combina os resultados → `{ action: 'accept' } | { action: 'accept', offTopic: true } | { action: 'reject', reason }`.
   - `guard/index.ts`: `checkUserInput({ content, topic })` orquestra determinístico → idioma → LLM → decisão, parando no primeiro reject.
   - **DONE:** testes da decisão (matriz de flags) e da orquestração (curto-circuito sem chamar LLM quando o determinístico rejeita).
