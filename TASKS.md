@@ -220,7 +220,7 @@ Depende de: B03
   - `src/lib/time/`: `isValidTimezone(tz)`, `getLocalDate(now, tz)` → `YYYY-MM-DD`, `getNextLocalMidnight(now, tz)` (para o contador "próxima sessão em…"). Só `Intl`, sem lib.
   - **DONE:** testes cobrindo fusos diferentes (São Paulo, Tóquio, UTC), virada de dia e timezone inválido.
 
-- [ ] **T09.4 — Assuntos**
+- [x] **T09.4 — Assuntos**
   - `src/config/topics.ts`: ~100 temas `{ id, title (en), labelPt, levels[] }` variados (cotidiano, trabalho, viagem, tecnologia, comida, cultura, hipotéticos, opinião…), com temas mais simples para iniciante e mais abstratos para avançado.
   - `pickTopic({ level, excludeIds, random })` pura: filtra por nível, exclui recentes; se sobrar nada, ignora exclusão.
   - **DONE:** testes: respeita nível, exclui recentes, fallback funciona, determinístico com `random` fixo; ids únicos (teste).
