@@ -38,3 +38,8 @@ export function buildFallbackReply({
   }
   return `That's interesting! Let's keep talking about "${topic}". Could you tell me a little more?`;
 }
+
+/** Safe opening used when the model's opening message is rejected. */
+export function buildFallbackOpening(topic: string): string {
+  return `Hi! Today let's talk about "${topic}". What can you tell me about it?`;
+}

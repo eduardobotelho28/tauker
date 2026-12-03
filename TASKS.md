@@ -337,7 +337,7 @@ Depende de: B10, B13, B14
   - `session.repository.ts`: buscar sessão do dia por requester, última sessão iniciada, últimos temas do usuário, criar sessão, inserir mensagem, listar mensagens, atualizar status/turnos/rejeições, inserir `moderation_events`.
   - **DONE:** funções tipadas, sem regra de negócio; usadas pelo service.
 
-- [ ] **T15.2 — Iniciar sessão**
+- [x] **T15.2 — Iniciar sessão**
   - `POST /api/sessions` body `{ level, timezone }` (Zod; timezone válido; logado usa o timezone salvo e atualiza `preferredLevel`).
   - Service: rate limit → `canStartSession` (por `userId`, ou por `anonId` **e** `ipHash` para anônimo) → `pickTopic` → cria sessão → gera abertura da IA (com validação de saída/fallback) → salva mensagem → retorna `{ session, messages }`. Seta cookie anônimo quando preciso.
   - **DONE:** testes do service (sucesso, já fez hoje, intervalo mínimo, rate limit, IA indisponível → sessão não fica órfã: rollback ou status coerente).

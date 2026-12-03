@@ -7,6 +7,7 @@ import {
   afterUserMessage,
   canSendMessage,
   canStartSession,
+  getNextAvailableAt,
   pickTopic,
   resolveStatus,
 } from "./session.rules";
@@ -183,5 +184,49 @@ describe("afterRejection", () => {
       rejectedCount: MAX_REJECTIONS,
       status: "terminated",
     });
+  });
+});
+
+describe("getNextAvailableAt", () => {
+  const now = new Date("2026-12-03T15:00:00Z");
+  const timezone = "America/Sao_Paulo";
+
+  it("is null when a session can start now", () => {
+    expect(
+      getNextAvailableAt({ todaySession: null, lastSessionStartedAt: null, now, timezone }),
+    ).toBeNull();
+  });
+
+  it("is the next local midnight when the gap already ended by then", () => {
+    expect(
+      getNextAvailableAt({
+        todaySession: { id: "s" },
+        lastSessionStartedAt: new Date("2026-12-03T03:30:00Z"),
+        now,
+        timezone,
+      }),
+    ).toEqual(new Date("2026-12-04T03:00:00Z"));
+  });
+
+  it("is the end of the minimum gap when it comes after midnight", () => {
+    expect(
+      getNextAvailableAt({
+        todaySession: { id: "s" },
+        lastSessionStartedAt: new Date("2026-12-03T14:00:00Z"),
+        now,
+        timezone,
+      }),
+    ).toEqual(new Date("2026-12-04T10:00:00Z"));
+  });
+
+  it("is the retry time when the last session was too recent", () => {
+    expect(
+      getNextAvailableAt({
+        todaySession: null,
+        lastSessionStartedAt: new Date("2026-12-02T23:00:00Z"),
+        now,
+        timezone,
+      }),
+    ).toEqual(new Date("2026-12-03T19:00:00Z"));
   });
 });
