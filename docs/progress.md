@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B14 · feat/ai-output-guard
+- Bloco: B15 · feat/session-api (parte 1 de 2: T15.1–T15.3)
 - Data: 2026-12-03
-- Feito: `validateAssistantReply` (vazio, tamanho, canary, idioma) e `buildFallbackReply` em `guard/output.ts`; `docs/ai.md` com o pipeline completo, a justificativa do fail-open e as defesas contra prompt injection.
-- Não feito / adiado: nada.
-- Verificar no PR: leitura do `docs/ai.md`.
+- Feito: `session.repository.ts`; `startSession` e `getTodayState` em `session.service.ts`; rotas `POST /api/sessions` e `GET /api/sessions/today`; `page.tsx` carrega o estado de hoje e passa `initialToday` para o `App`. Schemas Zod de request e response em `session.schemas.ts`; `getNextAvailableAt` nas rules.
+- Não feito / adiado: T15.4 (enviar mensagem) e T15.5 (`docs/api.md`), deixados para o próximo `/next` para o PR ficar revisável. O bloco tinha 3 endpoints mais o service de mensagens.
+- Verificar no PR: smoke test feito contra o Postgres local com `AI_PROVIDER=mock`. Today vazio, início, segundo início (409 com o horário), today ativo, body inválido (400) e página (200) se comportaram como esperado.
 
 ## Próximo
 
-- Bloco: B15 · feat/session-api
-- Atenção: o service de mensagem junta tudo: `checkUserInput` → `buildChatSystemPrompt` (canary novo por request, ex.: `randomUUID()`) + `buildChatMessages` → `generateReply` → `validateAssistantReply`; em `AiUnavailableError` ou saída inválida, usar `buildFallbackReply`.
+- Bloco: B15 · feat/session-api (parte 2: T15.4 e T15.5). Criar a branch `feat/session-messages` a partir da `main`, depois do merge desta parte.
+- Atenção: o repository já tem `insertMessage`, `listMessages`, `updateSession` e `insertModerationEvent`. Falta `findSessionById`. `getRequester` agora recebe `Headers`. A geração da abertura (`generateOpening` no service) é o modelo para a resposta do turno. `initialToday` chega ao `App` mas só é usado no B16.
 
 ## Decisões
 
@@ -73,8 +73,18 @@
 - 2026-12-03 · Validação de saída também rejeita o marcador `INTERNAL-REF` (sem o canary) — pega vazamento parcial do prompt.
 - 2026-12-03 · Motivos de rejeição da saída (`empty`, `too_long`, `canary_leak`, `not_english`) são um tipo próprio, fora do enum `moderation_reason` — não são moderação do aluno.
 
+- 2026-12-03 · B15 dividido em duas partes (T15.1–T15.3 e T15.4–T15.5) — o bloco inteiro seria um PR grande demais.
+- 2026-12-03 · IA indisponível ao abrir a sessão → a sessão é apagada e a API responde 503 `AI_UNAVAILABLE`; se a saída for inválida, usa `buildFallbackOpening` — o usuário não perde o dia por falha do provider.
+- 2026-12-03 · `GET /today` olha só sessões do próprio requester (cookie ou `user_id`, sem IP) e usa o timezone gravado na sessão — não exige timezone na query e não mostra a sessão de outra pessoa no mesmo IP.
+- 2026-12-03 · Estado `expired` é devolvido enquanto a última sessão do requester for uma expirada, mesmo de dias atrás — mais simples; a UI mostra o aviso e o botão de iniciar.
+- 2026-12-03 · `SESSION_ALREADY_TODAY` (409) cobre "já fez hoje" e "intervalo mínimo"; o horário vai no `message` e o cliente usa o `nextAvailableAt` do `GET /today`.
+- 2026-12-03 · `getRequester(headers)` recebe `Headers` em vez de `Request` — o `page.tsx` também precisa dele.
+- 2026-12-03 · `CHAT_MAX_OUTPUT_TOKENS = 300` e `CHAT_TEMPERATURE = 0.7` em `limits.ts`. A abertura usa `turn: 1` no system prompt, porque a próxima fala é a 1ª do aluno.
+- 2026-12-03 · Usuário logado: timezone do cadastro vence o do navegador e só é gravado se estiver vazio; `preferredLevel` é atualizado a cada início.
+
 ## Pendências e dúvidas em aberto
 
+- Duas requisições simultâneas de início podem criar duas sessões no mesmo dia (sem índice único). O risco é baixo com o rate limit, mas dá para fechar com um índice único parcial depois.
 - `npm audit`: 4 moderadas no esbuild antigo puxado pelo `drizzle-kit` (só dev, afeta o dev server do esbuild, que não usamos) — reavaliar quando o drizzle-kit atualizar.
 - No Windows, o Vitest falha se o terminal estiver em `c:\` minúsculo (padrão do VS Code). Rodar a partir de `C:\` — documentado no README.
 

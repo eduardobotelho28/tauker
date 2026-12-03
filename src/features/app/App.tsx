@@ -6,15 +6,18 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Header } from "@/components/layout/Header";
 import { signOut, type SessionUser } from "@/features/auth/auth-client";
 import { UserMenu } from "@/features/auth/components/UserMenu";
+import type { TodayResponse } from "@/features/session/session.schemas";
 import { ChatEmptyState } from "@/features/chat/components/ChatEmptyState";
 import { ModalProvider, useModal } from "./ModalProvider";
 
 type AppProps = {
   initialUser: SessionUser | null;
+  /** Today's session state, loaded by the server; rendered by the chat UI (B16). */
+  initialToday: TodayResponse;
 };
 
 // Client root of the SPA: the main screen is always the chat; everything else opens in modals.
-export function App({ initialUser }: AppProps) {
+export function App({ initialUser, initialToday: _initialToday }: AppProps) {
   const [user, setUser] = useState(initialUser);
 
   return (

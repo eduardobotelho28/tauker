@@ -1,6 +1,7 @@
 import type { Topic } from "@/config/topics";
 import { MAX_REJECTIONS, MAX_USER_TURNS, MIN_HOURS_BETWEEN_SESSIONS } from "@/config/limits";
 import type { PracticeSession, PracticeSessionStatus } from "@/lib/db/schema";
+import { getNextLocalMidnight } from "@/lib/time/local-date";
 import type { Difficulty } from "./difficulty";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -104,4 +105,21 @@ type AfterRejection = {
 export function afterRejection(session: Pick<SessionState, "rejectedCount">): AfterRejection {
   const rejectedCount = session.rejectedCount + 1;
   return { rejectedCount, status: rejectedCount >= MAX_REJECTIONS ? "terminated" : "active" };
+}
+
+// --- Availability ----------------------------------------------------------------
+
+type NextAvailableInput = CanStartInput & { timezone: string };
+
+/** When the requester can start the next session; null means right now. */
+export function getNextAvailableAt({ timezone, ...input }: NextAvailableInput): Date | null {
+  const check = canStartSession(input);
+  if (check.allowed) return null;
+  if (check.reason === "too_soon") return check.retryAt;
+
+  const midnight = getNextLocalMidnight(input.now, timezone);
+  const gapEnd = input.lastSessionStartedAt
+    ? new Date(input.lastSessionStartedAt.getTime() + MIN_HOURS_BETWEEN_SESSIONS * HOUR_MS)
+    : midnight;
+  return midnight > gapEnd ? midnight : gapEnd;
 }
