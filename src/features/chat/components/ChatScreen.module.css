@@ -37,3 +37,11 @@
   gap: var(--space-3);
   font-variant-numeric: tabular-nums;
 }
+
+.evaluating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  color: var(--text-muted);
+}

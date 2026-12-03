@@ -1,3 +1,4 @@
+import { evaluationDtoSchema } from "@/features/evaluation/evaluation.schemas";
 import { apiFetch } from "@/lib/http/api-fetch";
 import type { Difficulty } from "./difficulty";
 import {
@@ -26,4 +27,8 @@ export function sendMessage(sessionId: string, content: string) {
 
 export function browserTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+export function requestEvaluation(sessionId: string) {
+  return apiFetch(`/api/sessions/${sessionId}/evaluation`, evaluationDtoSchema, { method: "POST" });
 }

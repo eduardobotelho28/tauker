@@ -44,3 +44,11 @@ export const evaluationDtoSchema = z.object({
 });
 
 export type EvaluationDto = z.infer<typeof evaluationDtoSchema>;
+
+export const CRITERION_LABELS: Record<Criterion, string> = {
+  grammar: "Gramática",
+  vocabulary: "Vocabulário",
+  coherence: "Coerência",
+  engagement: "Engajamento",
+  spelling: "Ortografia",
+};

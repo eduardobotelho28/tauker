@@ -1,10 +1,18 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Mascot } from "@/components/brand/Mascot";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { browserTimezone, fetchToday, sendMessage, startSession } from "@/features/session/api";
+import { ResultCard } from "@/features/evaluation/components/ResultCard";
+import {
+  browserTimezone,
+  fetchToday,
+  requestEvaluation,
+  sendMessage,
+  startSession,
+} from "@/features/session/api";
 import { DIFFICULTY_LABELS, type Difficulty } from "@/features/session/difficulty";
 import type { SessionDto, TodayResponse } from "@/features/session/session.schemas";
 import { ApiError } from "@/lib/http/api-fetch";
@@ -19,19 +27,20 @@ import styles from "./ChatScreen.module.css";
 type ChatScreenProps = {
   header: ReactNode;
   initialToday: TodayResponse;
+  isLoggedIn: boolean;
 };
 
 type Alert = { tone: "warning" | "danger"; text: string; canRetry: boolean };
 
 const FINAL_TEXT: Partial<Record<SessionDto["status"], string>> = {
-  evaluating: "Conversa encerrada! A avaliação vem a seguir.",
+  evaluating: "Conversa encerrada!",
   completed: "Sessão de hoje concluída.",
-  evaluation_failed: "A conversa terminou, mas a avaliação falhou.",
+  evaluation_failed: "A conversa terminou, mas não conseguimos avaliar agora.",
   terminated:
     "Sessão encerrada: mensagens demais foram recusadas (idioma errado, texto sem sentido ou tentativa de mudar as regras). Ela fica sem nota.",
 };
 
-export function ChatScreen({ header, initialToday }: ChatScreenProps) {
+export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps) {
   const [today, setToday] = useState(initialToday);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -45,6 +54,47 @@ export function ChatScreen({ header, initialToday }: ChatScreenProps) {
       setAlert({ tone: "danger", text: apiErrorMessage(error), canRetry: false });
     }
   }, []);
+
+  // Session id being evaluated: guards against double requests (re-renders, StrictMode).
+  const evaluatingId = useRef<string | null>(null);
+
+  const runEvaluation = useCallback(async (sessionId: string) => {
+    try {
+      const evaluation = await requestEvaluation(sessionId);
+      setToday((current) => ({
+        ...current,
+        state: "completed",
+        session: current.session && { ...current.session, status: "completed" },
+        evaluation,
+      }));
+    } catch (error) {
+      setToday((current) => ({
+        ...current,
+        state: "evaluation_failed",
+        session: current.session && { ...current.session, status: "evaluation_failed" },
+      }));
+      // EVALUATION_FAILED is explained by the final notice; other errors (429, network) get theirs.
+      if (!(error instanceof ApiError && error.code === "EVALUATION_FAILED")) {
+        setAlert({ tone: "danger", text: apiErrorMessage(error), canRetry: false });
+      }
+    } finally {
+      evaluatingId.current = null;
+    }
+  }, []);
+
+  // A session in "evaluating" (after the 5th turn or on reload) is evaluated automatically;
+  // the endpoint is idempotent.
+  const sessionId = today.session?.id;
+  useEffect(() => {
+    if (today.state !== "evaluating" || !sessionId || evaluatingId.current === sessionId) return;
+    evaluatingId.current = sessionId;
+    void runEvaluation(sessionId);
+  }, [today.state, sessionId, runEvaluation]);
+
+  function handleRetryEvaluation() {
+    setAlert(null);
+    setToday((current) => ({ ...current, state: "evaluating" }));
+  }
 
   async function handleStart(difficulty: Difficulty) {
     setStarting(true);
@@ -152,7 +202,18 @@ export function ChatScreen({ header, initialToday }: ChatScreenProps) {
   ) : (
     <div className={styles.footer}>
       {alertNotice}
-      <Notice tone={today.state === "terminated" ? "danger" : "info"}>
+      <Notice
+        tone={
+          today.state === "terminated" || today.state === "evaluation_failed" ? "danger" : "info"
+        }
+        action={
+          today.state === "evaluation_failed" && (
+            <Button variant="ghost" onClick={handleRetryEvaluation}>
+              Tentar avaliar novamente
+            </Button>
+          )
+        }
+      >
         {FINAL_TEXT[today.state]}
         {today.nextAvailableAt && (
           <>
@@ -168,6 +229,15 @@ export function ChatScreen({ header, initialToday }: ChatScreenProps) {
     <AppShell header={header} footer={footer}>
       <SessionBar session={session} />
       <MessageList messages={today.messages ?? []} pending={pending} />
+      {today.state === "evaluating" && (
+        <div className={styles.evaluating} role="status">
+          <Mascot size={40} state="thinking" />
+          <p>Seu professor está avaliando…</p>
+        </div>
+      )}
+      {today.state === "completed" && today.evaluation && (
+        <ResultCard evaluation={today.evaluation} isLoggedIn={isLoggedIn} />
+      )}
     </AppShell>
   );
 }

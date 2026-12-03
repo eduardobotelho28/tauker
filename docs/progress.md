@@ -2,18 +2,20 @@
 
 ## Último bloco
 
-- Bloco: B17 · feat/evaluation-backend
+- Bloco: B18 · feat/evaluation-ui
 - Data: 2026-12-03
-- Feito: tabela `evaluations` (migration `0003`); prompt do juiz, transcrição e `judgeOutputSchema`; `computeOverall`, `scoreTone` e `filterCorrections`; `evaluateSession` com 1 retry e idempotência, exposto em `POST /api/sessions/:id/evaluation`; `GET /today` devolve a `evaluation` da sessão concluída. O mock do juiz agora devolve uma avaliação válida. Docs: `ai.md` (juiz), `api.md` e `database.md`.
-- Não feito / adiado: nada. O juiz ainda não foi testado contra o Gemini real; isso fica para o `npm run eval`.
+- Feito: disparo automático da avaliação ao entrar em `evaluating` (após o 5º turno e ao recarregar), com o mascote `thinking`; `ResultCard` com nota geral, critérios coloridos por `scoreTone`, correções em `del`/`ins`, pontos fortes, pontos a melhorar e resumo; convite para criar conta para anônimos; `evaluation_failed` com "Tentar avaliar novamente". Docs em `ui.md`.
+- Não feito / adiado: nada.
 - Verificar no PR:
-  - Snapshot do prompt do juiz em `src/lib/ai/prompts/__snapshots__/judge.test.ts.snap`.
-  - Smoke test contra o Postgres local com mock: avaliar antes do fim (409), 5 turnos, avaliar (200, nota 7.4), avaliar de novo (200, idempotente), `GET /today` em `completed` com a avaliação.
+  - Fluxo completo no navegador com mock e com Gemini: 5 turnos → "avaliando…" → card. Recarregar durante a avaliação.
+  - Visual do card no desktop e em 360px.
+  - Leitura com leitor de tela.
+  - Pelo curl, o HTML do servidor mostrou "avaliando…" em `evaluating` e o card completo em `completed`.
 
 ## Próximo
 
-- Bloco: B18 · feat/evaluation-ui
-- Atenção: cliente pode usar `evaluationDtoSchema` (`features/evaluation/evaluation.schemas.ts`) e `scoreTone` (`evaluation.rules.ts`, puro). `EVALUATION_FAILED` já tem mensagem pt-BR em `chat-messages.ts`. O `ChatScreen` já mostra `FINAL_TEXT` para `evaluating` e `evaluation_failed`, e é ali que entram o disparo automático e o card.
+- Bloco: B19 · feat/history-backend
+- Atenção: `toSessionDto`, `toMessageDto` e `toEvaluationDto` já existem para montar o histórico. O `ResultCard` recebe `EvaluationDto` e pode ser reaproveitado no detalhe do histórico (B20).
 
 ## Decisões
 
@@ -105,6 +107,9 @@
 - 2026-12-03 · Mock do juiz devolve uma avaliação válida (antes `{}`) — o fluxo completo roda sem chave; o texto avisa que é simulada.
 - 2026-12-03 · `modelIdFor` exportado do client (`mock-<role>` no mock) — grava `judge_model` na avaliação sem expor o provider.
 - 2026-12-03 · Constraint única com nome explícito `evaluations_session_id_unique` — o padrão do drizzle saía em camelCase.
+
+- 2026-12-03 · Erro na avaliação que não seja `EVALUATION_FAILED` (429, rede) também leva a tela para `evaluation_failed`, com a mensagem do erro — o aluno sempre tem o botão de tentar de novo, e o servidor aceita retry nos dois status.
+- 2026-12-03 · Aviso de criar conta no card é só texto (sem botão para abrir o cadastro) — o botão "Entrar" do header já leva ao login e ao cadastro; evita passar o controle de modal para o card.
 
 ## Pendências e dúvidas em aberto
 

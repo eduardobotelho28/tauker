@@ -54,6 +54,9 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 - `none` ou `expired`: estado vazio. O aluno escolhe a dificuldade e clica em "Iniciar sessão de hoje". Se a última sessão expirou, aparece um aviso explicando. Se ainda não pode começar, o botão dá lugar à contagem regressiva.
 - `active`: no topo, o tema (título em inglês e rótulo em pt-BR), o nível e o turno (`3/5`). Abaixo, a conversa e o composer fixo no rodapé.
 - `evaluating`, `completed`, `evaluation_failed` e `terminated`: a conversa continua visível, o composer some e dá lugar a um aviso final com a contagem até a próxima sessão.
+- `evaluating`: o cliente chama a avaliação automaticamente, tanto logo após o 5º turno quanto ao recarregar a página. Enquanto isso, aparece o mascote em `thinking` com "Seu professor está avaliando…". O endpoint é idempotente, e uma `ref` evita duas chamadas na mesma tela.
+- `completed`: o `ResultCard` aparece no fim da conversa.
+- `evaluation_failed`: o aviso final ganha o botão "Tentar avaliar novamente". Se o retry esbarrar no rate limit, aparece a mensagem de espera.
 
 Detalhes que valem lembrar:
 
@@ -62,3 +65,15 @@ Detalhes que valem lembrar:
 - Quando a mensagem é recusada, o texto volta para o composer e um aviso inline explica o motivo e quantas tentativas restam. Em erro de rede, 429 ou IA fora, o texto também volta e o aviso oferece "Tentar de novo". Todo código de erro da API tem mensagem pt-BR em `chat-messages.ts`, e o typecheck falha se faltar uma.
 - O `Countdown` guarda o próprio estado. Só ele re-renderiza a cada segundo, não a lista. Ao zerar, recarrega o estado de hoje.
 - Login e logout recarregam o estado de hoje e remontam a tela, porque a sessão é de outra identidade.
+
+## Card de resultado
+
+`ResultCard` (`features/evaluation/components/`) mostra, nesta ordem:
+
+1. a nota geral em destaque, formatada em pt-BR (`7,4`);
+2. o resumo;
+3. os 5 critérios com o nome em pt-BR, uma barra e o valor;
+4. as correções, com o original riscado (`<del>`), o corrigido (`<ins>`) e a explicação;
+5. os pontos fortes e os pontos a melhorar.
+
+A nota geral, as barras e os valores usam a cor de `scoreTone`. As barras são decorativas (`aria-hidden`): o leitor de tela lê "Nota geral: 7,4 de 10" e "Gramática 6 de 10". Para anônimos, o card termina com o convite para criar uma conta.
