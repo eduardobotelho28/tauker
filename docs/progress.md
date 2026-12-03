@@ -2,21 +2,21 @@
 
 ## Último bloco
 
-- Bloco: correção fora do TASKS (fix/gemini-output). O B18 (feat/evaluation-ui) segue em PR separado.
+- Bloco: B19 · feat/history-backend
 - Data: 2026-12-03
-- Feito:
-  - O teste real do Eduardo com Gemini mostrou respostas cortadas, uma abertura sem pergunta, markdown solto ("* *Sentence 2") e a avaliação falhando.
-  - Causa: o raciocínio do Gemini 3.x consome o `maxOutputTokens`.
-  - Correções: `thinkingLevel` `minimal` na conversa e no guard e `low` no juiz; limites maiores; resposta cortada tratada como inválida, com fallback; log com a mensagem do provider; prompt da conversa reescrito (`chat-v2`: reagir, responder perguntas, aprofundar, sem markdown); fallbacks mais naturais; script `npm run ai:smoke`.
-- Não feito / adiado: nada no código. A validação com o Gemini real depende do Eduardo rodar `npm run ai:smoke`, porque não há acesso à chave.
-- Verificar no PR: `npm run ai:smoke` com a chave real. A abertura precisa ter pergunta, a resposta ao aluno confuso precisa ser concreta, o guard precisa marcar `isNotEnglish` e o juiz precisa devolver um JSON válido. Depois, uma sessão completa no navegador.
+- Feito: `GET /api/history` (10 últimas sessões do usuário logado, com `overall` via left join em `evaluations`) e `GET /api/history/:id` (sessão, mensagens e avaliação ou `null`). Anônimo recebe 401; sessão de outro usuário, 404. Service em `features/history`, testado com os repositories mockados.
+- Não feito / adiado: a UI do histórico fica para o B20.
+- Verificar no PR: as rotas foram testadas com curl no modo simulado (anônimo 401, lista vazia, lista com a sessão de hoje, detalhe, id de outro usuário 404).
 
 ## Próximo
 
-- Bloco: B19 · feat/history-backend, depois do merge do B18 e deste fix.
-- Atenção: antes de considerar qualquer mudança de prompt ou modelo pronta, rodar `npm run ai:smoke`. Os testes usam só o mock.
+- Bloco: B20 · feat/history-ui
+- Atenção: o client deve validar as respostas com `historyListResponseSchema` e `historyDetailResponseSchema` (`features/history/history.schemas.ts`). O detalhe reaproveita o `ResultCard` e a lista de mensagens do chat.
 
 ## Decisões
+
+- 2026-12-03 · O histórico inclui a sessão de hoje e mostra uma sessão ativa de dia anterior como `expired` sem gravar no banco — é só leitura, e a gravação continua em `getTodayState`.
+- 2026-12-03 · O detalhe do histórico não é limitado às 10 últimas: a regra é só ser dono da sessão. Sessão anônima nunca aparece, mesmo para o mesmo navegador.
 
 - 2026-12-03 · Modelo reserva `AI_FALLBACK_MODEL` (padrão `gemini-3.5-flash-lite`), tentado uma vez em 503/timeout — o free tier do Gemini dava 503 com frequência. `.env.example` passa a usar o flash-lite na conversa.
 
