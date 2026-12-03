@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+import type { Topic } from "@/config/topics";
+import { MAX_REJECTIONS, MAX_USER_TURNS, MIN_HOURS_BETWEEN_SESSIONS } from "@/config/limits";
+import type { PracticeSessionStatus } from "@/lib/db/schema";
+import {
+  afterRejection,
+  afterUserMessage,
+  canSendMessage,
+  canStartSession,
+  pickTopic,
+  resolveStatus,
+} from "./session.rules";
+
+const topics: Topic[] = [
+  { id: "food", title: "Food", labelPt: "Comida", levels: ["beginner"] },
+  { id: "pets", title: "Pets", labelPt: "Animais", levels: ["beginner", "intermediate"] },
+  { id: "work", title: "Work", labelPt: "Trabalho", levels: ["intermediate"] },
+  { id: "ethics", title: "Ethics", labelPt: "Ética", levels: ["advanced"] },
+];
+
+const first = () => 0;
+const last = () => 0.999;
+
+describe("pickTopic", () => {
+  it("only picks topics of the requested level", () => {
+    const ids = [0, 0.3, 0.6, 0.999].map(
+      (value) =>
+        pickTopic({ topics, level: "intermediate", excludeIds: [], random: () => value }).id,
+    );
+    expect(new Set(ids)).toEqual(new Set(["pets", "work"]));
+  });
+
+  it("excludes recent topics", () => {
+    const picked = pickTopic({ topics, level: "beginner", excludeIds: ["food"], random: first });
+    expect(picked.id).toBe("pets");
+  });
+
+  it("ignores the exclusion when every topic of the level is recent", () => {
+    const picked = pickTopic({
+      topics,
+      level: "beginner",
+      excludeIds: ["food", "pets"],
+      random: last,
+    });
+    expect(picked.id).toBe("pets");
+  });
+
+  it("is deterministic for a fixed random", () => {
+    const pick = () => pickTopic({ topics, level: "beginner", excludeIds: [], random: last });
+    expect(pick().id).toBe("pets");
+    expect(pick().id).toBe(pick().id);
+  });
+
+  it("throws when no topic exists for the level", () => {
+    expect(() =>
+      pickTopic({ topics: topics.slice(0, 1), level: "advanced", excludeIds: [], random: first }),
+    ).toThrow(/advanced/);
+  });
+});
+
+const NOW = new Date("2026-12-03T15:00:00Z");
+const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * 60 * 60 * 1000);
+
+function session(overrides: Partial<SessionState> = {}): SessionState {
+  return {
+    status: "active",
+    localDate: "2026-12-03",
+    userTurns: 0,
+    rejectedCount: 0,
+    ...overrides,
+  };
+}
+
+type SessionState = {
+  status: PracticeSessionStatus;
+  localDate: string;
+  userTurns: number;
+  rejectedCount: number;
+};
+
+describe("canStartSession", () => {
+  it("allows a first-ever session", () => {
+    expect(canStartSession({ todaySession: null, lastSessionStartedAt: null, now: NOW })).toEqual({
+      allowed: true,
+    });
+  });
+
+  it("blocks a second session on the same local day", () => {
+    expect(
+      canStartSession({ todaySession: { id: "s1" }, lastSessionStartedAt: hoursAgo(3), now: NOW }),
+    ).toEqual({ allowed: false, reason: "already_today" });
+  });
+
+  it("blocks a new day that comes too soon after the last session (timezone hopping)", () => {
+    const last = hoursAgo(MIN_HOURS_BETWEEN_SESSIONS - 1);
+    expect(canStartSession({ todaySession: null, lastSessionStartedAt: last, now: NOW })).toEqual({
+      allowed: false,
+      reason: "too_soon",
+      retryAt: hoursAgo(-1),
+    });
+  });
+
+  it("allows a new day once the minimum gap has passed", () => {
+    const last = hoursAgo(MIN_HOURS_BETWEEN_SESSIONS);
+    expect(canStartSession({ todaySession: null, lastSessionStartedAt: last, now: NOW })).toEqual({
+      allowed: true,
+    });
+  });
+});
+
+describe("resolveStatus", () => {
+  it("keeps an active session of the same day", () => {
+    expect(resolveStatus(session(), "2026-12-03")).toBe("active");
+  });
+
+  it("expires an active session once the local day turns", () => {
+    expect(resolveStatus(session(), "2026-12-04")).toBe("expired");
+  });
+
+  it("does not touch finished sessions from previous days", () => {
+    for (const status of ["completed", "terminated", "evaluating", "evaluation_failed"] as const) {
+      expect(resolveStatus(session({ status }), "2026-12-04")).toBe(status);
+    }
+  });
+});
+
+describe("canSendMessage", () => {
+  it("allows messages while active with turns left", () => {
+    expect(canSendMessage(session({ userTurns: MAX_USER_TURNS - 1 }), "2026-12-03")).toEqual({
+      allowed: true,
+    });
+  });
+
+  it("refuses after the last turn", () => {
+    expect(canSendMessage(session({ userTurns: MAX_USER_TURNS }), "2026-12-03")).toEqual({
+      allowed: false,
+      reason: "no_turns_left",
+    });
+  });
+
+  it("refuses an expired session", () => {
+    expect(canSendMessage(session(), "2026-12-04")).toEqual({ allowed: false, reason: "expired" });
+  });
+
+  it("refuses sessions that are not active", () => {
+    for (const status of ["evaluating", "completed", "terminated"] as const) {
+      expect(canSendMessage(session({ status }), "2026-12-03")).toEqual({
+        allowed: false,
+        reason: "not_active",
+      });
+    }
+  });
+});
+
+describe("afterUserMessage", () => {
+  it("counts a turn and stays active before the last one", () => {
+    expect(afterUserMessage(session({ userTurns: 0 }))).toEqual({
+      userTurns: 1,
+      isFinalTurn: false,
+      status: "active",
+    });
+  });
+
+  it("moves to evaluation on the last turn", () => {
+    expect(afterUserMessage(session({ userTurns: MAX_USER_TURNS - 1 }))).toEqual({
+      userTurns: MAX_USER_TURNS,
+      isFinalTurn: true,
+      status: "evaluating",
+    });
+  });
+});
+
+describe("afterRejection", () => {
+  it("counts the rejection and keeps the session active below the limit", () => {
+    expect(afterRejection(session({ rejectedCount: MAX_REJECTIONS - 2 }))).toEqual({
+      rejectedCount: MAX_REJECTIONS - 1,
+      status: "active",
+    });
+  });
+
+  it("terminates the session on the last allowed rejection", () => {
+    expect(afterRejection(session({ rejectedCount: MAX_REJECTIONS - 1 }))).toEqual({
+      rejectedCount: MAX_REJECTIONS,
+      status: "terminated",
+    });
+  });
+});

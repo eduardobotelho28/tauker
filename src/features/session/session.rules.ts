@@ -1,0 +1,107 @@
+import type { Topic } from "@/config/topics";
+import { MAX_REJECTIONS, MAX_USER_TURNS, MIN_HOURS_BETWEEN_SESSIONS } from "@/config/limits";
+import type { PracticeSession, PracticeSessionStatus } from "@/lib/db/schema";
+import type { Difficulty } from "./difficulty";
+
+const HOUR_MS = 60 * 60 * 1000;
+
+// --- Topic -------------------------------------------------------------------
+
+type PickTopicInput = {
+  topics: readonly Topic[];
+  level: Difficulty;
+  /** Ids of the user's recent topics, to avoid repeats. */
+  excludeIds: readonly string[];
+  /** Returns a number in [0, 1), like Math.random. */
+  random: () => number;
+};
+
+export function pickTopic({ topics, level, excludeIds, random }: PickTopicInput): Topic {
+  const forLevel = topics.filter((topic) => topic.levels.includes(level));
+  const fresh = forLevel.filter((topic) => !excludeIds.includes(topic.id));
+  // Every topic of the level was used recently: repeating beats having nothing to talk about.
+  const candidates = fresh.length > 0 ? fresh : forLevel;
+
+  const topic = candidates[Math.floor(random() * candidates.length)];
+  if (!topic) throw new Error(`No topics available for level "${level}"`);
+  return topic;
+}
+
+// --- Starting a session ------------------------------------------------------
+
+type StartCheck =
+  | { allowed: true }
+  | { allowed: false; reason: "already_today" }
+  | { allowed: false; reason: "too_soon"; retryAt: Date };
+
+type CanStartInput = {
+  /** The requester's session for the current local day, if any (any status). */
+  todaySession: Pick<PracticeSession, "id"> | null;
+  /** Start of the requester's most recent session, from any day. */
+  lastSessionStartedAt: Date | null;
+  now: Date;
+};
+
+export function canStartSession({
+  todaySession,
+  lastSessionStartedAt,
+  now,
+}: CanStartInput): StartCheck {
+  if (todaySession) return { allowed: false, reason: "already_today" };
+  if (!lastSessionStartedAt) return { allowed: true };
+
+  // Changing the timezone could make "today" arrive early; the minimum gap closes that loophole.
+  const retryAt = new Date(lastSessionStartedAt.getTime() + MIN_HOURS_BETWEEN_SESSIONS * HOUR_MS);
+  if (now < retryAt) return { allowed: false, reason: "too_soon", retryAt };
+  return { allowed: true };
+}
+
+// --- Status --------------------------------------------------------------------
+
+type SessionState = Pick<PracticeSession, "status" | "localDate" | "userTurns" | "rejectedCount">;
+
+/** An active session from a previous local day expires without a grade. */
+export function resolveStatus(
+  session: Pick<SessionState, "status" | "localDate">,
+  today: string,
+): PracticeSessionStatus {
+  if (session.status === "active" && session.localDate < today) return "expired";
+  return session.status;
+}
+
+type SendCheck =
+  { allowed: true } | { allowed: false; reason: "expired" | "not_active" | "no_turns_left" };
+
+export function canSendMessage(session: SessionState, today: string): SendCheck {
+  const status = resolveStatus(session, today);
+  if (status === "expired") return { allowed: false, reason: "expired" };
+  if (status !== "active") return { allowed: false, reason: "not_active" };
+  if (session.userTurns >= MAX_USER_TURNS) return { allowed: false, reason: "no_turns_left" };
+  return { allowed: true };
+}
+
+// --- Transitions -----------------------------------------------------------------
+
+type AfterUserMessage = {
+  userTurns: number;
+  /** The AI closes the conversation on this turn and the session goes to evaluation. */
+  isFinalTurn: boolean;
+  status: Extract<PracticeSessionStatus, "active" | "evaluating">;
+};
+
+export function afterUserMessage(session: Pick<SessionState, "userTurns">): AfterUserMessage {
+  const userTurns = session.userTurns + 1;
+  const isFinalTurn = userTurns >= MAX_USER_TURNS;
+  return { userTurns, isFinalTurn, status: isFinalTurn ? "evaluating" : "active" };
+}
+
+type AfterRejection = {
+  rejectedCount: number;
+  status: Extract<PracticeSessionStatus, "active" | "terminated">;
+};
+
+/** Rejected messages don't use a turn; too many end the session without a grade. */
+export function afterRejection(session: Pick<SessionState, "rejectedCount">): AfterRejection {
+  const rejectedCount = session.rejectedCount + 1;
+  return { rejectedCount, status: rejectedCount >= MAX_REJECTIONS ? "terminated" : "active" };
+}

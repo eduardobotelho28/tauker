@@ -205,31 +205,31 @@ Depende de: B06, B07
 
 Depende de: B03
 
-- [ ] **T09.1 — Constantes**
+- [x] **T09.1 — Constantes**
   - `src/config/limits.ts`: `MAX_USER_TURNS = 5`, `MAX_REJECTIONS = 3`, `HISTORY_SIZE = 10`, `MESSAGE_MIN_LENGTH = 2`, `MESSAGE_MAX_LENGTH = 500`, `RECENT_TOPICS_EXCLUDED = 10`, `ANON_RETENTION_HOURS = 48`, `MIN_HOURS_BETWEEN_SESSIONS = 20` e os limites de rate limit (definidos no B10).
   - **DONE:** nenhum desses números aparece hardcoded fora daqui.
 
-- [ ] **T09.2 — Schema**
+- [x] **T09.2 — Schema**
   - `practice_sessions`: `id` (uuid), `user_id` (fk nullable), `anon_id` (nullable), `ip_hash`, `level` (enum), `topic_id`, `local_date` (date), `timezone`, `status` (enum: `active`, `evaluating`, `completed`, `evaluation_failed`, `expired`, `terminated`), `user_turns`, `rejected_count`, `prompt_version`, `created_at`, `completed_at`. Índices para busca por (`user_id`, `local_date`), (`anon_id`, `local_date`), (`ip_hash`, `local_date`).
   - `messages`: `id`, `session_id` (fk, cascade), `role` (`assistant` | `user`), `content`, `turn`, `created_at`.
   - `moderation_events`: `id`, `session_id`, `reason` (enum), `content_excerpt` (máx. 120 chars), `created_at`.
   - Gerar e aplicar migration.
   - **DONE:** tabelas criadas; tipos inferidos do Drizzle exportados; migration commitada.
 
-- [ ] **T09.3 — Datas e timezone**
+- [x] **T09.3 — Datas e timezone**
   - `src/lib/time/`: `isValidTimezone(tz)`, `getLocalDate(now, tz)` → `YYYY-MM-DD`, `getNextLocalMidnight(now, tz)` (para o contador "próxima sessão em…"). Só `Intl`, sem lib.
   - **DONE:** testes cobrindo fusos diferentes (São Paulo, Tóquio, UTC), virada de dia e timezone inválido.
 
-- [ ] **T09.4 — Assuntos**
+- [x] **T09.4 — Assuntos**
   - `src/config/topics.ts`: ~100 temas `{ id, title (en), labelPt, levels[] }` variados (cotidiano, trabalho, viagem, tecnologia, comida, cultura, hipotéticos, opinião…), com temas mais simples para iniciante e mais abstratos para avançado.
   - `pickTopic({ level, excludeIds, random })` pura: filtra por nível, exclui recentes; se sobrar nada, ignora exclusão.
   - **DONE:** testes: respeita nível, exclui recentes, fallback funciona, determinístico com `random` fixo; ids únicos (teste).
 
-- [ ] **T09.5 — Regras da sessão**
+- [x] **T09.5 — Regras da sessão**
   - `session.rules.ts` (puras): `canStartSession({ todaySession, lastSessionStartedAt, now })` (bloqueia se já houve sessão no dia local **ou** se a última começou há menos de `MIN_HOURS_BETWEEN_SESSIONS`, para evitar troca de timezone); `resolveStatus` (sessão `active` de dia anterior → `expired`); `canSendMessage`; `afterUserMessage` (incrementa turno, decide se é o turno final); `afterRejection` (incrementa, decide `terminated`).
   - **DONE:** testes para todas as transições e bordas (5º turno, 3ª rejeição, sessão expirada, dia virando).
 
-- [ ] **T09.6 — Documentar**
+- [x] **T09.6 — Documentar**
   - `docs/session.md`: ciclo de vida da sessão, status, regras do dia/timezone, anônimo vs logado, retenção.
   - **DONE:** doc criada e linkada.
 
