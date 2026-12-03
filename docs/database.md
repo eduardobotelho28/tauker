@@ -30,7 +30,7 @@ O `drizzle-kit` roda fora do Next, então `drizzle.config.ts` carrega o `.env` c
 
 - Tabelas e colunas em inglês e `snake_case`. No TypeScript as colunas são `camelCase`; o Drizzle converte (`casing: "snake_case"`).
 - Datas em `timestamptz` (UTC). O "dia local" do usuário é calculado no código.
-- As tabelas do Better Auth (`user`, `session`, `account`, `verification`) são geradas pelo CLI dele. As sessões de prática ficam em `practice_sessions`.
+- As tabelas do Better Auth (`user`, `session`, `account`, `verification`) são geradas pelo CLI dele. As sessões de prática ficam em `practice_sessions`. As avaliações ficam em `evaluations`, uma por sessão (`session_id` único, cascade), com as 5 notas, a média (`numeric(3,1)`) e o feedback em `jsonb`.
 - Queries só nos `*.repository.ts`. O acesso ao banco é via `getDb()` de `src/lib/db/client.ts`, que é `server-only`.
 
 ## Tabelas do Better Auth

@@ -69,11 +69,12 @@ Estado da sessão de hoje.
   "state": "none" | "active" | "evaluating" | "completed" | "evaluation_failed" | "expired" | "terminated",
   "session": { ... },
   "messages": [ ... ],
+  "evaluation": { ... },
   "nextAvailableAt": "2026-12-04T03:00:00.000Z" | null
 }
 ```
 
-`session` e `messages` só vêm quando `state` não é `none`. Quando o estado é `expired`, eles mostram a última sessão, que expirou. `nextAvailableAt` é quando a próxima sessão pode começar; `null` quer dizer que pode agora.
+`session` e `messages` só vêm quando `state` não é `none`. `evaluation` vem quando o estado é `completed`, no mesmo formato da resposta de avaliação. Quando o estado é `expired`, eles mostram a última sessão, que expirou. `nextAvailableAt` é quando a próxima sessão pode começar; `null` quer dizer que pode agora.
 
 ## `POST /api/sessions/:id/messages`
 
@@ -115,3 +116,37 @@ Quando `status` vem `evaluating`, a conversa acabou: a IA encerrou e a sessão v
 `reason` é um dos motivos de `moderation_reason`. Com `rejectionsLeft: 0`, `status` vem `terminated` e a sessão acabou sem nota.
 
 Outros erros: `SESSION_NOT_FOUND` (id inválido ou sessão de outra pessoa), `RATE_LIMITED` (10 por minuto), `SESSION_NOT_ACTIVE` e `AI_UNAVAILABLE`. Neste último, o turno não é consumido e o aluno pode reenviar.
+
+## `POST /api/sessions/:id/evaluation`
+
+Avalia a sessão com o juiz. Não tem body. É idempotente: pode ser chamado de novo depois de uma falha ou ao recarregar a página.
+
+`200`:
+
+```json
+{
+  "scores": { "grammar": 7, "vocabulary": 6, "coherence": 8, "engagement": 9, "spelling": 7 },
+  "overall": 7.4,
+  "feedback": {
+    "corrections": [
+      { "original": "I have 20 years", "corrected": "I am 20 years old", "explanation": "..." }
+    ],
+    "strengths": ["..."],
+    "improvements": ["..."],
+    "summary": "..."
+  },
+  "createdAt": "..."
+}
+```
+
+Comportamento por status da sessão:
+
+- `completed`: devolve a avaliação gravada.
+- `evaluating` ou `evaluation_failed`: chama o juiz.
+- Qualquer outro status: `409 SESSION_NOT_ACTIVE`.
+
+Outros erros:
+
+- `502 EVALUATION_FAILED`: o juiz falhou duas vezes e a sessão fica em `evaluation_failed`.
+- `429 RATE_LIMITED`: 5 por hora por sessão.
+- `404 SESSION_NOT_FOUND`.
