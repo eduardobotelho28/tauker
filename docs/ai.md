@@ -19,6 +19,33 @@ O código de domínio não chama o SDK direto. Ele usa os wrappers de `src/lib/a
 
 Os dois recebem `system` e `messages` separados (o conteúdo do usuário nunca entra no system prompt), além de `maxOutputTokens` e `temperature`. Cada chamada tem timeout de `AI_TIMEOUT_MS` e até `AI_MAX_RETRIES` retries automáticos do SDK, ambos definidos em `src/config/limits.ts`.
 
+### Raciocínio do Gemini e limite de tokens
+
+Os modelos Gemini 3.x "pensam" antes de responder, e esses tokens contam no `maxOutputTokens`. Com um limite curto, o pensamento consome quase tudo e a resposta visível sai cortada no meio. O JSON do juiz também sai cortado e não passa na validação.
+
+Por isso `getProviderOptions(role)`, em `client.ts`, configura o `thinkingBudget` por papel:
+
+- conversa: 0;
+- guard: 0;
+- juiz: 1024, porque a leitura da rubrica melhora com um pouco de raciocínio.
+
+Os limites de saída têm folga: 400 tokens na conversa, 200 no guard e 4000 no juiz.
+
+Uma resposta de `generateReply` que termina por limite de tokens (`finishReason: "length"`) nunca é mostrada. Ela vira `AiUnavailableError("invalid_output")`, e a conversa usa a resposta de fallback.
+
+Toda falha é logada com `warn`, com o papel, o motivo e a mensagem do provider (sem prompt e sem chave).
+
+### Testar contra o provider real
+
+`npm run ai:smoke` (`scripts/ai-smoke.mts`) usa o `.env` e o banco no ar, e imprime:
+
+1. uma abertura;
+2. a resposta a um aluno confuso;
+3. o guard numa frase em português;
+4. o juiz numa transcrição curta.
+
+Cada chamada conta no budget. Rode depois de mexer em prompt, modelo ou limite: os testes usam só o mock e não pegam esse tipo de problema.
+
 Qualquer falha vira `AiUnavailableError` com um `reason`:
 
 - `budget`: o budget diário acabou. O modelo nem é chamado.
@@ -96,7 +123,7 @@ Antes de mostrar ou gravar a resposta da conversa, `validateAssistantReply({ tex
 - contiver o canary ou o marcador `INTERNAL-REF`, sem diferenciar maiúsculas;
 - for detectada como outro idioma pelo `tinyld`.
 
-Quando a resposta é rejeitada, ou o modelo está indisponível, o aluno recebe `buildFallbackReply({ topic, isFinalTurn })`: uma frase neutra em inglês. Nos turnos normais ela retoma o tema com uma pergunta; no último, encerra e avisa que o feedback vem a seguir. O fallback passa pela mesma validação nos testes.
+Quando a resposta é rejeitada ou vem cortada, o aluno recebe `buildFallbackReply({ topic, isFinalTurn })`: uma frase natural em inglês ("Sorry, I lost my train of thought…"). Se o modelo estiver indisponível (timeout, provider, budget), a mensagem não é salva e a API responde 503. Nos turnos normais ela retoma o tema com uma pergunta; no último, encerra e avisa que o feedback vem a seguir. O fallback passa pela mesma validação nos testes.
 
 ## Pipeline completo de uma mensagem
 

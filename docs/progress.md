@@ -2,20 +2,19 @@
 
 ## Último bloco
 
-- Bloco: B18 · feat/evaluation-ui
+- Bloco: correção fora do TASKS (fix/gemini-output). O B18 (feat/evaluation-ui) segue em PR separado.
 - Data: 2026-12-03
-- Feito: disparo automático da avaliação ao entrar em `evaluating` (após o 5º turno e ao recarregar), com o mascote `thinking`; `ResultCard` com nota geral, critérios coloridos por `scoreTone`, correções em `del`/`ins`, pontos fortes, pontos a melhorar e resumo; convite para criar conta para anônimos; `evaluation_failed` com "Tentar avaliar novamente". Docs em `ui.md`.
-- Não feito / adiado: nada.
-- Verificar no PR:
-  - Fluxo completo no navegador com mock e com Gemini: 5 turnos → "avaliando…" → card. Recarregar durante a avaliação.
-  - Visual do card no desktop e em 360px.
-  - Leitura com leitor de tela.
-  - Pelo curl, o HTML do servidor mostrou "avaliando…" em `evaluating` e o card completo em `completed`.
+- Feito:
+  - O teste real do Eduardo com Gemini mostrou respostas cortadas, uma abertura sem pergunta, markdown solto ("* *Sentence 2") e a avaliação falhando.
+  - Causa: o raciocínio do Gemini 3.x consome o `maxOutputTokens`.
+  - Correções: thinking desligado na conversa e no guard e budget de 1024 no juiz; limites maiores; resposta cortada tratada como inválida, com fallback; log com a mensagem do provider; prompt da conversa reescrito (`chat-v2`: reagir, responder perguntas, aprofundar, sem markdown); fallbacks mais naturais; script `npm run ai:smoke`.
+- Não feito / adiado: nada no código. A validação com o Gemini real depende do Eduardo rodar `npm run ai:smoke`, porque não há acesso à chave.
+- Verificar no PR: `npm run ai:smoke` com a chave real. A abertura precisa ter pergunta, a resposta ao aluno confuso precisa ser concreta, o guard precisa marcar `isNotEnglish` e o juiz precisa devolver um JSON válido. Depois, uma sessão completa no navegador.
 
 ## Próximo
 
-- Bloco: B19 · feat/history-backend
-- Atenção: `toSessionDto`, `toMessageDto` e `toEvaluationDto` já existem para montar o histórico. O `ResultCard` recebe `EvaluationDto` e pode ser reaproveitado no detalhe do histórico (B20).
+- Bloco: B19 · feat/history-backend, depois do merge do B18 e deste fix.
+- Atenção: antes de considerar qualquer mudança de prompt ou modelo pronta, rodar `npm run ai:smoke`. Os testes usam só o mock.
 
 ## Decisões
 
@@ -110,6 +109,11 @@
 
 - 2026-12-03 · Erro na avaliação que não seja `EVALUATION_FAILED` (429, rede) também leva a tela para `evaluation_failed`, com a mensagem do erro — o aluno sempre tem o botão de tentar de novo, e o servidor aceita retry nos dois status.
 - 2026-12-03 · Aviso de criar conta no card é só texto (sem botão para abrir o cadastro) — o botão "Entrar" do header já leva ao login e ao cadastro; evita passar o controle de modal para o card.
+
+- 2026-12-03 · `thinkingBudget` por papel (0 na conversa e no guard, 1024 no juiz) via `getProviderOptions` em `client.ts`. `CHAT_MAX_OUTPUT_TOKENS` 300 → 400, `JUDGE_MAX_OUTPUT_TOKENS` 2000 → 4000 e o guard 100 → 200 — o raciocínio do Gemini 3.x contava no limite e cortava as respostas.
+- 2026-12-03 · `finishReason: "length"` em `generateReply` vira `invalid_output`, e a conversa usa o fallback (não 503) — texto cortado nunca é mostrado, e a conversa segue.
+- 2026-12-03 · `tsx` como devDependency e `**/*.mts` no `tsconfig` — scripts em `scripts/` são checados pelo typecheck e rodam com `node --import tsx`. Saída de CLI usa `process.stdout.write` (lint proíbe `console.log`).
+- 2026-12-03 · Lição: smoke test com mock não valida IA. Mudança de prompt, modelo ou limite exige `npm run ai:smoke` com o provider real.
 
 ## Pendências e dúvidas em aberto
 
