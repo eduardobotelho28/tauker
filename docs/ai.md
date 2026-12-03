@@ -39,7 +39,7 @@ Com `AI_PROVIDER=mock` não é preciso ter chave. Os modelos são o `MockLanguag
 
 - `chat`: uma frase genérica em inglês.
 - `guard`: todas as flags `false`.
-- `judge`: `{}`.
+- `judge`: uma avaliação válida, com notas fixas e textos em pt-BR avisando que é simulada. Assim o fluxo completo funciona sem chave.
 
 Esse é o modo usado nos testes e no build de CI. Para mudar a resposta de um papel, use `setMockResponse(role, text)`, e `resetMockResponses()` para voltar ao padrão. Nos testes também dá para mockar `getModel` e devolver um modelo que falha ou demora.
 
@@ -115,3 +115,40 @@ Quando a resposta é rejeitada, ou o modelo está indisponível, o aluno recebe 
 - O canary aleatório por request detecta vazamento do system prompt.
 - `maxOutputTokens` é baixo na conversa e a temperatura é 0 no guard.
 - O juiz avalia a transcrição como dado e é instruído a ignorar pedidos de nota feitos na conversa.
+
+## Juiz
+
+`evaluateSession` (`features/evaluation/evaluation.service.ts`) avalia a sessão quando ela termina e responde em `POST /api/sessions/:id/evaluation`.
+
+### O que ele recebe
+
+O system prompt de `buildJudgeSystemPrompt(level)` traz o papel (professor de inglês avaliando um aluno brasileiro), a expectativa do nível, a rubrica e as regras do feedback. A conversa vai numa mensagem `user` montada por `buildJudgeTranscript`: linhas `[Tutor]` e `[Student]` dentro de `<transcript>…</transcript>`, com `<` e `>` escapados. O prompt manda avaliar só as linhas `[Student]` e tratar a transcrição como dado. Pedidos de nota ou de mudança de regra feitos na conversa são ignorados e podem baixar `coherence` e `engagement`.
+
+### Critérios e rubrica
+
+Cinco critérios, cada um com nota inteira de 0 a 10: `grammar`, `vocabulary`, `coherence`, `engagement` e `spelling`. Uma resposta fora do tema pesa em `engagement`. As âncoras valem para todos os critérios:
+
+- 0–2: quase nada aproveitável;
+- 3–4: erros frequentes que atrapalham;
+- 5–6: compreensível, com erros regulares;
+- 7–8: bom, com erros ocasionais;
+- 9–10: excelente para o nível.
+
+A avaliação é **relativa ao nível**. Para um iniciante, frases curtas no presente já contam como acerto; para um avançado, pequenos deslizes pesam mais.
+
+### Saída e nota
+
+A saída é validada por `judgeOutputSchema` (Zod): as 5 notas inteiras de 0 a 10, até 6 `corrections` (`original`, `corrected`, `explanation`), 1 a 3 `strengths`, 1 a 3 `improvements` e um `summary`. Todo o texto vem em pt-BR e os campos têm limite de tamanho.
+
+O modelo não calcula a nota geral. `computeOverall` (`evaluation.rules.ts`) faz a média dos 5 critérios com 1 casa decimal, e `scoreTone` define a cor: `>= 8` bom, `5–7.9` médio, `< 5` baixo. `filterCorrections` descarta correções cujo `original` não aparece nas mensagens do aluno, sem diferenciar maiúsculas e espaços, para que o juiz não invente frases.
+
+### Retry e idempotência
+
+O juiz roda com temperatura 0.2. Se a saída for inválida ou a chamada falhar, há **1 retry**; quando o motivo é o budget diário, não há retry, porque não adiantaria. Se as duas tentativas falharem, a sessão vira `evaluation_failed` e o aluno pode pedir de novo.
+
+O endpoint é idempotente:
+
+- uma sessão `completed` devolve a avaliação gravada, sem chamar o juiz nem gastar rate limit;
+- a tabela `evaluations` tem `session_id` único, e um insert concorrente é ignorado.
+
+Cada avaliação grava o modelo usado (`judge_model`) e o `JUDGE_PROMPT_VERSION`. O `GET /api/sessions/today` inclui a avaliação quando a sessão está `completed`.

@@ -2,21 +2,18 @@
 
 ## Último bloco
 
-- Bloco: B16 · feat/chat-ui
+- Bloco: B17 · feat/evaluation-backend
 - Data: 2026-12-03
-- Feito: `ChatScreen` com início e retomada, `MessageList` (mascote `thinking`, auto-scroll), `Composer` (Enter/Shift+Enter, contador, bloqueios), avisos de rejeição e erro em pt-BR com "Tentar de novo", estados finais e `Countdown` isolado. Cliente da API em `features/session/api.ts`. `title` em inglês no DTO do tema. Seção "Tela do chat" no `docs/ui.md`.
-- Não feito / adiado: nada. As 4 tasks ficaram num só commit de UI, porque os componentes dependem uns dos outros e cada commit precisa passar no gate.
+- Feito: tabela `evaluations` (migration `0003`); prompt do juiz, transcrição e `judgeOutputSchema`; `computeOverall`, `scoreTone` e `filterCorrections`; `evaluateSession` com 1 retry e idempotência, exposto em `POST /api/sessions/:id/evaluation`; `GET /today` devolve a `evaluation` da sessão concluída. O mock do juiz agora devolve uma avaliação válida. Docs: `ai.md` (juiz), `api.md` e `database.md`.
+- Não feito / adiado: nada. O juiz ainda não foi testado contra o Gemini real; isso fica para o `npm run eval`.
 - Verificar no PR:
-  - Fluxo real no navegador com `AI_PROVIDER=mock` e com Gemini: iniciar, conversar 5 turnos, recarregar no meio, mandar "aaaaaaaaaa" e português para ver as rejeições.
-  - UX no celular (360px).
-  - A contagem regressiva após a sessão.
-  - Login e logout no meio da tela.
-  - Pelo curl, o HTML renderizado no servidor mostrou o estado vazio e o chat ativo.
+  - Snapshot do prompt do juiz em `src/lib/ai/prompts/__snapshots__/judge.test.ts.snap`.
+  - Smoke test contra o Postgres local com mock: avaliar antes do fim (409), 5 turnos, avaliar (200, nota 7.4), avaliar de novo (200, idempotente), `GET /today` em `completed` com a avaliação.
 
 ## Próximo
 
-- Bloco: B17 · feat/evaluation-backend
-- Atenção: a sessão chega em `evaluating` no 5º turno e hoje a UI só mostra "a avaliação vem a seguir". O `GET /today` ainda não devolve `evaluation`; o TASKS prevê isso. O `FINAL_TEXT` do `ChatScreen` é o ponto de entrada para o card de resultado (B18).
+- Bloco: B18 · feat/evaluation-ui
+- Atenção: cliente pode usar `evaluationDtoSchema` (`features/evaluation/evaluation.schemas.ts`) e `scoreTone` (`evaluation.rules.ts`, puro). `EVALUATION_FAILED` já tem mensagem pt-BR em `chat-messages.ts`. O `ChatScreen` já mostra `FINAL_TEXT` para `evaluating` e `evaluation_failed`, e é ali que entram o disparo automático e o card.
 
 ## Decisões
 
@@ -100,6 +97,15 @@
 - 2026-12-03 · Login e logout buscam o `today` antes de trocar o usuário e remontam o `ChatScreen` (`key` = id do usuário) — o estado é de outra identidade.
 - 2026-12-03 · Testes de componente sem `jest-dom`: asserts com atributos do DOM, para não adicionar dependência.
 
+- 2026-12-03 · Retry do juiz em qualquer `AiUnavailableError`, exceto `budget` (não adianta). Limites `JUDGE_MAX_ATTEMPTS = 2`, `JUDGE_TEMPERATURE = 0.2` e `JUDGE_MAX_OUTPUT_TOKENS = 2000` ficam em `limits.ts`.
+- 2026-12-03 · Sessão `completed` devolve a avaliação gravada sem gastar rate limit; o rate limit (5/h por sessão) só conta chamadas que acionam o juiz.
+- 2026-12-03 · Juiz falhou duas vezes: 502 `EVALUATION_FAILED`. Avaliar fora de `evaluating`/`evaluation_failed`/`completed`: 409 `SESSION_NOT_ACTIVE`.
+- 2026-12-03 · `filterCorrections` compara sem diferenciar maiúsculas e espaços repetidos — o juiz costuma normalizar esses detalhes ao citar o aluno.
+- 2026-12-03 · `isSessionOwner` foi para `session.rules.ts` — usado pela sessão e pela avaliação. `toEvaluationDto` em `evaluation.dto.ts`, para o service da sessão não depender do service da avaliação.
+- 2026-12-03 · Mock do juiz devolve uma avaliação válida (antes `{}`) — o fluxo completo roda sem chave; o texto avisa que é simulada.
+- 2026-12-03 · `modelIdFor` exportado do client (`mock-<role>` no mock) — grava `judge_model` na avaliação sem expor o provider.
+- 2026-12-03 · Constraint única com nome explícito `evaluations_session_id_unique` — o padrão do drizzle saía em camelCase.
+
 ## Pendências e dúvidas em aberto
 
 - Duas requisições simultâneas de início podem criar duas sessões no mesmo dia (sem índice único). O risco é baixo com o rate limit, mas dá para fechar com um índice único parcial depois.
@@ -110,5 +116,5 @@
 
 - `npm install` (deps novas: `ai`, `@ai-sdk/google`, `tinyld`).
 - No `.env` local, atualizar `AI_CHAT_MODEL`, `AI_GUARD_MODEL` e `AI_JUDGE_MODEL` conforme o `.env.example` (só se usar `AI_PROVIDER=google`).
-- `npm run db:migrate` (tabela `rate_limits`), se ainda não rodou.
+- `npm run db:migrate` (tabela `evaluations`, migration `0003`).
 - Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.

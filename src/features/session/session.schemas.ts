@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MESSAGE_MAX_LENGTH } from "@/config/limits";
 import { isValidTimezone } from "@/lib/time/local-date";
+import { evaluationDtoSchema } from "@/features/evaluation/evaluation.schemas";
 import { DIFFICULTIES } from "./difficulty";
 import { MODERATION_REASONS } from "./moderation-reasons";
 
@@ -49,6 +50,8 @@ export const todayResponseSchema = z.object({
   state: z.union([z.literal("none"), sessionStatusSchema]),
   session: sessionDtoSchema.optional(),
   messages: z.array(messageDtoSchema).optional(),
+  /** Present when the session is completed. */
+  evaluation: evaluationDtoSchema.optional(),
   /** ISO instant when a new session can start; null when it can start now. */
   nextAvailableAt: z.iso.datetime().nullable(),
 });

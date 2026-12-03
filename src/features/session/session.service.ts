@@ -10,6 +10,8 @@ import {
   RECENT_TOPICS_EXCLUDED,
 } from "@/config/limits";
 import { TOPICS } from "@/config/topics";
+import { findEvaluationBySessionId } from "@/features/evaluation/evaluation.repository";
+import { toEvaluationDto } from "@/features/evaluation/evaluation.dto";
 import { AiUnavailableError, generateReply } from "@/lib/ai/generate";
 import { checkUserInput } from "@/lib/ai/guard";
 import {
@@ -37,6 +39,7 @@ import {
   canSendMessage,
   canStartSession,
   getNextAvailableAt,
+  isSessionOwner,
   pickTopic,
   resolveStatus,
 } from "./session.rules";
@@ -249,11 +252,15 @@ export async function getTodayState({
 
   if (!isToday && status !== "expired") return { state: "none", nextAvailableAt: next };
 
-  const messages = await repo.listMessages(latest.id);
+  const [messages, evaluation] = await Promise.all([
+    repo.listMessages(latest.id),
+    status === "completed" ? findEvaluationBySessionId(latest.id) : null,
+  ]);
   return {
     state: status,
     session: toSessionDto(latest, status),
     messages: messages.map(toMessageDto),
+    ...(evaluation ? { evaluation: toEvaluationDto(evaluation) } : {}),
     nextAvailableAt: next,
   };
 }
@@ -280,12 +287,6 @@ export type SendResult =
       status: PracticeSessionStatus;
     }
   | { ok: false; error: "ai_unavailable" };
-
-function isOwner(session: PracticeSession, requester: Requester): boolean {
-  return requester.kind === "user"
-    ? session.userId === requester.userId
-    : session.anonId === requester.anonId;
-}
 
 async function rejectMessage(
   session: PracticeSession,
@@ -320,7 +321,7 @@ export async function sendMessage({
 }: SendInput): Promise<SendResult> {
   const session = await repo.findSessionById(sessionId);
   // Someone else's session looks exactly like a missing one.
-  if (!session || !isOwner(session, requester)) return { ok: false, error: "not_found" };
+  if (!session || !isSessionOwner(session, requester)) return { ok: false, error: "not_found" };
 
   const rateLimit = await consumeRateLimit({
     key: rateLimitKeys.message(requesterKey(requester)),

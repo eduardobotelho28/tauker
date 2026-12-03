@@ -123,3 +123,17 @@ export function getNextAvailableAt({ timezone, ...input }: NextAvailableInput): 
     : midnight;
   return midnight > gapEnd ? midnight : gapEnd;
 }
+
+// --- Ownership -------------------------------------------------------------------
+
+type Owner = { kind: "user"; userId: string } | { kind: "anon"; anonId: string };
+
+/** Only the identity that created the session may see or change it (never by IP). */
+export function isSessionOwner(
+  session: Pick<PracticeSession, "userId" | "anonId">,
+  requester: Owner,
+): boolean {
+  return requester.kind === "user"
+    ? session.userId === requester.userId
+    : session.anonId === requester.anonId;
+}

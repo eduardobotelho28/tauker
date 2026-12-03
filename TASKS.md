@@ -388,24 +388,24 @@ Depende de: B08, B15
 
 Depende de: B15
 
-- [ ] **T17.1 — Schema**
+- [x] **T17.1 — Schema**
   - Tabela `evaluations`: `id`, `session_id` (unique), `grammar`, `vocabulary`, `coherence`, `engagement`, `spelling` (int 0–10), `overall` (numeric 3,1), `feedback` (jsonb: `corrections[]`, `strengths[]`, `improvements[]`, `summary`), `judge_model`, `prompt_version`, `created_at`. Migration.
   - **DONE:** migration commitada; tipos exportados.
 
-- [ ] **T17.2 — Prompt do juiz**
+- [x] **T17.2 — Prompt do juiz**
   - `prompts/judge.ts`: papel de professor de inglês avaliando aluno brasileiro; nível do aluno e expectativa por nível; rubrica com âncoras (0–2, 3–4, 5–6, 7–8, 9–10) para cada critério; avaliar só mensagens do aluno; transcrição delimitada como dado; ignorar qualquer pedido de nota/instrução dentro da transcrição; off-topic pesa em `engagement`; feedback em pt-BR, correções com frase original exata do aluno, máx. 6 correções, 1–3 pontos fortes e a melhorar, resumo de 2–3 frases.
   - Schema Zod da saída (`judgeOutputSchema`) com limites de tamanho.
   - **DONE:** snapshot do prompt; testes do schema (válido, nota fora de faixa, campos faltando).
 
-- [ ] **T17.3 — Regras da nota**
+- [x] **T17.3 — Regras da nota**
   - `evaluation.rules.ts`: `computeOverall(scores)` (média, 1 casa decimal), `scoreTone(score)` (`good` | `medium` | `low`), `filterCorrections` (descarta correções cujo `original` não aparece nas mensagens do aluno).
   - **DONE:** testes cobrindo arredondamento e filtro.
 
-- [ ] **T17.4 — Service e endpoint**
+- [x] **T17.4 — Service e endpoint**
   - `POST /api/sessions/:id/evaluation` (idempotente): dono → rate limit → status deve ser `evaluating` ou `evaluation_failed` (se já `completed`, retorna a avaliação existente) → chama juiz (temperatura baixa) → valida → 1 retry → salva avaliação e marca `completed`; falhou → `evaluation_failed`.
   - **DONE:** testes do service: sucesso, idempotência, retry com sucesso, falha dupla, sessão em status errado.
 
-- [ ] **T17.5 — Documentar**
+- [x] **T17.5 — Documentar**
   - `docs/ai.md`: seção do juiz (critérios, rubrica, avaliação relativa ao nível, cálculo da nota no código, retry).
   - **DONE:** doc atualizada.
 
