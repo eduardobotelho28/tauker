@@ -2,23 +2,21 @@
 
 ## Último bloco
 
-- Bloco: B15 · feat/session-api (parte 2: T15.4 e T15.5), na branch `feat/session-messages`
+- Bloco: B16 · feat/chat-ui
 - Data: 2026-12-03
-- Feito:
-  - `sendMessage` no service e `POST /api/sessions/:id/messages`, fazendo: dono → rate limit → `canSendMessage` → guard → resposta da IA com validação e fallback → update condicional do turno → salva as duas mensagens.
-  - Rejeição devolve 422 com `details`.
-  - Erros de API ganharam `details` opcional.
-  - Criado o `docs/api.md`.
-- Não feito / adiado: nada.
-- Verificar no PR: smoke test contra o Postgres local com mock, em que a mensagem aceita, a rejeição (422, evento gravado), a sessão de outra pessoa (404), os 5 turnos levando a `evaluating`, o envio após o fim (409) e o `GET /today` deram o esperado.
+- Feito: `ChatScreen` com início e retomada, `MessageList` (mascote `thinking`, auto-scroll), `Composer` (Enter/Shift+Enter, contador, bloqueios), avisos de rejeição e erro em pt-BR com "Tentar de novo", estados finais e `Countdown` isolado. Cliente da API em `features/session/api.ts`. `title` em inglês no DTO do tema. Seção "Tela do chat" no `docs/ui.md`.
+- Não feito / adiado: nada. As 4 tasks ficaram num só commit de UI, porque os componentes dependem uns dos outros e cada commit precisa passar no gate.
+- Verificar no PR:
+  - Fluxo real no navegador com `AI_PROVIDER=mock` e com Gemini: iniciar, conversar 5 turnos, recarregar no meio, mandar "aaaaaaaaaa" e português para ver as rejeições.
+  - UX no celular (360px).
+  - A contagem regressiva após a sessão.
+  - Login e logout no meio da tela.
+  - Pelo curl, o HTML renderizado no servidor mostrou o estado vazio e o chat ativo.
 
 ## Próximo
 
-- Bloco: B16 · feat/chat-ui
-- Atenção:
-  - Contrato em `docs/api.md`. Schemas de resposta prontos em `session.schemas.ts` (`startSessionResponseSchema`, `todayResponseSchema`, `sendMessageResponseSchema`, `messageRejectedDetailsSchema` para o `ApiError.details`).
-  - `initialToday` já chega ao `App` (hoje como `_initialToday`).
-  - O `topic` do DTO só tem o rótulo pt-BR. O T16.1 pede também o título em inglês: adicionar `title` ao `SessionDto`.
+- Bloco: B17 · feat/evaluation-backend
+- Atenção: a sessão chega em `evaluating` no 5º turno e hoje a UI só mostra "a avaliação vem a seguir". O `GET /today` ainda não devolve `evaluation`; o TASKS prevê isso. O `FINAL_TEXT` do `ChatScreen` é o ponto de entrada para o card de resultado (B18).
 
 ## Decisões
 
@@ -94,6 +92,13 @@
 - 2026-12-03 · Turno e rejeição são gravados com update condicional (`status = active` e contadores esperados) — duas mensagens simultâneas não pegam o mesmo turno; quem perde recebe 409.
 - 2026-12-03 · Sessão de outra pessoa e id malformado respondem 404 `SESSION_NOT_FOUND` — não revela que a sessão existe.
 - 2026-12-03 · Body de mensagem limitado a 1000 caracteres no Zod. O limite real (2–500) é do guard, para a rejeição contar como tentativa e ter motivo.
+
+- 2026-12-03 · `page.tsx` chama `connection()` antes de ler relógio, ids aleatórios, env ou banco — com `cacheComponents`, o dev acusava `new Date()`/`randomUUID()` no prerender.
+- 2026-12-03 · `MODERATION_REASONS` em `features/session/moderation-reasons.ts`, usado pelo enum do banco, pelo Zod do 422 e pela UI — fonte única; o enum do Postgres não mudou, então não houve migration.
+- 2026-12-03 · Ao recusar a mensagem ou falhar o envio, o texto volta para o composer; a mensagem enviada aparece na hora (otimista) e some se não for aceita.
+- 2026-12-03 · `SESSION_NOT_ACTIVE` e a 3ª rejeição recarregam o estado de hoje em vez de mostrar um erro — a tela passa para o estado final certo.
+- 2026-12-03 · Login e logout buscam o `today` antes de trocar o usuário e remontam o `ChatScreen` (`key` = id do usuário) — o estado é de outra identidade.
+- 2026-12-03 · Testes de componente sem `jest-dom`: asserts com atributos do DOM, para não adicionar dependência.
 
 ## Pendências e dúvidas em aberto
 
