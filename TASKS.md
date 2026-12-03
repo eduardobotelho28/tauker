@@ -298,7 +298,7 @@ Depende de: B12
   - `guard/deterministic.ts`: tamanho mín./máx., vazio após trim, caractere repetido excessivo, só símbolos/números, URL em excesso. Retorna `{ ok: true } | { ok: false, reason }`.
   - **DONE:** testes com casos válidos e cada motivo de rejeição.
 
-- [ ] **T13.2 — Detecção de idioma**
+- [x] **T13.2 — Detecção de idioma**
   - `guard/language.ts` com `tinyld`: só decide para textos com tamanho mínimo confiável (ex.: ≥ 20 caracteres); abaixo disso, deixa para o guard LLM.
   - **DONE:** testes com inglês, português, espanhol e textos curtos.
 
