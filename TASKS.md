@@ -316,7 +316,7 @@ Depende de: B12
 
 Depende de: B12
 
-- [ ] **T14.1 — Validação da resposta**
+- [x] **T14.1 — Validação da resposta**
   - `guard/output.ts`: `validateAssistantReply({ text, canary })` checa vazio, tamanho máximo, presença do canary, idioma (tinyld) → `{ ok } | { ok: false, reason }`.
   - `buildFallbackReply({ topic, isFinalTurn })` em inglês, neutra.
   - **DONE:** testes de cada motivo e do fallback.
