@@ -405,7 +405,7 @@ Depende de: B15
   - `POST /api/sessions/:id/evaluation` (idempotente): dono → rate limit → status deve ser `evaluating` ou `evaluation_failed` (se já `completed`, retorna a avaliação existente) → chama juiz (temperatura baixa) → valida → 1 retry → salva avaliação e marca `completed`; falhou → `evaluation_failed`.
   - **DONE:** testes do service: sucesso, idempotência, retry com sucesso, falha dupla, sessão em status errado.
 
-- [ ] **T17.5 — Documentar**
+- [x] **T17.5 — Documentar**
   - `docs/ai.md`: seção do juiz (critérios, rubrica, avaliação relativa ao nível, cálculo da nota no código, retry).
   - **DONE:** doc atualizada.
 
