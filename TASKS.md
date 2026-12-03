@@ -286,7 +286,7 @@ Depende de: B09, B11
   - `PROMPT_VERSION` exportada.
   - **DONE:** testes de snapshot por nível; teste do turno final; teste de que `wrapUserMessage` neutraliza tags injetadas.
 
-- [ ] **T12.3 — Montagem de mensagens**
+- [x] **T12.3 — Montagem de mensagens**
   - `buildChatMessages({ session, history })` → array de mensagens para o SDK, com histórico do banco (assistant em texto puro, user sempre embrulhado).
   - **DONE:** testes com histórico vazio, parcial e completo.
 
