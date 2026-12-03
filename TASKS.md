@@ -216,7 +216,7 @@ Depende de: B03
   - Gerar e aplicar migration.
   - **DONE:** tabelas criadas; tipos inferidos do Drizzle exportados; migration commitada.
 
-- [ ] **T09.3 — Datas e timezone**
+- [x] **T09.3 — Datas e timezone**
   - `src/lib/time/`: `isValidTimezone(tz)`, `getLocalDate(now, tz)` → `YYYY-MM-DD`, `getNextLocalMidnight(now, tz)` (para o contador "próxima sessão em…"). Só `Intl`, sem lib.
   - **DONE:** testes cobrindo fusos diferentes (São Paulo, Tóquio, UTC), virada de dia e timezone inválido.
 
