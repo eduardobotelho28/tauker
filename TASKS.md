@@ -275,7 +275,7 @@ Depende de: B03
 
 Depende de: B09, B11
 
-- [ ] **T12.1 — Guias de nível**
+- [x] **T12.1 — Guias de nível**
   - `prompts/levels.ts`: para cada nível, instruções de vocabulário, tamanho de frase, tempos verbais, ritmo (ex.: beginner = frases curtas, vocabulário comum, presente/passado simples).
   - **DONE:** objeto tipado por `Level`; teste garante que todos os níveis existem.
 
