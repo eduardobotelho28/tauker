@@ -2,16 +2,16 @@
 
 ## Último bloco
 
-- Bloco: B08 · feat/auth-frontend
-- Data: 2026-11-30
-- Feito: `auth-client.ts` (signUp/signIn/signOut tipados, erros em pt-BR); modais "Entrar" e "Criar conta" com validação Zod e `timezone` do navegador; `page.tsx` lê o usuário no servidor (dentro de `<Suspense>`); header logado com menu "Sair" e "Histórico"; `docs/security.md`.
-- Não feito / adiado: nada do bloco.
-- Verificar no PR: cadastro e login pela UI; erros em pt-BR (email repetido, senha errada, 4 logins errados → "Muitas tentativas"); recarregar mantém login; "Sair" volta ao anônimo sem reload; Enter envia e foco cai no primeiro campo.
+- Bloco: B09 · feat/session-domain
+- Data: 2026-12-03
+- Feito: constantes de produto em `config/limits.ts`; tabelas `practice_sessions`, `messages`, `moderation_events` (migration `0001`); `lib/time` (`getLocalDate`, `getNextLocalMidnight`, `isValidTimezone`); 99 temas + `pickTopic`; regras puras da sessão; `docs/session.md`.
+- Não feito / adiado: constantes de rate limit (o T09.1 diz que são definidas no B10).
+- Verificar no PR: revisar a lista de temas (`config/topics.ts`) e os níveis de cada um.
 
 ## Próximo
 
-- Bloco: B09 · feat/session-domain
-- Atenção: usuário no servidor via `getCurrentUser()`; `IP_HASH_SALT` + `hashIp()` em `lib/identity`. `page.tsx` lê dados de request dentro de `<Suspense>` (exigência do `cacheComponents`) — novos dados de request (ex.: sessão de hoje) entram no mesmo componente `AppWithUser`. Modais: `ModalPropsMap` + `useModalContent` em `ModalProvider.tsx`. Testes de componente: `// @vitest-environment jsdom` + `afterEach(cleanup)`; stub de `showModal` em `Modal.test.tsx`.
+- Bloco: B10 · feat/identity-and-rate-limit
+- Atenção: regras puras em `features/session/session.rules.ts` (recebem `now`/`today`/`random`). Tipos das tabelas exportados de `@/lib/db/schema` (`PracticeSession`, `Message`, `ModerationReason`…). `practice_sessions` exige exatamente um de `user_id`/`anon_id` (CHECK). Para trecho de moderação use `MODERATION_EXCERPT_LENGTH`. Faltam as constantes de rate limit em `limits.ts`.
 
 ## Decisões
 
@@ -45,6 +45,11 @@
 - 2026-11-30 · `getCurrentUser()` faz `await headers()` antes de `getAuth()` — no prerender o Next interrompe em `headers()`; ler o env antes quebrava o build do CI (que roda sem `.env`). Para checar local, rode o build com o `.env` fora do lugar.
 - 2026-11-30 · Modal ativo remontado por nome (`key`) — troca login ↔ cadastro reaplica o `autoFocus` no primeiro campo.
 - 2026-11-30 · Limites de senha (8–128) e nome (80) em `config/limits.ts`, usados pelo Zod do cliente e pelo Better Auth.
+- 2026-12-03 · `practice_sessions.user_id` é `text` com FK cascade para `user.id` (ids do Better Auth são texto); CHECK garante exatamente um dono (usuário ou anônimo).
+- 2026-12-03 · `moderation_reason`: `too_short`, `too_long`, `repetition`, `spam`, `wrong_language`, `gibberish`, `injection`, `abusive` — cobre as etapas determinística, de idioma e do guard LLM (vazio conta como `too_short`).
+- 2026-12-03 · `messages.turn` = turno do usuário a que a mensagem pertence; abertura da IA é o turno 0.
+- 2026-12-03 · Uma sessão no dia local bloqueia outra em qualquer status (inclusive `terminated`/`expired`) — "1 sessão por dia".
+- 2026-12-03 · `MODERATION_EXCERPT_LENGTH = 120` adicionado a `limits.ts` — número do TASKS que precisava de casa.
 
 ## Pendências e dúvidas em aberto
 
@@ -53,5 +58,5 @@
 
 ## Ações manuais necessárias
 
-- `npm install` e `npm run db:migrate` (tabelas do auth) após o merge.
+- `npm run db:migrate` (tabelas da sessão) após o merge.
 - Opcional: em Settings → Branches, exigir o check "CI / check" para merge em `main`.
