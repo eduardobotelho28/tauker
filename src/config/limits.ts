@@ -37,9 +37,14 @@ export const RATE_LIMITS = {
 export const AI_BUDGET_WINDOW_SECONDS = 60 * 60 * 24;
 
 // AI calls
-export const AI_TIMEOUT_MS = 20_000;
-// One SDK retry for transient provider errors; each wrapper call counts once against the budget.
-export const AI_MAX_RETRIES = 1;
+// Free-tier Gemini sometimes hangs or answers 503: several short attempts beat one long
+// wait. The last attempt uses AI_FALLBACK_MODEL when it differs from the role's model.
+// The guard is fail-open, so it gets a single quick try. Each attempt counts in the budget.
+export const AI_CALL_POLICY = {
+  chat: { attempts: 3, timeoutMs: 10_000 },
+  guard: { attempts: 1, timeoutMs: 6_000 },
+  judge: { attempts: 2, timeoutMs: 30_000 },
+} as const;
 
 // Input guard (deterministic checks)
 /** Same character this many times in a row is treated as keyboard mashing. */

@@ -1,7 +1,7 @@
 import "server-only";
 import { generateText, Output, type LanguageModel, type ModelMessage } from "ai";
 import type { z } from "zod";
-import { AI_BUDGET_WINDOW_SECONDS, AI_MAX_RETRIES, AI_TIMEOUT_MS } from "@/config/limits";
+import { AI_BUDGET_WINDOW_SECONDS, AI_CALL_POLICY } from "@/config/limits";
 import { getEnv } from "@/lib/env";
 import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
 import { rateLimitKeys } from "@/lib/rate-limit/rate-limit.rules";
@@ -78,31 +78,31 @@ function callSettings(
     messages,
     maxOutputTokens,
     temperature,
-    maxRetries: AI_MAX_RETRIES,
-    timeout: timeoutMs ?? AI_TIMEOUT_MS,
+    // Retries are done by withFallback, with a fresh timeout per attempt.
+    maxRetries: 0,
+    timeout: timeoutMs ?? AI_CALL_POLICY[role].timeoutMs,
   };
 }
 
 /**
- * Runs `call` with the role's model; if the provider is overloaded or times out, tries the
- * fallback model once (free-tier Gemini models return 503 "high demand" intermittently).
+ * Runs `call` up to the role's number of attempts while the provider is overloaded or
+ * times out; the last attempt uses the fallback model when there is one.
+ * Invalid output and a spent budget are not retried here.
  */
 async function withFallback<T>(
   role: ModelRole,
   call: (model: LanguageModel) => Promise<T>,
 ): Promise<T> {
-  await consumeBudget();
-  try {
-    return await call(getModel(role));
-  } catch (error) {
-    const aiError = toAiError(error, role);
-    const fallback = getFallbackModel(role);
-    if (!fallback || aiError.reason === "invalid_output") throw aiError;
+  const { attempts } = AI_CALL_POLICY[role];
+  const fallback = getFallbackModel(role);
+  for (let attempt = 1; ; attempt++) {
     await consumeBudget();
+    const isLast = attempt >= attempts;
     try {
-      return await call(fallback);
-    } catch (fallbackError) {
-      throw toAiError(fallbackError, role);
+      return await call(isLast && fallback ? fallback : getModel(role));
+    } catch (error) {
+      const aiError = toAiError(error, role);
+      if (isLast || aiError.reason === "invalid_output") throw aiError;
     }
   }
 }

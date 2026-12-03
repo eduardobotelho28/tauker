@@ -61,7 +61,7 @@
 - 2026-12-03 · Cookie anônimo só é aceito se for uuid; qualquer outro valor é trocado por um novo.
 
 - 2026-12-03 · Modelos padrão: `gemini-3.6-flash` (chat), `gemini-3.5-flash-lite` (guard), `gemini-3.8-flash` (juiz) — os três com free tier na página oficial de preços; o 3.8 tem a menor cota diária, então fica só no juiz.
-- 2026-12-03 · `AI_TIMEOUT_MS = 20000` e `AI_MAX_RETRIES = 1` em `limits.ts` — retries do SDK não consomem budget, então ficam baixos.
+- 2026-12-03 · `AI_CALL_POLICY` em `limits.ts`: conversa 3×10 s, juiz 2×30 s, guard 1×6 s, com a última tentativa no modelo reserva — o Gemini free tier às vezes não responde em 20 s; tentativas curtas recuperam mais rápido.
 - 2026-12-03 · `AiUnavailableError.reason` distingue `budget`, `timeout`, `invalid_output` e `provider` — o juiz precisa de `invalid_output` para o retry; a conversa usa os outros para o fallback.
 - 2026-12-03 · `generateStructured` revalida a saída com `schema.parse` — o SDK tipa `output` de forma frouxa; evita `as`.
 

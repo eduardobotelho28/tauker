@@ -17,7 +17,7 @@ O código de domínio não chama o SDK direto. Ele usa os wrappers de `src/lib/a
 - `generateReply(options)`: texto livre, usado na conversa.
 - `generateStructured(schema, options)`: saída validada por um schema Zod, usada no guard e no juiz.
 
-Os dois recebem `system` e `messages` separados (o conteúdo do usuário nunca entra no system prompt), além de `maxOutputTokens` e `temperature`. Cada chamada tem timeout de `AI_TIMEOUT_MS` e até `AI_MAX_RETRIES` retries automáticos do SDK, ambos definidos em `src/config/limits.ts`.
+Os dois recebem `system` e `messages` separados (o conteúdo do usuário nunca entra no system prompt), além de `maxOutputTokens` e `temperature`. Timeout e número de tentativas de cada papel vêm de `AI_CALL_POLICY`, em `src/config/limits.ts` (ver "Modelo reserva"). O retry automático do SDK fica desligado.
 
 ### Raciocínio do Gemini e limite de tokens
 
@@ -76,7 +76,7 @@ Esse é o modo usado nos testes e no build de CI. Para mudar a resposta de um pa
 
 Cada chamada a `generateReply` ou `generateStructured` consome uma unidade do budget global antes de chamar o modelo. O contador usa o mesmo rate limiter em Postgres dos endpoints, com a chave `ai:global:YYYY-MM-DD` (dia em UTC) e janela de 24h.
 
-Os retries internos do SDK não consomem budget. Por isso `AI_MAX_RETRIES` é baixo. O retry do juiz por schema inválido é uma chamada nova e consome.
+Cada tentativa consome budget, inclusive o retry do juiz por schema inválido.
 
 O budget protege o free tier: quando acaba, o domínio recebe `AiUnavailableError("budget")` e mostra erro ao usuário. Nada é cobrado nem bloqueado no Google.
 
@@ -184,4 +184,4 @@ Cada avaliação grava o modelo usado (`judge_model`) e o `JUDGE_PROMPT_VERSION`
 
 ## Modelo reserva
 
-Os modelos do free tier do Gemini devolvem 503 ("high demand") de forma intermitente. Quando a chamada de um papel falha por erro do provider ou por timeout, `generate.ts` tenta uma única vez com `AI_FALLBACK_MODEL` (padrão `gemini-3.5-flash-lite`; vazio desliga). Essa segunda chamada também conta no budget diário. Resposta cortada ou inválida não aciona o reserva: ela continua indo para o fallback de texto da sessão ou para o retry do juiz. O modelo reserva precisa aceitar `thinkingLevel` `minimal` e `low`. O `judge_model` gravado na avaliação continua sendo o modelo configurado do papel, mesmo quando quem respondeu foi o reserva.
+Os modelos do free tier do Gemini devolvem 503 ("high demand") ou demoram demais de forma intermitente. Por isso cada papel tem uma política em `AI_CALL_POLICY` (`limits.ts`): várias tentativas curtas em vez de uma longa. A conversa tem 3 tentativas de 10 s, o juiz 2 de 30 s e o guard 1 de 6 s (ele é fail-open, então insistir só atrasaria a resposta). Só erro do provider e timeout geram nova tentativa; cada uma conta no budget diário. A última tentativa usa `AI_FALLBACK_MODEL` (padrão `gemini-3.5-flash-lite`; vazio desliga) quando ele é diferente do modelo do papel; se for igual, repete o próprio modelo. Resposta cortada ou inválida não gera nova tentativa aqui: ela vai para o fallback de texto da sessão ou para o retry do juiz, que só repete em saída inválida. O modelo reserva precisa aceitar `thinkingLevel` `minimal` e `low`. O `judge_model` gravado na avaliação continua sendo o modelo configurado do papel, mesmo quando quem respondeu foi o reserva.

@@ -75,6 +75,7 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   allowBudget(true);
   vi.mocked(getModel).mockImplementation(actualClient.getModel);
+  vi.mocked(getFallbackModel).mockReturnValue(null);
 });
 
 afterEach(() => {
@@ -135,14 +136,32 @@ describe("generateStructured", () => {
 });
 
 describe("fallback model", () => {
-  it("answers with the fallback model when the main one fails", async () => {
+  it("retries the main model, then answers with the fallback on the last attempt", async () => {
     vi.mocked(getModel).mockReturnValue(failingModel());
     vi.mocked(getFallbackModel).mockReturnValue(actualClient.getModel("chat"));
 
     await expect(generateReply(options)).resolves.toBe(
       "That sounds interesting! Can you tell me a bit more about it?",
     );
-    expect(consumeRateLimit).toHaveBeenCalledTimes(2);
+    expect(getModel).toHaveBeenCalledTimes(2);
+    expect(consumeRateLimit).toHaveBeenCalledTimes(3);
+  });
+
+  it("retries the same model when there is no fallback", async () => {
+    vi.mocked(getModel)
+      .mockReturnValueOnce(hangingModel())
+      .mockReturnValue(actualClient.getModel("chat"));
+
+    await expect(generateReply({ ...options, timeoutMs: 20 })).resolves.toContain("interesting");
+    expect(getModel).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives the guard a single attempt (it is fail-open)", async () => {
+    vi.mocked(getModel).mockReturnValue(failingModel());
+    await expect(generateReply({ ...options, role: "guard" })).rejects.toMatchObject({
+      reason: "provider",
+    });
+    expect(getModel).toHaveBeenCalledTimes(1);
   });
 
   it("does not use the fallback for a truncated reply", async () => {
