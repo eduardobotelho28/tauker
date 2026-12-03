@@ -48,6 +48,10 @@ O usuário tem dois campos extras: `timezone` (opcional) e `preferred_level` (`b
 
 IPs nunca ficam em texto puro: `session.ip_address` e a parte de IP das chaves de `rate_limit` guardam `sha256(ip + IP_HASH_SALT)`. O rate limit do auth usa janela fixa, com o início da janela em `last_request`.
 
+## Rate limit da aplicação
+
+`rate_limits` guarda um contador por chave e janela (`key` + `window_start` como PK). A chave diz o propósito e o dono (`message:user:<id>`, `session-start:<ipHash>`, `ai:global:2026-12-03`). É separada da `rate_limit` do Better Auth, que só cobre as rotas de auth.
+
 ## Supabase
 
 Em produção, use a connection string do pooler do Supabase (modo transaction, porta 6543). O pooler não suporta prepared statements, por isso o client usa `prepare: false`. Para rodar `db:migrate` contra o Supabase, use a connection string direta (porta 5432).
