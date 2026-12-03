@@ -23,11 +23,13 @@ Os dois recebem `system` e `messages` separados (o conteúdo do usuário nunca e
 
 Os modelos Gemini 3.x "pensam" antes de responder, e esses tokens contam no `maxOutputTokens`. Com um limite curto, o pensamento consome quase tudo e a resposta visível sai cortada no meio. O JSON do juiz também sai cortado e não passa na validação.
 
-Por isso `getProviderOptions(role)`, em `client.ts`, configura o `thinkingBudget` por papel:
+Por isso `getProviderOptions(role)`, em `client.ts`, configura o `thinkingLevel` por papel:
 
-- conversa: 0;
-- guard: 0;
-- juiz: 1024, porque a leitura da rubrica melhora com um pouco de raciocínio.
+- conversa: `minimal`;
+- guard: `minimal`;
+- juiz: `low`, porque a leitura da rubrica melhora com um pouco de raciocínio e o `gemini-3.8-flash` não tem `minimal`.
+
+O nível é usado em vez de um `thinkingBudget` numérico porque o `gemini-3.5-flash-lite` recusa `thinkingBudget: 0` (HTTP 400). Ao trocar de modelo, confira se ele aceita o nível do papel: o modelo da conversa e o do guard precisam ter `minimal`.
 
 Os limites de saída têm folga: 400 tokens na conversa, 200 no guard e 4000 no juiz.
 

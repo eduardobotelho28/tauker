@@ -7,7 +7,7 @@
 - Feito:
   - O teste real do Eduardo com Gemini mostrou respostas cortadas, uma abertura sem pergunta, markdown solto ("* *Sentence 2") e a avaliação falhando.
   - Causa: o raciocínio do Gemini 3.x consome o `maxOutputTokens`.
-  - Correções: thinking desligado na conversa e no guard e budget de 1024 no juiz; limites maiores; resposta cortada tratada como inválida, com fallback; log com a mensagem do provider; prompt da conversa reescrito (`chat-v2`: reagir, responder perguntas, aprofundar, sem markdown); fallbacks mais naturais; script `npm run ai:smoke`.
+  - Correções: `thinkingLevel` `minimal` na conversa e no guard e `low` no juiz; limites maiores; resposta cortada tratada como inválida, com fallback; log com a mensagem do provider; prompt da conversa reescrito (`chat-v2`: reagir, responder perguntas, aprofundar, sem markdown); fallbacks mais naturais; script `npm run ai:smoke`.
 - Não feito / adiado: nada no código. A validação com o Gemini real depende do Eduardo rodar `npm run ai:smoke`, porque não há acesso à chave.
 - Verificar no PR: `npm run ai:smoke` com a chave real. A abertura precisa ter pergunta, a resposta ao aluno confuso precisa ser concreta, o guard precisa marcar `isNotEnglish` e o juiz precisa devolver um JSON válido. Depois, uma sessão completa no navegador.
 
@@ -110,12 +110,14 @@
 - 2026-12-03 · Erro na avaliação que não seja `EVALUATION_FAILED` (429, rede) também leva a tela para `evaluation_failed`, com a mensagem do erro — o aluno sempre tem o botão de tentar de novo, e o servidor aceita retry nos dois status.
 - 2026-12-03 · Aviso de criar conta no card é só texto (sem botão para abrir o cadastro) — o botão "Entrar" do header já leva ao login e ao cadastro; evita passar o controle de modal para o card.
 
-- 2026-12-03 · `thinkingBudget` por papel (0 na conversa e no guard, 1024 no juiz) via `getProviderOptions` em `client.ts`. `CHAT_MAX_OUTPUT_TOKENS` 300 → 400, `JUDGE_MAX_OUTPUT_TOKENS` 2000 → 4000 e o guard 100 → 200 — o raciocínio do Gemini 3.x contava no limite e cortava as respostas.
+- 2026-12-03 · `thinkingLevel` por papel (`minimal` na conversa e no guard, `low` no juiz) via `getProviderOptions` em `client.ts`. `CHAT_MAX_OUTPUT_TOKENS` 300 → 400, `JUDGE_MAX_OUTPUT_TOKENS` 2000 → 4000 e o guard 100 → 200 — o raciocínio do Gemini 3.x contava no limite e cortava as respostas. Nível em vez de `thinkingBudget`, porque o `gemini-3.5-flash-lite` recusa `thinkingBudget: 0` (400) e o `gemini-3.8-flash` não tem `minimal`; testado com chamadas diretas à API.
 - 2026-12-03 · `finishReason: "length"` em `generateReply` vira `invalid_output`, e a conversa usa o fallback (não 503) — texto cortado nunca é mostrado, e a conversa segue.
 - 2026-12-03 · `tsx` como devDependency e `**/*.mts` no `tsconfig` — scripts em `scripts/` são checados pelo typecheck e rodam com `node --import tsx`. Saída de CLI usa `process.stdout.write` (lint proíbe `console.log`).
 - 2026-12-03 · Lição: smoke test com mock não valida IA. Mudança de prompt, modelo ou limite exige `npm run ai:smoke` com o provider real.
 
 ## Pendências e dúvidas em aberto
+
+- `gemini-3.6-flash` deu 503 ("high demand") de forma intermitente no free tier durante os testes — avaliar um modelo reserva para 503 e timeout (proposto ao Eduardo, ainda sem decisão).
 
 - Duas requisições simultâneas de início podem criar duas sessões no mesmo dia (sem índice único). O risco é baixo com o rate limit, mas dá para fechar com um índice único parcial depois.
 - `npm audit`: 4 moderadas no esbuild antigo puxado pelo `drizzle-kit` (só dev, afeta o dev server do esbuild, que não usamos) — reavaliar quando o drizzle-kit atualizar.

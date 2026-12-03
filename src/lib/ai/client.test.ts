@@ -28,16 +28,16 @@ function useEnv(provider: "google" | "mock") {
 afterEach(() => vi.clearAllMocks());
 
 describe("getProviderOptions", () => {
-  it("turns Gemini thinking off for chat and guard, with a small budget for the judge", () => {
+  it("uses minimal Gemini thinking for chat and guard, and low for the judge", () => {
     useEnv("google");
     expect(getProviderOptions("chat")).toEqual({
-      google: { thinkingConfig: { thinkingBudget: 0 } },
+      google: { thinkingConfig: { thinkingLevel: "minimal" } },
     });
     expect(getProviderOptions("guard")).toEqual({
-      google: { thinkingConfig: { thinkingBudget: 0 } },
+      google: { thinkingConfig: { thinkingLevel: "minimal" } },
     });
     expect(getProviderOptions("judge")).toEqual({
-      google: { thinkingConfig: { thinkingBudget: 1024 } },
+      google: { thinkingConfig: { thinkingLevel: "low" } },
     });
   });
 

@@ -43,9 +43,14 @@ export function resetMockResponses(): void {
 type ProviderOptions = Parameters<typeof generateText>[0]["providerOptions"];
 
 // Gemini 3.x models "think" before answering and those tokens count against
-// maxOutputTokens: with thinking on, short limits cut the visible answer in half.
-// Chat and guard need none; the judge gets a small budget for a better rubric reading.
-const THINKING_BUDGET: Record<ModelRole, number> = { chat: 0, guard: 0, judge: 1024 };
+// maxOutputTokens: with more thinking, short limits cut the visible answer in half.
+// Levels, not budgets: gemini-3.5-flash-lite rejects thinkingBudget 0 (HTTP 400), and
+// gemini-3.8-flash has no "minimal" level, so the judge uses "low".
+const THINKING_LEVEL: Record<ModelRole, "minimal" | "low"> = {
+  chat: "minimal",
+  guard: "minimal",
+  judge: "low",
+};
 
 /** Provider-specific call options for a role (undefined when there are none). */
 export function getProviderOptions(role: ModelRole): ProviderOptions {
@@ -54,7 +59,7 @@ export function getProviderOptions(role: ModelRole): ProviderOptions {
     case "mock":
       return undefined;
     case "google":
-      return { google: { thinkingConfig: { thinkingBudget: THINKING_BUDGET[role] } } };
+      return { google: { thinkingConfig: { thinkingLevel: THINKING_LEVEL[role] } } };
   }
 }
 
