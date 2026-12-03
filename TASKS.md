@@ -242,7 +242,7 @@ Depende de: B07, B09
   - `getRequester(request)` → `{ kind: 'user', userId, ipHash } | { kind: 'anon', anonId, ipHash }`; cria o cookie anônimo quando necessário (retornando o header a ser setado).
   - **DONE:** testes de extração de IP, hash estável e determinístico, criação/reuso do cookie.
 
-- [ ] **T10.2 — Rate limit no Postgres**
+- [x] **T10.2 — Rate limit no Postgres**
   - Tabela `rate_limits` (`key`, `window_start`, `count`, PK composta) + migration.
   - `consumeRateLimit({ key, limit, windowSeconds, now })` com upsert atômico (`INSERT … ON CONFLICT DO UPDATE … RETURNING count`), retornando `{ allowed, remaining, resetAt }`. Cálculo de janela em função pura testável.
   - Limites em `limits.ts`: mensagens 10/min por requester; início de sessão 5/hora por `ipHash`; avaliação 5/hora por sessão; budget global de IA por dia (`AI_DAILY_CALL_BUDGET`) com chave `ai:global:YYYY-MM-DD`.
