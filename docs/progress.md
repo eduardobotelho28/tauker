@@ -2,18 +2,23 @@
 
 ## Último bloco
 
-- Bloco: B20 · feat/history-ui
+- Bloco: B21 · feat/security-hardening (parte 1: T21.1 a T21.3)
 - Data: 2026-12-06
-- Feito: modal "Histórico" com a lista das 10 últimas sessões (data pt-BR, tema, nível, nota colorida ou "Expirada"/"Em andamento"/"Sem nota", estado vazio, loading com mascote e erro com nova tentativa) e o detalhe em modo leitura, que reaproveita o `MessageList` e o `ResultCard`. Teste de componente cobre vazio, lista, erro com retry e ida e volta do detalhe com foco no "Voltar".
-- Não feito / adiado: nada.
-- Verificar no PR: no navegador, logado, abrir o histórico pelo header, entrar numa sessão, voltar e fechar com ESC; conferir o visual em 360px e a navegação só com teclado.
+- Feito: headers de segurança e CSP no `next.config.ts`, com `no-store` na API; limpeza de sessões anônimas (48h) e janelas de rate limit vencidas, via `npm run db:cleanup` e `/api/cron/cleanup` com `CRON_SECRET`; `src/lib/log.ts`, com JSON em produção, no lugar de todos os `console.warn` dos services e da IA.
+- Não feito / adiado: a T21.4 (revisão de segurança dos endpoints e `docs/security.md` completo) fica para o próximo `/next`, num PR separado. O `docs/security.md` já ganhou as seções de headers, retenção e logs.
+- Verificar no PR: os headers no DevTools (aba Network) e o console sem erro de CSP, com login, chat, avaliação e histórico. Foi testado com `next start` e Chrome headless (sem violação), mas não com o fluxo completo.
 
 ## Próximo
 
-- Bloco: B21 · feat/security-hardening
-- Atenção: nada pendente deste bloco.
+- Bloco: B21 · feat/security-hardening (parte 2: T21.4), numa branch nova a partir da `main` depois do merge, por exemplo `feat/security-review`.
+- Atenção: revisar todas as rotas em `src/app/api/**`, incluindo `/api/cron/cleanup` e `/api/history`.
 
 ## Decisões
+
+- 2026-12-06 · CSP estática com `'unsafe-inline'` em scripts, sem nonce — nonce exige um proxy em toda request e o app não tem scripts de terceiros.
+- 2026-12-06 · `/api/cron/cleanup` aceita GET e POST — o Vercel Cron só chama com GET; a task pedia POST.
+- 2026-12-06 · Script de limpeza em `scripts/cleanup.mts` (a task citava `.ts`) — mesmo formato e mesmo runner (`tsx`) do `ai:smoke`.
+- 2026-12-06 · O log só aceita campos primitivos e escreve via `console.warn`/`console.error` — a regra `no-console` já permite esses dois, e campos planos evitam logar uma mensagem inteira por engano.
 
 - 2026-12-06 · Lista e detalhe do histórico ficam no mesmo modal, trocando de tela por estado — sem rota nova nem segundo modal; o `ModalProvider` mantém um modal por vez.
 - 2026-12-06 · `Modal` ganhou `wide` (720px), `MessageList` ganhou `autoScroll` e o `ResultCard` usa `useId` no título — necessários para reaproveitá-los no histórico (o card pode estar no chat e no modal ao mesmo tempo).
