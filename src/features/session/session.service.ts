@@ -1,4 +1,5 @@
 import "server-only";
+import { log } from "@/lib/log";
 import { randomUUID } from "node:crypto";
 import {
   MAX_REJECTIONS,
@@ -159,7 +160,7 @@ async function generateAssistantText({
   if (text === null) return fallback;
   const check = validateAssistantReply({ text, canary });
   if (!check.ok) {
-    console.warn("Assistant reply rejected, using fallback", check.reason);
+    log.warn("assistant_reply_rejected", { reason: check.reason });
     return fallback;
   }
   return text.trim();
@@ -177,7 +178,10 @@ export async function startSession({
     ...RATE_LIMITS.sessionStart,
     now,
   });
-  if (!rateLimit.allowed) return { ok: false, error: "rate_limited", rateLimit };
+  if (!rateLimit.allowed) {
+    log.warn("rate_limited", { bucket: "session_start" });
+    return { ok: false, error: "rate_limited", rateLimit };
+  }
 
   const owner = ownerOf(requester);
   const timezone = await resolveTimezone(requester, level, browserTimezone);
@@ -222,7 +226,7 @@ export async function startSession({
     if (!(error instanceof AiUnavailableError)) throw error;
     // Without an opening the session is useless: remove it so the day is not burned.
     await repo.deleteSession(session.id);
-    console.warn("Could not open session", error.reason);
+    log.warn("session_opening_failed", { reason: error.reason });
     return { ok: false, error: "ai_unavailable" };
   }
 
@@ -310,6 +314,7 @@ async function rejectMessage(
     status: next.status,
   });
   if (!updated) return { ok: false, error: "not_active" };
+  log.warn("message_rejected", { sessionId: session.id, reason, status: next.status });
   await repo.insertModerationEvent({
     sessionId: session.id,
     reason,
@@ -339,7 +344,10 @@ export async function sendMessage({
     ...RATE_LIMITS.message,
     now,
   });
-  if (!rateLimit.allowed) return { ok: false, error: "rate_limited", rateLimit };
+  if (!rateLimit.allowed) {
+    log.warn("rate_limited", { bucket: "message" });
+    return { ok: false, error: "rate_limited", rateLimit };
+  }
 
   const today = getLocalDate(now, session.timezone);
   const check = canSendMessage(session, today);
@@ -367,7 +375,7 @@ export async function sendMessage({
     });
   } catch (error) {
     if (!(error instanceof AiUnavailableError)) throw error;
-    console.warn("Could not generate reply", error.reason);
+    log.warn("reply_failed", { sessionId: session.id, reason: error.reason });
     return { ok: false, error: "ai_unavailable" };
   }
 

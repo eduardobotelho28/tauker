@@ -1,4 +1,5 @@
 import "server-only";
+import { log } from "@/lib/log";
 import {
   JUDGE_MAX_ATTEMPTS,
   JUDGE_MAX_OUTPUT_TOKENS,
@@ -60,7 +61,7 @@ async function runJudge(
       return await generateStructured(judgeOutputSchema, options);
     } catch (error) {
       if (!(error instanceof AiUnavailableError)) throw error;
-      console.warn(`Judge attempt ${attempt} failed`, error.reason);
+      log.warn("judge_attempt_failed", { sessionId: session.id, attempt, reason: error.reason });
       // Overload and timeouts were already retried inside generateStructured; no budget
       // left means a retry cannot succeed. Only a malformed answer is worth another call.
       if (error.reason !== "invalid_output") return null;
@@ -99,7 +100,10 @@ export async function evaluateSession({
     ...RATE_LIMITS.evaluation,
     now,
   });
-  if (!rateLimit.allowed) return { ok: false, error: "rate_limited", rateLimit };
+  if (!rateLimit.allowed) {
+    log.warn("rate_limited", { bucket: "evaluation", sessionId: session.id });
+    return { ok: false, error: "rate_limited", rateLimit };
+  }
 
   const messages = await sessionRepo.listMessages(session.id);
   const output = await runJudge(session, messages);

@@ -468,7 +468,7 @@ Depende de: B15, B19
   - Rota `POST /api/cron/cleanup` protegida por `CRON_SECRET` (header `Authorization: Bearer`) chamando a mesma função.
   - **DONE:** teste da função de seleção por idade; rota retorna 401 sem segredo.
 
-- [ ] **T21.3 — Logging**
+- [x] **T21.3 — Logging**
   - `src/lib/log.ts` mínimo (JSON em produção): eventos de rejeição, falha de IA, budget estourado, rate limit. Sem conteúdo de mensagem nem IP em claro.
   - **DONE:** nenhum `console.log` solto; logs relevantes nos services.
 
