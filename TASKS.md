@@ -463,7 +463,7 @@ Depende de: B15, B19
   - `next.config`: headers de segurança (CSP compatível com Next, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`). Respostas de API com `Cache-Control: no-store`.
   - **DONE:** headers presentes (verificar no navegador e descrever no PR); app funciona sem erros de CSP no console.
 
-- [ ] **T21.2 — Limpeza de anônimos**
+- [x] **T21.2 — Limpeza de anônimos**
   - `scripts/cleanup.ts` + `npm run db:cleanup`: apaga sessões anônimas com mais de `ANON_RETENTION_HOURS` (mensagens em cascata) e janelas de rate limit vencidas.
   - Rota `POST /api/cron/cleanup` protegida por `CRON_SECRET` (header `Authorization: Bearer`) chamando a mesma função.
   - **DONE:** teste da função de seleção por idade; rota retorna 401 sem segredo.
