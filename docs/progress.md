@@ -2,18 +2,21 @@
 
 ## Último bloco
 
-- Bloco: B19 · feat/history-backend
-- Data: 2026-12-03
-- Feito: `GET /api/history` (10 últimas sessões do usuário logado, com `overall` via left join em `evaluations`) e `GET /api/history/:id` (sessão, mensagens e avaliação ou `null`). Anônimo recebe 401; sessão de outro usuário, 404. Service em `features/history`, testado com os repositories mockados.
-- Não feito / adiado: a UI do histórico fica para o B20.
-- Verificar no PR: as rotas foram testadas com curl no modo simulado (anônimo 401, lista vazia, lista com a sessão de hoje, detalhe, id de outro usuário 404).
+- Bloco: B20 · feat/history-ui
+- Data: 2026-12-06
+- Feito: modal "Histórico" com a lista das 10 últimas sessões (data pt-BR, tema, nível, nota colorida ou "Expirada"/"Em andamento"/"Sem nota", estado vazio, loading com mascote e erro com nova tentativa) e o detalhe em modo leitura, que reaproveita o `MessageList` e o `ResultCard`. Teste de componente cobre vazio, lista, erro com retry e ida e volta do detalhe com foco no "Voltar".
+- Não feito / adiado: nada.
+- Verificar no PR: no navegador, logado, abrir o histórico pelo header, entrar numa sessão, voltar e fechar com ESC; conferir o visual em 360px e a navegação só com teclado.
 
 ## Próximo
 
-- Bloco: B20 · feat/history-ui
-- Atenção: o client deve validar as respostas com `historyListResponseSchema` e `historyDetailResponseSchema` (`features/history/history.schemas.ts`). O detalhe reaproveita o `ResultCard` e a lista de mensagens do chat.
+- Bloco: B21 · feat/security-hardening
+- Atenção: nada pendente deste bloco.
 
 ## Decisões
+
+- 2026-12-06 · Lista e detalhe do histórico ficam no mesmo modal, trocando de tela por estado — sem rota nova nem segundo modal; o `ModalProvider` mantém um modal por vez.
+- 2026-12-06 · `Modal` ganhou `wide` (720px), `MessageList` ganhou `autoScroll` e o `ResultCard` usa `useId` no título — necessários para reaproveitá-los no histórico (o card pode estar no chat e no modal ao mesmo tempo).
 
 - 2026-12-03 · O histórico inclui a sessão de hoje e mostra uma sessão ativa de dia anterior como `expired` sem gravar no banco — é só leitura, e a gravação continua em `getTodayState`.
 - 2026-12-03 · O detalhe do histórico não é limitado às 10 últimas: a regra é só ser dono da sessão. Sessão anônima nunca aparece, mesmo para o mesmo navegador.

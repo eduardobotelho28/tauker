@@ -7,11 +7,13 @@ type ModalProps = {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Wider dialog for long content (history detail). */
+  wide?: boolean;
   children: ReactNode;
 };
 
 // Native <dialog> + showModal() gives focus trap, ESC and an inert background for free.
-export function Modal({ open, onClose, title, children }: ModalProps) {
+export function Modal({ open, onClose, title, wide = false, children }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -31,7 +33,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
   return (
     <dialog
       ref={dialogRef}
-      className={styles.dialog}
+      className={wide ? `${styles.dialog} ${styles.wide}` : styles.dialog}
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={handleClick}

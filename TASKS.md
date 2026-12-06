@@ -443,11 +443,11 @@ Depende de: B17
 
 Depende de: B08, B18, B19
 
-- [ ] **T20.1 — Lista**
+- [x] **T20.1 — Lista**
   - Modal "Histórico": lista das 10 últimas (data em pt-BR, tema, nível como badge, nota colorida ou status "sem nota"/"expirada"). Estado vazio amigável.
   - **DONE:** abre pelo header; carrega com loading; erro tratado.
 
-- [ ] **T20.2 — Detalhe**
+- [x] **T20.2 — Detalhe**
   - Clicar abre o detalhe: conversa completa (somente leitura) + o mesmo card de resultado do B18 (componente reutilizado). Botão voltar para a lista.
   - **DONE:** reaproveita componentes do chat e do card; navegação por teclado ok.
 

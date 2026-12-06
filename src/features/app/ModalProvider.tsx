@@ -14,6 +14,7 @@ import { Modal } from "@/components/ui/Modal";
 import type { SessionUser } from "@/features/auth/auth-client";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
+import { HistoryModal } from "@/features/history/components/HistoryModal";
 
 type AuthModalProps = { onAuthenticated: (user: SessionUser) => void };
 
@@ -42,7 +43,7 @@ export function useModal(): ModalContextValue {
   return context;
 }
 
-function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode } {
+function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode; wide?: boolean } {
   const { openModal, closeModal } = useModal();
   const [name, props] = args;
   switch (name) {
@@ -77,14 +78,14 @@ function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode 
       };
     }
     case "history":
-      return { title: "Histórico", body: <p>Em breve.</p> };
+      return { title: "Histórico", body: <HistoryModal />, wide: true };
   }
 }
 
 function ActiveModal({ args, onClose }: { args: OpenModalArgs; onClose: () => void }) {
-  const { title, body } = useModalContent(args);
+  const { title, body, wide } = useModalContent(args);
   return (
-    <Modal open onClose={onClose} title={title}>
+    <Modal open onClose={onClose} title={title} wide={wide}>
       {body}
     </Modal>
   );

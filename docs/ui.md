@@ -27,7 +27,7 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 - `Button`: `variant` `primary` (padrão), `ghost` ou `danger`; `loading` desabilita, mostra spinner e marca `aria-busy`. `type` padrão é `button`.
 - `TextField` e `TextArea`: `label` obrigatório (ligado ao input via `useId`), `error` (vermelho, `aria-invalid` + `aria-describedby`) e `showCount` para mostrar `atual/maxLength`. O contador só funciona com `value` controlado.
 - `SegmentedControl`: grupo de opções exclusivas (ex.: dificuldade). É um `radiogroup` com um só tab stop; setas, Home e End mudam a seleção.
-- `Modal`: `<dialog>` nativo aberto com `showModal()`, que já dá trap de foco, ESC e fundo inerte. Fecha também no clique fora e no botão "Fechar". Controlado por `open` + `onClose`.
+- `Modal`: `<dialog>` nativo aberto com `showModal()`, que já dá trap de foco, ESC e fundo inerte. Fecha também no clique fora e no botão "Fechar". Controlado por `open` + `onClose`; `wide` deixa o diálogo com 720px (usado no histórico).
 - `Badge`: rótulo pequeno com `tone` `neutral`, `primary`, `accent`, `warning` ou `danger`.
 
 ## Marca (`src/components/brand/`)
@@ -77,3 +77,12 @@ Detalhes que valem lembrar:
 5. os pontos fortes e os pontos a melhorar.
 
 A nota geral, as barras e os valores usam a cor de `scoreTone`. As barras são decorativas (`aria-hidden`): o leitor de tela lê "Nota geral: 7,4 de 10" e "Gramática 6 de 10". Para anônimos, o card termina com o convite para criar uma conta.
+
+## Histórico
+
+O modal "Histórico" (`features/history/components/HistoryModal.tsx`) abre pelo botão do header, que só aparece para quem está logado. Ele tem duas telas dentro do mesmo diálogo, sem rota nova:
+
+- **Lista:** as 10 últimas sessões, cada uma como um botão com o tema em pt-BR, a data (`3 de dez. de 2026`), o nível e a nota com a cor de `scoreTone`. Sem nota, mostra "Expirada", "Em andamento" ou "Sem nota". Sem sessões, mostra o mascote e uma mensagem de estado vazio.
+- **Detalhe:** a conversa em modo leitura (o mesmo `MessageList` do chat, sem rolar para o fim) e o mesmo `ResultCard`. Sem avaliação, um aviso explica por que a sessão ficou sem nota. O botão "Voltar para a lista" recebe o foco ao abrir o detalhe, para quem navega por teclado.
+
+O carregamento usa o mascote `thinking`, e um erro mostra o aviso com "Tentar de novo". A data vem do `localDate` gravado, formatado em UTC para não mudar de dia por causa do fuso do navegador.
