@@ -9,15 +9,18 @@ type MessageListProps = {
   messages: MessageDto[];
   /** Text being sent: shown right away, with the mascot thinking below it. */
   pending: string | null;
+  /** Scroll to the newest message (the live chat). Off for read-only transcripts. */
+  autoScroll?: boolean;
 };
 
-export function MessageList({ messages, pending }: MessageListProps) {
+export function MessageList({ messages, pending, autoScroll = true }: MessageListProps) {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!autoScroll) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     endRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "end" });
-  }, [messages.length, pending]);
+  }, [messages.length, pending, autoScroll]);
 
   return (
     <div className={styles.list} role="log" aria-live="polite" aria-label="Conversa">

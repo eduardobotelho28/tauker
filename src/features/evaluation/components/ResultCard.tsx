@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { CRITERIA, CRITERION_LABELS, type EvaluationDto } from "../evaluation.schemas";
 import { scoreTone } from "../evaluation.rules";
 import styles from "./ResultCard.module.css";
@@ -16,11 +17,13 @@ function formatScore(score: number, decimals: number): string {
 
 export function ResultCard({ evaluation, isLoggedIn }: ResultCardProps) {
   const { scores, overall, feedback } = evaluation;
+  // Unique: the card can be on the chat and in the history modal at the same time.
+  const titleId = useId();
 
   return (
-    <section className={styles.card} aria-labelledby="result-title">
+    <section className={styles.card} aria-labelledby={titleId}>
       <header className={styles.header}>
-        <h2 id="result-title" className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           Resultado da sessão
         </h2>
         <p className={`${styles.overall} ${styles[scoreTone(overall)]}`}>

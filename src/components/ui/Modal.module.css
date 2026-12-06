@@ -48,3 +48,7 @@
   background: var(--surface-2);
   color: var(--text);
 }
+
+.wide {
+  width: min(720px, calc(100vw - var(--space-8)));
+}
