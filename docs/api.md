@@ -150,3 +150,38 @@ Outros erros:
 - `502 EVALUATION_FAILED`: o juiz falhou duas vezes e a sessão fica em `evaluation_failed`.
 - `429 RATE_LIMITED`: 5 por hora por sessão.
 - `404 SESSION_NOT_FOUND`.
+
+## `GET /api/history`
+
+Só para usuário logado: anônimo recebe `401 UNAUTHORIZED`. Devolve as 10 últimas sessões (`HISTORY_SIZE`), da mais recente para a mais antiga, inclusive a de hoje.
+
+`200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "...",
+      "localDate": "2026-12-03",
+      "createdAt": "...",
+      "topic": { "id": "family", "title": "Family", "label": "Família" },
+      "level": "intermediate",
+      "status": "completed",
+      "overall": 7.4
+    }
+  ]
+}
+```
+
+`overall` é `null` quando a sessão não tem nota (`expired`, `terminated`, `evaluation_failed` ou ainda em andamento). Uma sessão `active` de um dia anterior aparece como `expired`; o histórico só lê e não grava essa mudança no banco.
+
+## `GET /api/history/:id`
+
+Sessão do próprio usuário, com a conversa completa e a avaliação. Devolve `{ session, messages, evaluation }`, nos mesmos formatos de `GET /api/sessions/today`; `evaluation` é `null` quando não há nota.
+
+Erros:
+
+- `401 UNAUTHORIZED`: anônimo.
+- `404 SESSION_NOT_FOUND`: id inválido, inexistente, de outro usuário ou de uma sessão anônima.
+
+O detalhe não é limitado às 10 últimas: o usuário pode abrir qualquer sessão que seja dele.

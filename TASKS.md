@@ -434,7 +434,7 @@ Depende de: B16, B17
 
 Depende de: B17
 
-- [ ] **T19.1 — Endpoints**
+- [x] **T19.1 — Endpoints**
   - `GET /api/history`: só logado (401 caso contrário); últimas `HISTORY_SIZE` sessões com `id`, data, tema, nível, status e `overall`.
   - `GET /api/history/:id`: sessão do próprio usuário com mensagens e avaliação; 404 se não for dele.
   - **DONE:** testes do service: lista limitada a 10 e ordenada, isolamento entre usuários, anônimo bloqueado.
