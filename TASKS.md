@@ -490,7 +490,7 @@ Depende de: B17
 
 Depende de: B18, B20
 
-- [ ] **T23.1 — Estados globais**
+- [x] **T23.1 — Estados globais**
   - `error.tsx`, `not-found.tsx`, `loading.tsx` no estilo do app (com mascote).
   - **DONE:** erros inesperados mostram tela amigável em pt-BR.
 
