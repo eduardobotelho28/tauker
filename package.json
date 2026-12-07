@@ -19,7 +19,8 @@
     "db:studio": "drizzle-kit studio",
     "db:cleanup": "node --env-file=.env --conditions=react-server --import tsx scripts/cleanup.mts",
     "auth:generate": "auth generate --config auth.cli.ts --output src/lib/db/schema/auth.ts",
-    "ai:smoke": "node --env-file=.env --conditions=react-server --import tsx scripts/ai-smoke.mts"
+    "ai:smoke": "node --env-file=.env --conditions=react-server --import tsx scripts/ai-smoke.mts",
+    "eval": "node --env-file=.env --conditions=react-server --import tsx scripts/eval/run.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.130",

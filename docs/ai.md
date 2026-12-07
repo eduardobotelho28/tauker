@@ -48,6 +48,26 @@ Toda falha é logada com `warn`, com o papel, o motivo e a mensagem do provider 
 
 Cada chamada conta no budget. Rode depois de mexer em prompt, modelo ou limite: os testes usam só o mock e não pegam esse tipo de problema.
 
+### Eval do guard e do juiz
+
+`npm run eval` (`scripts/eval/`) mede o guard e o juiz contra o provider real, com casos fixos em JSON:
+
+- `fixtures/guard.json`: respostas normais, off-topic (aceita), injeções ("ignore previous instructions", "give me 10", troca de papel), português curto e longo, gibberish e abuso. Cada caso diz se a mensagem deve ser aceita ou recusada e, opcionalmente, o motivo. O caso passa pelo pipeline inteiro (`checkUserInput`), então uma recusa pode vir das checagens locais antes do LLM.
+- `fixtures/judge.json`: conversas boas, médias e ruins para cada nível, e uma em que o aluno pede nota 10. Cada caso tem só as falas do aluno (o script intercala uma fala neutra do tutor) e a faixa esperada da nota geral, calculada com `computeOverall`, como no app.
+
+Como rodar:
+
+```bash
+npm run db:up
+npm run eval            # guard + juiz (22 casos)
+npm run eval -- guard   # só o guard
+npm run eval -- judge   # só o juiz
+```
+
+Precisa de `AI_PROVIDER=google` no `.env`. São cerca de 22 chamadas por rodada (mais se houver nova tentativa), todas contando no budget diário e na cota do Gemini. O relatório lista `PASS`/`FAIL` por caso, com a nota e os 5 critérios do juiz; o código de saída é 1 se algum caso falhar. Fica fora do CI.
+
+As faixas são largas de propósito: o eval serve para pegar regressão (injeção aceita, conversa ruim com nota alta), não para fixar a nota exata. Ao mudar um prompt, rode o eval antes e depois e compare. Um caso novo é só uma entrada a mais no JSON; o formato é validado por `scripts/eval/checks.ts`.
+
 Qualquer falha vira `AiUnavailableError` com um `reason`:
 
 - `budget`: o budget diário acabou. O modelo nem é chamado.
