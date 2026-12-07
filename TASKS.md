@@ -510,11 +510,11 @@ Depende de: B18, B20
 
 Depende de: B21
 
-- [ ] **T24.1 — Migrations em produção**
+- [x] **T24.1 — Migrations em produção**
   - Script `db:migrate:prod` (usa `DATABASE_URL` de produção, conexão direta do Supabase para migration) e documentação de quando rodar.
   - **DONE:** script documentado; nenhum segredo no repositório.
 
-- [ ] **T24.2 — Guia de deploy**
+- [x] **T24.2 — Guia de deploy**
   - `docs/deploy.md`: variáveis de produção, Supabase (pooler para app, conexão direta para migrations), opção de hospedagem recomendada (Vercel), agendamento da limpeza (Vercel Cron ou GitHub Actions `schedule` chamando `/api/cron/cleanup`), checklist pós-deploy.
   - **DONE:** guia completo o suficiente para os passos manuais abaixo.
 

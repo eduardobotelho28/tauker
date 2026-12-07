@@ -54,4 +54,25 @@ IPs nunca ficam em texto puro: `session.ip_address` e a parte de IP das chaves d
 
 ## Supabase
 
-Em produção, use a connection string do pooler do Supabase (modo transaction, porta 6543). O pooler não suporta prepared statements, por isso o client usa `prepare: false`. Para rodar `db:migrate` contra o Supabase, use a connection string direta (porta 5432).
+Em produção, o app usa a connection string do pooler do Supabase (modo transaction, porta 6543) em `DATABASE_URL`. O pooler não suporta prepared statements, por isso o client usa `prepare: false`.
+
+Migrations não rodam pelo pooler: precisam da conexão direta (porta 5432).
+
+## Migrations em produção
+
+`npm run db:migrate:prod` aplica as migrations commitadas em `drizzle/` no banco de produção. A URL vem de `MIGRATION_DATABASE_URL`, num arquivo `.env.migrate` na raiz do projeto, que fica fora do git pela regra `.env*`:
+
+```
+MIGRATION_DATABASE_URL=postgresql://postgres:<senha>@db.<projeto>.supabase.co:5432/postgres
+```
+
+O nome do arquivo é próprio de propósito: o Next carrega `.env.production*` sozinho, e uma URL de produção ali poderia acabar no app local.
+
+Antes de conectar, o script (`scripts/migrate/`) confere que a URL é Postgres, que não aponta para esta máquina e que não é o pooler. Ele imprime só o host, nunca a senha, e roda o `drizzle-kit migrate` com essa URL.
+
+Quando rodar:
+
+- na primeira vez, para criar as tabelas no Supabase;
+- antes de cada deploy que traga arquivo novo em `drizzle/`. A migration roda antes do código novo subir, porque o código novo espera as colunas novas.
+
+As migrations do projeto só adicionam colunas e tabelas, então o código antigo continua funcionando com o banco já migrado. Se uma mudança futura remover ou renomear algo, ela precisa ser feita em dois deploys.

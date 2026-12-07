@@ -2,18 +2,22 @@
 
 ## Último bloco
 
-- Bloco: B23 · feat/ux-polish
+- Bloco: B24 · chore/deploy-prep
 - Data: 2026-12-06
-- Feito: telas de carregamento, 404 e erro com o mascote (`StatusScreen`). Revisão de acessibilidade com o app real em 360px e só teclado, via Chrome DevTools Protocol. Correções: anúncio do resultado e da nota; foco no campo de mensagem e no resultado; contador fora da leitura em tempo real; nome acessível e retorno de foco no histórico; `<h1>` no chat; modal centralizado de novo (o reset global quebrava); recuo de listas. README final com screenshots em `docs/assets/`.
-- Não feito / adiado: teste com leitor de tela real (NVDA ou VoiceOver). A revisão conferiu foco, regiões de anúncio e nomes acessíveis pelo DOM.
-- Verificar no PR: no navegador, o modal centralizado (login e histórico) e o fluxo só com teclado; se possível, uma passada com NVDA.
+- Feito: `npm run db:migrate:prod` (`scripts/migrate/`), que lê `MIGRATION_DATABASE_URL` do `.env.migrate`, recusa localhost e o pooler e só imprime o host; testado nos casos de recusa e no caminho feliz contra o Postgres local. `docs/deploy.md` com Supabase, Vercel, variáveis de produção, limpeza agendada, rotina antes de cada deploy e checklist pós-deploy. `vercel.json` agenda a limpeza diária.
+- Não feito / adiado: nada. O deploy em si é o B25, todo [MANUAL].
+- Verificar no PR: o guia, lido do começo ao fim pensando nos passos do B25.
 
 ## Próximo
 
-- Bloco: B24 · chore/deploy-prep
-- Atenção: confira no `TASKS.md` se o B24 tem task [MANUAL]; contas e segredos de produção são do Eduardo.
+- Bloco: B25 · [MANUAL] Deploy — feito pelo Eduardo seguindo `docs/deploy.md`. O `/next` só orienta.
+- Atenção: depois do B25 não há mais blocos no `TASKS.md`; o que vem é o Backlog, que precisa ser movido para um bloco pelo Eduardo.
 
 ## Decisões
+
+- 2026-12-06 · URL de migration em `.env.migrate` (`MIGRATION_DATABASE_URL`), não em `.env.production*` — o Next carrega `.env.production*` sozinho e poderia ligar o app local ao banco de produção.
+- 2026-12-06 · `vercel.json` com o cron diário já no repositório — a Vercel manda o `CRON_SECRET` sozinha, então o passo manual da T25.3 vira só cadastrar a variável. Diário porque é o limite do Hobby e basta para 48h.
+- 2026-12-06 · `db:migrate:prod` recusa hosts de pooler, inclusive o session pooler — mais seguro por padrão; o guia explica como ajustar se a rede não tiver IPv6.
 
 - 2026-12-06 · O foco só se move em resposta a uma ação do aluno nesta visita (iniciar, receber o resultado), nunca ao recarregar — evita pular a página e abrir o teclado no celular sem pedido.
 - 2026-12-06 · Sem `global-error.tsx`: a task pedia `error`, `not-found` e `loading`, e o layout raiz não tem lógica que possa falhar.

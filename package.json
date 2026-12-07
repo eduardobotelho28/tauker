@@ -16,6 +16,7 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:prod": "node --import tsx scripts/migrate/run.mts",
     "db:studio": "drizzle-kit studio",
     "db:cleanup": "node --env-file=.env --conditions=react-server --import tsx scripts/cleanup.mts",
     "auth:generate": "auth generate --config auth.cli.ts --output src/lib/db/schema/auth.ts",
