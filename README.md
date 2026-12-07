@@ -70,6 +70,7 @@ npm run db:up          # sobe Postgres no Docker
 npm run db:down        # derruba Postgres
 npm run db:generate    # gera migration a partir do schema
 npm run db:migrate     # aplica migrations
+npm run db:migrate:prod # aplica migrations em produção (usa .env.migrate, ver docs/database.md)
 npm run db:studio      # Drizzle Studio
 npm run db:cleanup     # apaga sessões anônimas com mais de 48h e janelas de rate limit vencidas
 npm run auth:generate  # regenera o schema do Better Auth

@@ -510,7 +510,7 @@ Depende de: B18, B20
 
 Depende de: B21
 
-- [ ] **T24.1 — Migrations em produção**
+- [x] **T24.1 — Migrations em produção**
   - Script `db:migrate:prod` (usa `DATABASE_URL` de produção, conexão direta do Supabase para migration) e documentação de quando rodar.
   - **DONE:** script documentado; nenhum segredo no repositório.
 
