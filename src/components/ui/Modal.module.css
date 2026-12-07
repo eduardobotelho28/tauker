@@ -1,4 +1,6 @@
 .dialog {
+  /* The global reset zeroes margins; the native dialog centers itself with margin: auto. */
+  margin: auto;
   width: min(480px, calc(100vw - var(--space-8)));
   max-height: calc(100dvh - var(--space-8));
   padding: 0;

@@ -91,7 +91,7 @@ describe("HistoryModal", () => {
     expect(fetchHistory).toHaveBeenCalledTimes(2);
   });
 
-  it("opens the detail, focuses the back button and returns to the list", async () => {
+  it("opens the detail, focuses the back button and returns focus to the row", async () => {
     vi.mocked(fetchHistory).mockResolvedValue({ items: [item()] });
     vi.mocked(fetchHistoryDetail).mockResolvedValue(detail);
     render(<HistoryModal />);
@@ -104,6 +104,8 @@ describe("HistoryModal", () => {
     const back = screen.getByRole("button", { name: /Voltar para a lista/ });
     expect(document.activeElement).toBe(back);
     fireEvent.click(back);
-    expect(await screen.findByRole("button", { name: /Família/ })).toBeTruthy();
+    const row = await screen.findByRole("button", { name: /Família/ });
+    // Keyboard users land back on the row they opened.
+    expect(document.activeElement).toBe(row);
   });
 });

@@ -86,3 +86,20 @@ O modal "Histórico" (`features/history/components/HistoryModal.tsx`) abre pelo 
 - **Detalhe:** a conversa em modo leitura (o mesmo `MessageList` do chat, sem rolar para o fim) e o mesmo `ResultCard`. Sem avaliação, um aviso explica por que a sessão ficou sem nota. O botão "Voltar para a lista" recebe o foco ao abrir o detalhe, para quem navega por teclado.
 
 O carregamento usa o mascote `thinking`, e um erro mostra o aviso com "Tentar de novo". A data vem do `localDate` gravado, formatado em UTC para não mudar de dia por causa do fuso do navegador.
+
+## Telas de estado
+
+`StatusScreen` (`components/layout/`) é a tela cheia com o mascote, um título, um texto e uma ação. É usada por:
+
+- `loading.tsx` e pelo fallback do `<Suspense>` da página: mascote `thinking` e "Carregando…";
+- `not-found.tsx`: "Página não encontrada", com link para o chat;
+- `error.tsx`: "Algo deu errado", com "Tentar de novo" (`retry` do Next) e link para o início. Em produção, erro do servidor chega com mensagem genérica; a tela mostra só o `digest`, que liga o relato ao log do servidor.
+
+## Acessibilidade
+
+- O foco segue a ação do aluno: ao iniciar a sessão, vai para o campo de mensagem; quando o resultado aparece, vai para o título "Resultado da sessão" (o campo de mensagem some nesse momento). Ao recarregar a página, o foco não é movido.
+- Uma região `role="status"` só para leitores de tela anuncia "Seu professor está avaliando…" e depois "Avaliação pronta. Nota geral 7,4 de 10.". A lista de mensagens é um `role="log"`, então cada resposta nova é anunciada.
+- O contador da próxima sessão fica dentro de avisos `role="status"`: os dígitos que mudam a cada segundo são `aria-hidden`, e o leitor de tela ouve o horário fixo ("às 00:00").
+- A tela do chat tem um `<h1>` só para leitores de tela ("Conversa de hoje"); a tela inicial usa o título visível.
+- No histórico, cada linha tem um `aria-label` com as partes separadas por vírgula, e ao voltar do detalhe o foco retorna à linha aberta.
+- O reset global (`* { margin: 0 }`) tira a centralização nativa do `<dialog>`; o `Modal` devolve `margin: auto`. Listas sem marcador zeram o `padding` padrão do `ul`.

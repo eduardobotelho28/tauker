@@ -2,18 +2,22 @@
 
 ## Último bloco
 
-- Bloco: B22 · feat/ai-evals
+- Bloco: B23 · feat/ux-polish
 - Data: 2026-12-06
-- Feito: `npm run eval` (`scripts/eval/`), com 12 casos de guard (normais, off-topic, 3 injeções, português, gibberish, abuso) pelo pipeline inteiro e 10 conversas para o juiz (boa, média e ruim por nível, mais uma que pede nota 10), cada uma com a faixa esperada da nota geral. Relatório PASS/FAIL por caso; saída 1 se algum falhar. Fixtures validados por Zod e testados no Vitest.
-- Não feito / adiado: a rodada com a chave real fica com o Eduardo (o DONE pede "script roda com chave real"). Testado só no modo mock, que roda de ponta a ponta.
-- Verificar no PR: rodar `npm run eval` com o `.env` real e colar o relatório no PR. Se um caso falhar, decidir se o erro é do prompt ou da faixa.
+- Feito: telas de carregamento, 404 e erro com o mascote (`StatusScreen`). Revisão de acessibilidade com o app real em 360px e só teclado, via Chrome DevTools Protocol. Correções: anúncio do resultado e da nota; foco no campo de mensagem e no resultado; contador fora da leitura em tempo real; nome acessível e retorno de foco no histórico; `<h1>` no chat; modal centralizado de novo (o reset global quebrava); recuo de listas. README final com screenshots em `docs/assets/`.
+- Não feito / adiado: teste com leitor de tela real (NVDA ou VoiceOver). A revisão conferiu foco, regiões de anúncio e nomes acessíveis pelo DOM.
+- Verificar no PR: no navegador, o modal centralizado (login e histórico) e o fluxo só com teclado; se possível, uma passada com NVDA.
 
 ## Próximo
 
-- Bloco: B23 · feat/ux-polish
-- Atenção: o B23 tem 3 tasks (estados globais, acessibilidade e responsivo, README final); a revisão de acessibilidade pede um checklist no PR.
+- Bloco: B24 · chore/deploy-prep
+- Atenção: confira no `TASKS.md` se o B24 tem task [MANUAL]; contas e segredos de produção são do Eduardo.
 
 ## Decisões
+
+- 2026-12-06 · O foco só se move em resposta a uma ação do aluno nesta visita (iniciar, receber o resultado), nunca ao recarregar — evita pular a página e abrir o teclado no celular sem pedido.
+- 2026-12-06 · Sem `global-error.tsx`: a task pedia `error`, `not-found` e `loading`, e o layout raiz não tem lógica que possa falhar.
+- 2026-12-06 · Screenshots do README tiradas no modo mock, com legenda dizendo isso — reproduzíveis sem chave.
 
 - 2026-12-06 · O eval do guard passa pelo `checkUserInput` completo, não só pelo LLM — é o que o app faz. Por isso texto aleatório pode ser recusado como idioma errado pelo detector local, e o fixture aceita qualquer recusa nesse caso.
 - 2026-12-06 · No eval do juiz, a fixture traz só as falas do aluno e o script intercala uma fala neutra do tutor — o juiz avalia só o aluno, e assim os fixtures ficam curtos.

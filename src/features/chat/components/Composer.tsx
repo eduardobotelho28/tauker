@@ -10,6 +10,8 @@ type ComposerProps = {
   onChange: (value: string) => void;
   onSubmit: () => void;
   sending: boolean;
+  /** Focus the field on mount (right after the student starts a session). */
+  autoFocus?: boolean;
 };
 
 export function canSubmit(value: string, sending: boolean): boolean {
@@ -17,7 +19,7 @@ export function canSubmit(value: string, sending: boolean): boolean {
   return !sending && length >= MESSAGE_MIN_LENGTH && value.length <= MESSAGE_MAX_LENGTH;
 }
 
-export function Composer({ value, onChange, onSubmit, sending }: ComposerProps) {
+export function Composer({ value, onChange, onSubmit, sending, autoFocus = false }: ComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const over = value.length > MESSAGE_MAX_LENGTH;
   const enabled = canSubmit(value, sending);
@@ -62,6 +64,7 @@ export function Composer({ value, onChange, onSubmit, sending }: ComposerProps) 
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
         readOnly={sending}
+        autoFocus={autoFocus}
         aria-describedby="composer-count"
       />
       <div className={styles.actions}>

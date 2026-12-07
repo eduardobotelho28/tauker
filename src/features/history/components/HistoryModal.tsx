@@ -11,7 +11,13 @@ import { ResultCard } from "@/features/evaluation/components/ResultCard";
 import { scoreTone } from "@/features/evaluation/evaluation.rules";
 import { DIFFICULTY_LABELS } from "@/features/session/difficulty";
 import { fetchHistory, fetchHistoryDetail } from "../api";
-import { formatLocalDate, noGradeExplanation, noGradeLabel } from "../history-format";
+import {
+  formatLocalDate,
+  formatOverall,
+  historyItemLabel,
+  noGradeExplanation,
+  noGradeLabel,
+} from "../history-format";
 import type { HistoryDetailResponse, HistoryItem } from "../history.schemas";
 import styles from "./HistoryModal.module.css";
 
@@ -72,12 +78,26 @@ function LoadError({ message, onRetry }: { message: string; onRetry: () => void 
 /** Body of the "Histórico" modal: the list, or one session's detail. */
 export function HistoryModal() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  if (selectedId)
-    return <HistoryDetail sessionId={selectedId} onBack={() => setSelectedId(null)} />;
-  return <HistoryList onSelect={setSelectedId} />;
+  // The row to focus when coming back from a detail, so keyboard users keep their place.
+  const [returnToId, setReturnToId] = useState<string | null>(null);
+
+  if (selectedId) {
+    const back = () => {
+      setReturnToId(selectedId);
+      setSelectedId(null);
+    };
+    return <HistoryDetail sessionId={selectedId} onBack={back} />;
+  }
+  return <HistoryList onSelect={setSelectedId} focusId={returnToId} />;
 }
 
-function HistoryList({ onSelect }: { onSelect: (id: string) => void }) {
+function HistoryList({
+  onSelect,
+  focusId,
+}: {
+  onSelect: (id: string) => void;
+  focusId: string | null;
+}) {
   const { result, reload } = useLoad(fetchHistory);
 
   if (result.state === "loading") return <Loading text="Carregando seu histórico…" />;
@@ -97,7 +117,13 @@ function HistoryList({ onSelect }: { onSelect: (id: string) => void }) {
     <ul className={styles.list}>
       {items.map((item) => (
         <li key={item.id}>
-          <button type="button" className={styles.item} onClick={() => onSelect(item.id)}>
+          <button
+            type="button"
+            className={styles.item}
+            onClick={() => onSelect(item.id)}
+            aria-label={historyItemLabel(item)}
+            autoFocus={item.id === focusId}
+          >
             <span className={styles.itemMain}>
               <span className={styles.itemTopic}>{item.topic.label}</span>
               <span className={styles.itemDate}>{formatLocalDate(item.localDate)}</span>
@@ -113,12 +139,7 @@ function HistoryList({ onSelect }: { onSelect: (id: string) => void }) {
 
 function Grade({ item }: { item: HistoryItem }) {
   if (item.overall === null) return <Badge>{noGradeLabel(item.status)}</Badge>;
-  return (
-    <Badge tone={TONE_TO_BADGE[scoreTone(item.overall)]}>
-      <span className="visually-hidden">Nota </span>
-      {item.overall.toLocaleString("pt-BR", { minimumFractionDigits: 1 })}
-    </Badge>
-  );
+  return <Badge tone={TONE_TO_BADGE[scoreTone(item.overall)]}>{formatOverall(item.overall)}</Badge>;
 }
 
 function HistoryDetail({ sessionId, onBack }: { sessionId: string; onBack: () => void }) {

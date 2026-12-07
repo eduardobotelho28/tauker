@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { CRITERIA, CRITERION_LABELS, type EvaluationDto } from "../evaluation.schemas";
 import { scoreTone } from "../evaluation.rules";
 import styles from "./ResultCard.module.css";
@@ -6,6 +6,8 @@ import styles from "./ResultCard.module.css";
 type ResultCardProps = {
   evaluation: EvaluationDto;
   isLoggedIn: boolean;
+  /** Move focus to the title when the card appears (right after the evaluation finishes). */
+  focusOnMount?: boolean;
 };
 
 function formatScore(score: number, decimals: number): string {
@@ -15,15 +17,21 @@ function formatScore(score: number, decimals: number): string {
   });
 }
 
-export function ResultCard({ evaluation, isLoggedIn }: ResultCardProps) {
+export function ResultCard({ evaluation, isLoggedIn, focusOnMount = false }: ResultCardProps) {
   const { scores, overall, feedback } = evaluation;
   // Unique: the card can be on the chat and in the history modal at the same time.
   const titleId = useId();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // The composer disappears when the conversation ends; without this, focus would fall to <body>.
+  useEffect(() => {
+    if (focusOnMount) titleRef.current?.focus();
+  }, [focusOnMount]);
 
   return (
     <section className={styles.card} aria-labelledby={titleId}>
       <header className={styles.header}>
-        <h2 id={titleId} className={styles.title}>
+        <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>
           Resultado da sessão
         </h2>
         <p className={`${styles.overall} ${styles[scoreTone(overall)]}`}>
