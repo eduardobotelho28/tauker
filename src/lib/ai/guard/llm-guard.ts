@@ -1,7 +1,8 @@
 import "server-only";
+import { log } from "@/lib/log";
 import { z } from "zod";
 import { buildGuardSystemPrompt, buildGuardUserPrompt } from "@/lib/ai/prompts/guard";
-import { generateStructured } from "@/lib/ai/generate";
+import { AiUnavailableError, generateStructured } from "@/lib/ai/generate";
 
 export const guardFlagsSchema = z.object({
   isGibberish: z.boolean(),
@@ -32,7 +33,8 @@ export async function runLlmGuard(input: {
       temperature: 0,
     });
   } catch (error) {
-    console.warn("LLM guard failed, failing open", error instanceof Error ? error.message : error);
+    const reason = error instanceof AiUnavailableError ? error.reason : "unknown";
+    log.warn("guard_failed_open", { reason });
     return null;
   }
 }

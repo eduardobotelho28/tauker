@@ -56,8 +56,31 @@ IP é dado pessoal, então nunca é salvo em texto puro: o projeto guarda `sha25
 
 No auth isso vale para `session.ip_address` (hook na criação da sessão) e para a parte de IP das chaves de `rate_limit` (storage próprio de rate limit). Trocar o `IP_HASH_SALT` só faz os registros antigos deixarem de bater com os novos.
 
+## Headers HTTP
+
+Definidos em `next.config.ts` para todas as rotas:
+
+- `Content-Security-Policy` estático: só a própria origem para scripts, estilos, fontes, imagens e `fetch`; `object-src 'none'`; `frame-ancestors 'none'`. Scripts usam `'unsafe-inline'` porque o Next injeta scripts inline de bootstrap, e um nonce exigiria um proxy em toda request. Como o app não carrega nada de fora, um script injetado ainda não consegue buscar código remoto. Em desenvolvimento entram `'unsafe-eval'` e o WebSocket do HMR.
+- `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy` sem câmera, microfone, localização, pagamento nem USB.
+- `Strict-Transport-Security` só em produção.
+- `/api/*` responde com `Cache-Control: no-store`, porque todo dado da API é por usuário.
+
+O header `X-Powered-By` fica desligado.
+
+## Retenção e limpeza
+
+Sessões anônimas existem só para manter o contexto no servidor. `runCleanup` (`features/maintenance/`) apaga as que têm mais de `ANON_RETENTION_HOURS` (48h); mensagens, eventos de moderação e avaliações vão junto, em cascata. Também apaga janelas de `rate_limits` com mais de 24h, a maior janela usada.
+
+Ela roda por `npm run db:cleanup` ou por `/api/cron/cleanup` (GET para o Vercel Cron, POST para agendadores externos), que exige `Authorization: Bearer <CRON_SECRET>`. A comparação do segredo é em tempo constante; sem o header certo, a rota responde 401 e não apaga nada.
+
+## Logs
+
+`src/lib/log.ts` é o único ponto de log do servidor. Em produção, cada evento é uma linha JSON (`level`, `event`, `time` e campos). Os campos só aceitam valores primitivos, para dificultar o log acidental de uma mensagem inteira. Nunca entram conteúdo de mensagem, prompt, email ou IP.
+
+Eventos: `message_rejected`, `rate_limited`, `ai_call_failed` (com o texto de erro do provider, sem o prompt), `ai_budget_exhausted`, `guard_failed_open`, `assistant_reply_rejected`, `reply_failed`, `session_opening_failed` e `judge_attempt_failed`.
+
 ## Fora do MVP
 
 - Verificação de email e "esqueci minha senha": exigem um provedor de email, que o MVP não tem. Quem esquecer a senha perde o acesso ao histórico (a conta continua no banco).
 - Login social, 2FA e troca de senha/email pela interface.
-- Limpeza das linhas antigas de `rate_limit` e `rate_limits` (planejada para o `db:cleanup`).
+- Limpeza da tabela `rate_limit` do Better Auth. O `db:cleanup` limpa só a `rate_limits` da aplicação.

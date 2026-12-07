@@ -1,4 +1,5 @@
 import "server-only";
+import { log } from "@/lib/log";
 import { generateText, Output, type LanguageModel, type ModelMessage } from "ai";
 import type { z } from "zod";
 import { AI_BUDGET_WINDOW_SECONDS, AI_CALL_POLICY } from "@/config/limits";
@@ -38,7 +39,10 @@ async function consumeBudget(): Promise<void> {
     windowSeconds: AI_BUDGET_WINDOW_SECONDS,
     now,
   });
-  if (!result.allowed) throw new AiUnavailableError("budget");
+  if (!result.allowed) {
+    log.error("ai_budget_exhausted", { limit: getEnv().AI_DAILY_CALL_BUDGET });
+    throw new AiUnavailableError("budget");
+  }
 }
 
 function isTimeout(error: unknown): boolean {
@@ -63,7 +67,8 @@ function classify(error: unknown): AiUnavailableError {
 function toAiError(error: unknown, role: ModelRole): AiUnavailableError {
   const aiError = classify(error);
   const cause = aiError.cause instanceof Error ? aiError.cause.message : "";
-  console.warn(`AI call failed (${role}): ${aiError.reason}`, cause.slice(0, 300));
+  // The provider's error text (never the prompt) helps tell 503s from bad requests.
+  log.warn("ai_call_failed", { role, reason: aiError.reason, cause: cause.slice(0, 300) });
   return aiError;
 }
 
