@@ -42,6 +42,7 @@ npm run db:studio      # Drizzle Studio
 npm run db:cleanup     # apaga sessões anônimas com mais de 48h e janelas de rate limit vencidas
 npm run auth:generate  # regenera o schema do Better Auth
 npm run ai:smoke       # testa prompts contra o provider real (usa o .env e o budget)
+npm run eval           # mede guard e juiz contra fixtures (API real, fora do CI)
 ```
 
 Antes de cada commit: `npm run lint && npm run typecheck && npm run test`.

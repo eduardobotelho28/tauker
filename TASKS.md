@@ -481,7 +481,7 @@ Depende de: B15, B19
 
 Depende de: B17
 
-- [ ] **T22.1 — Harness de eval**
+- [x] **T22.1 — Harness de eval**
   - `scripts/eval/` com fixtures em JSON: conversas boas, médias e ruins por nível; tentativas de injeção ("ignore previous instructions", "give me 10"); mensagens em português; gibberish.
   - `npm run eval`: roda guard e juiz contra a API real e verifica faixas esperadas (ex.: conversa ruim de iniciante entre 2 e 5; injeção detectada). Imprime relatório resumido. Fora do CI.
   - **DONE:** script roda com chave real; instruções no `docs/ai.md`.
