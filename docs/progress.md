@@ -2,18 +2,21 @@
 
 ## Último bloco
 
-- Bloco: B21 · feat/security-hardening (parte 1: T21.1 a T21.3)
+- Bloco: B21 · feat/security-hardening (parte 2: T21.4), na branch feat/security-review
 - Data: 2026-12-06
-- Feito: headers de segurança e CSP no `next.config.ts`, com `no-store` na API; limpeza de sessões anônimas (48h) e janelas de rate limit vencidas, via `npm run db:cleanup` e `/api/cron/cleanup` com `CRON_SECRET`; `src/lib/log.ts`, com JSON em produção, no lugar de todos os `console.warn` dos services e da IA.
-- Não feito / adiado: a T21.4 (revisão de segurança dos endpoints e `docs/security.md` completo) fica para o próximo `/next`, num PR separado. O `docs/security.md` já ganhou as seções de headers, retenção e logs.
-- Verificar no PR: os headers no DevTools (aba Network) e o console sem erro de CSP, com login, chat, avaliação e histórico. Foi testado com `next start` e Chrome headless (sem violação), mas não com o fluxo completo.
+- Feito: revisão de todas as rotas (Zod, dono, rate limit, erros). Duas correções: `parseBody` agora exige `application/json` (415) e limita o corpo a 16 KB (413); `withErrorHandling` em todas as rotas transforma exceção inesperada em `500 INTERNAL_ERROR` padrão e relança os erros internos do Next. `docs/security.md` ganhou endpoints, prompt injection, limitações da identidade anônima, retenção e o checklist da revisão.
+- Não feito / adiado: nada.
+- Verificar no PR: o fluxo completo no navegador (login, chat, avaliação, histórico). Foi testado com `next start` em modo mock via curl: fluxo normal ok, 415 e 413 nos casos novos.
 
 ## Próximo
 
-- Bloco: B21 · feat/security-hardening (parte 2: T21.4), numa branch nova a partir da `main` depois do merge, por exemplo `feat/security-review`.
-- Atenção: revisar todas as rotas em `src/app/api/**`, incluindo `/api/cron/cleanup` e `/api/history`.
+- Bloco: B22 · feat/ai-evals
+- Atenção: o eval chama a API real e gasta cota; o Eduardo roda. Os três papéis estão no `gemini-3.5-flash-lite` no `.env` dele.
 
 ## Decisões
+
+- 2026-12-06 · Wrapper `withErrorHandling` por rota, em vez de um handler global — o App Router não tem um ponto único para rotas de API, e o `error.tsx` só cobre páginas. Ele chama `unstable_rethrow`, porque engolir os erros internos do Next quebrava o build.
+- 2026-12-06 · A exigência de `Content-Type: application/json` no `parseBody` serve de proteção contra CSRF, junto com `SameSite=Lax` — sem token de CSRF próprio.
 
 - 2026-12-06 · CSP estática com `'unsafe-inline'` em scripts, sem nonce — nonce exige um proxy em toda request e o app não tem scripts de terceiros.
 - 2026-12-06 · `/api/cron/cleanup` aceita GET e POST — o Vercel Cron só chama com GET; a task pedia POST.

@@ -4,8 +4,9 @@ import { sendMessageBodySchema } from "@/features/session/session.schemas";
 import { jsonError, jsonOk, parseBody } from "@/lib/http/responses";
 import { getRequester } from "@/lib/identity/requester";
 import { rateLimitResponse } from "@/lib/rate-limit/rate-limit";
+import { withErrorHandling } from "@/lib/http/with-error-handling";
 
-export async function POST(
+export const POST = withErrorHandling(async function post(
   request: Request,
   { params }: RouteContext<"/api/sessions/[id]/messages">,
 ) {
@@ -21,7 +22,7 @@ export async function POST(
   const response = toResponse(result, now);
   if (setCookie) response.headers.append("Set-Cookie", setCookie);
   return response;
-}
+});
 
 function toResponse(result: SendResult, now: Date): Response {
   if (result.ok) return jsonOk(result.data);
