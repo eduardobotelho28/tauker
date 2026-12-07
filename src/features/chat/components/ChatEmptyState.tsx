@@ -78,7 +78,7 @@ export function ChatEmptyState({
         />
         {availableAt ? (
           <p className={styles.wait}>
-            Próxima sessão em <Countdown target={availableAt} onDone={onAvailable} />
+            Próxima sessão <Countdown target={availableAt} onDone={onAvailable} />
           </p>
         ) : (
           <Button loading={starting} onClick={() => onStart(difficulty)}>

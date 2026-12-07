@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/http/api-fetch";
 import { ERROR_CODES } from "@/lib/http/error-codes";
-import { apiErrorMessage, readRejection } from "./chat-messages";
+import { apiErrorMessage, readRejection, liveStatus } from "./chat-messages";
 
 const rejected = (details: Record<string, unknown> | null) =>
   new ApiError("MESSAGE_REJECTED", 422, "x", null, details);
@@ -54,5 +54,29 @@ describe("readRejection", () => {
   it("ignores other errors", () => {
     expect(readRejection(new ApiError("AI_UNAVAILABLE", 503, "x"))).toBeNull();
     expect(readRejection(new Error("x"))).toBeNull();
+  });
+});
+
+describe("liveStatus", () => {
+  const base = { nextAvailableAt: null };
+
+  it("announces the evaluation and then the grade", () => {
+    expect(liveStatus({ ...base, state: "evaluating" })).toContain("avaliando");
+    expect(
+      liveStatus({
+        ...base,
+        state: "completed",
+        evaluation: {
+          scores: { grammar: 7, vocabulary: 7, coherence: 8, engagement: 8, spelling: 7 },
+          overall: 7.4,
+          feedback: { corrections: [], strengths: ["a"], improvements: ["b"], summary: "c" },
+          createdAt: "2026-12-06T12:00:00.000Z",
+        },
+      }),
+    ).toBe("Avaliação pronta. Nota geral 7,4 de 10.");
+  });
+
+  it("is empty while the conversation is going", () => {
+    expect(liveStatus({ ...base, state: "active" })).toBe("");
   });
 });

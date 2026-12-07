@@ -16,7 +16,7 @@ import {
 import { DIFFICULTY_LABELS, type Difficulty } from "@/features/session/difficulty";
 import type { SessionDto, TodayResponse } from "@/features/session/session.schemas";
 import { ApiError } from "@/lib/http/api-fetch";
-import { apiErrorMessage, readRejection } from "../chat-messages";
+import { apiErrorMessage, liveStatus, readRejection } from "../chat-messages";
 import { ChatEmptyState } from "./ChatEmptyState";
 import { Composer } from "./Composer";
 import { Countdown } from "./Countdown";
@@ -46,6 +46,10 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
   const [pending, setPending] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [alert, setAlert] = useState<Alert | null>(null);
+  // Set by the student's own actions in this page view, so focus only moves in response to them
+  // (never on a reload).
+  const [justStarted, setJustStarted] = useState(false);
+  const [justEvaluated, setJustEvaluated] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -61,6 +65,7 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
   const runEvaluation = useCallback(async (sessionId: string) => {
     try {
       const evaluation = await requestEvaluation(sessionId);
+      setJustEvaluated(true);
       setToday((current) => ({
         ...current,
         state: "completed",
@@ -102,6 +107,7 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
     try {
       const { session, messages } = await startSession(difficulty, browserTimezone());
       setToday({ state: "active", session, messages, nextAvailableAt: null });
+      setJustStarted(true);
     } catch (error) {
       setAlert({ tone: "danger", text: apiErrorMessage(error), canRetry: false });
       if (error instanceof ApiError && error.code === "SESSION_ALREADY_TODAY") await refresh();
@@ -197,6 +203,7 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
         onChange={setDraft}
         onSubmit={handleSend}
         sending={Boolean(pending)}
+        autoFocus={justStarted}
       />
     </div>
   ) : (
@@ -218,7 +225,7 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
         {today.nextAvailableAt && (
           <>
             {" "}
-            Próxima sessão em <Countdown target={today.nextAvailableAt} onDone={refresh} />.
+            Próxima sessão <Countdown target={today.nextAvailableAt} onDone={refresh} />.
           </>
         )}
       </Notice>
@@ -227,16 +234,24 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
 
   return (
     <AppShell header={header} footer={footer}>
+      <h1 className="visually-hidden">Conversa de hoje</h1>
+      <p className="visually-hidden" role="status">
+        {liveStatus(today)}
+      </p>
       <SessionBar session={session} />
       <MessageList messages={today.messages ?? []} pending={pending} />
       {today.state === "evaluating" && (
-        <div className={styles.evaluating} role="status">
+        <div className={styles.evaluating}>
           <Mascot size={40} state="thinking" />
           <p>Seu professor está avaliando…</p>
         </div>
       )}
       {today.state === "completed" && today.evaluation && (
-        <ResultCard evaluation={today.evaluation} isLoggedIn={isLoggedIn} />
+        <ResultCard
+          evaluation={today.evaluation}
+          isLoggedIn={isLoggedIn}
+          focusOnMount={justEvaluated}
+        />
       )}
     </AppShell>
   );

@@ -494,7 +494,7 @@ Depende de: B18, B20
   - `error.tsx`, `not-found.tsx`, `loading.tsx` no estilo do app (com mascote).
   - **DONE:** erros inesperados mostram tela amigável em pt-BR.
 
-- [ ] **T23.2 — Acessibilidade e responsivo**
+- [x] **T23.2 — Acessibilidade e responsivo**
   - Revisão: foco, ordem de tabulação, labels, `aria-live` para novas mensagens e para o resultado, contraste, 360px.
   - **DONE:** navegação completa só com teclado; checklist no PR.
 

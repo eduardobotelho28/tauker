@@ -1,7 +1,10 @@
 import { ApiError } from "@/lib/http/api-fetch";
 import type { ErrorCode } from "@/lib/http/error-codes";
 import type { MODERATION_REASONS } from "@/features/session/moderation-reasons";
-import { messageRejectedDetailsSchema } from "@/features/session/session.schemas";
+import {
+  messageRejectedDetailsSchema,
+  type TodayResponse,
+} from "@/features/session/session.schemas";
 
 type ModerationReason = (typeof MODERATION_REASONS)[number];
 
@@ -51,4 +54,14 @@ export function readRejection(error: unknown): Rejection | null {
   if (status === "terminated") return { message: base, terminated: true };
   const left = rejectionsLeft === 1 ? "Resta 1 tentativa" : `Restam ${rejectionsLeft} tentativas`;
   return { message: `${base} ${left} antes de a sessão ser encerrada.`, terminated: false };
+}
+
+/** Text for the screen-reader live region: announces the evaluation and the grade. */
+export function liveStatus(today: TodayResponse): string {
+  if (today.state === "evaluating") return "Conversa encerrada. Seu professor está avaliando…";
+  if (today.state === "completed" && today.evaluation) {
+    const overall = today.evaluation.overall.toLocaleString("pt-BR", { minimumFractionDigits: 1 });
+    return `Avaliação pronta. Nota geral ${overall} de 10.`;
+  }
+  return "";
 }

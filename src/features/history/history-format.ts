@@ -1,4 +1,6 @@
+import { DIFFICULTY_LABELS } from "@/features/session/difficulty";
 import type { SessionDto } from "@/features/session/session.schemas";
+import type { HistoryItem } from "./history.schemas";
 
 /** "2026-12-03" → "3 de dez. de 2026". The date is already the student's local day. */
 export function formatLocalDate(localDate: string): string {
@@ -26,4 +28,20 @@ export function noGradeExplanation(status: SessionDto["status"]): string {
     default:
       return "Essa sessão ainda está em andamento.";
   }
+}
+
+export function formatOverall(overall: number): string {
+  return overall.toLocaleString("pt-BR", { minimumFractionDigits: 1 });
+}
+
+/** Accessible name of a list row: the visual parts read as one run-on string otherwise. */
+export function historyItemLabel(item: HistoryItem): string {
+  const grade =
+    item.overall === null ? noGradeLabel(item.status) : `nota ${formatOverall(item.overall)}`;
+  return [
+    item.topic.label,
+    formatLocalDate(item.localDate),
+    DIFFICULTY_LABELS[item.level],
+    grade,
+  ].join(", ");
 }
