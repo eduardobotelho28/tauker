@@ -2,18 +2,21 @@
 
 ## Último bloco
 
-- Bloco: B21 · feat/security-hardening (parte 2: T21.4), na branch feat/security-review
+- Bloco: B22 · feat/ai-evals
 - Data: 2026-12-06
-- Feito: revisão de todas as rotas (Zod, dono, rate limit, erros). Duas correções: `parseBody` agora exige `application/json` (415) e limita o corpo a 16 KB (413); `withErrorHandling` em todas as rotas transforma exceção inesperada em `500 INTERNAL_ERROR` padrão e relança os erros internos do Next. `docs/security.md` ganhou endpoints, prompt injection, limitações da identidade anônima, retenção e o checklist da revisão.
-- Não feito / adiado: nada.
-- Verificar no PR: o fluxo completo no navegador (login, chat, avaliação, histórico). Foi testado com `next start` em modo mock via curl: fluxo normal ok, 415 e 413 nos casos novos.
+- Feito: `npm run eval` (`scripts/eval/`), com 12 casos de guard (normais, off-topic, 3 injeções, português, gibberish, abuso) pelo pipeline inteiro e 10 conversas para o juiz (boa, média e ruim por nível, mais uma que pede nota 10), cada uma com a faixa esperada da nota geral. Relatório PASS/FAIL por caso; saída 1 se algum falhar. Fixtures validados por Zod e testados no Vitest.
+- Não feito / adiado: a rodada com a chave real fica com o Eduardo (o DONE pede "script roda com chave real"). Testado só no modo mock, que roda de ponta a ponta.
+- Verificar no PR: rodar `npm run eval` com o `.env` real e colar o relatório no PR. Se um caso falhar, decidir se o erro é do prompt ou da faixa.
 
 ## Próximo
 
-- Bloco: B22 · feat/ai-evals
-- Atenção: o eval chama a API real e gasta cota; o Eduardo roda. Os três papéis estão no `gemini-3.5-flash-lite` no `.env` dele.
+- Bloco: B23 · feat/ux-polish
+- Atenção: o B23 tem 3 tasks (estados globais, acessibilidade e responsivo, README final); a revisão de acessibilidade pede um checklist no PR.
 
 ## Decisões
+
+- 2026-12-06 · O eval do guard passa pelo `checkUserInput` completo, não só pelo LLM — é o que o app faz. Por isso texto aleatório pode ser recusado como idioma errado pelo detector local, e o fixture aceita qualquer recusa nesse caso.
+- 2026-12-06 · No eval do juiz, a fixture traz só as falas do aluno e o script intercala uma fala neutra do tutor — o juiz avalia só o aluno, e assim os fixtures ficam curtos.
 
 - 2026-12-06 · Wrapper `withErrorHandling` por rota, em vez de um handler global — o App Router não tem um ponto único para rotas de API, e o `error.tsx` só cobre páginas. Ele chama `unstable_rethrow`, porque engolir os erros internos do Next quebrava o build.
 - 2026-12-06 · A exigência de `Content-Type: application/json` no `parseBody` serve de proteção contra CSRF, junto com `SameSite=Lax` — sem token de CSRF próprio.
