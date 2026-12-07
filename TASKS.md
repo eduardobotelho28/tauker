@@ -472,7 +472,7 @@ Depende de: B15, B19
   - `src/lib/log.ts` mínimo (JSON em produção): eventos de rejeição, falha de IA, budget estourado, rate limit. Sem conteúdo de mensagem nem IP em claro.
   - **DONE:** nenhum `console.log` solto; logs relevantes nos services.
 
-- [ ] **T21.4 — Revisão de segurança**
+- [x] **T21.4 — Revisão de segurança**
   - Revisar todos os endpoints: Zod no input, checagem de dono, rate limit, erros sem vazar detalhes internos. Corrigir o que faltar.
   - Atualizar `docs/security.md` (prompt injection, rate limit, identidade anônima e suas limitações conhecidas, retenção de dados).
   - **DONE:** checklist da revisão incluído no PR; doc atualizada.
