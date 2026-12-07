@@ -3,8 +3,9 @@ import { startSessionBodySchema } from "@/features/session/session.schemas";
 import { jsonError, jsonOk, parseBody } from "@/lib/http/responses";
 import { getRequester } from "@/lib/identity/requester";
 import { rateLimitResponse } from "@/lib/rate-limit/rate-limit";
+import { withErrorHandling } from "@/lib/http/with-error-handling";
 
-export async function POST(request: Request) {
+export const POST = withErrorHandling(async function post(request: Request) {
   const body = await parseBody(startSessionBodySchema, request);
   if (!body.ok) return body.response;
 
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
   const response = toResponse(result, now);
   if (setCookie) response.headers.append("Set-Cookie", setCookie);
   return response;
-}
+});
 
 function toResponse(result: Awaited<ReturnType<typeof startSession>>, now: Date): Response {
   if (result.ok) return jsonOk(result.data, { status: 201 });

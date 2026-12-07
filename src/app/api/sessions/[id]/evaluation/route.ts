@@ -3,8 +3,9 @@ import { evaluateSession, type EvaluateResult } from "@/features/evaluation/eval
 import { jsonError, jsonOk } from "@/lib/http/responses";
 import { getRequester } from "@/lib/identity/requester";
 import { rateLimitResponse } from "@/lib/rate-limit/rate-limit";
+import { withErrorHandling } from "@/lib/http/with-error-handling";
 
-export async function POST(
+export const POST = withErrorHandling(async function post(
   request: Request,
   { params }: RouteContext<"/api/sessions/[id]/evaluation">,
 ) {
@@ -16,7 +17,7 @@ export async function POST(
   const response = toResponse(await evaluateSession({ requester, sessionId: id, now }), now);
   if (setCookie) response.headers.append("Set-Cookie", setCookie);
   return response;
-}
+});
 
 function toResponse(result: EvaluateResult, now: Date): Response {
   if (result.ok) return jsonOk(result.data);

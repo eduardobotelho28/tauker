@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { runCleanup } from "@/features/maintenance/cleanup.service";
 import { getEnv } from "@/lib/env";
 import { jsonError, jsonOk } from "@/lib/http/responses";
+import { withErrorHandling } from "@/lib/http/with-error-handling";
 
 function sha256(text: string): Buffer {
   return createHash("sha256").update(text).digest();
@@ -20,5 +21,5 @@ async function handle(request: Request): Promise<Response> {
 }
 
 // Vercel Cron calls with GET; POST is for manual or external schedulers.
-export const GET = handle;
-export const POST = handle;
+export const GET = withErrorHandling(handle);
+export const POST = withErrorHandling(handle);
