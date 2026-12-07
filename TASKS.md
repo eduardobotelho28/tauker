@@ -498,7 +498,7 @@ Depende de: B18, B20
   - Revisão: foco, ordem de tabulação, labels, `aria-live` para novas mensagens e para o resultado, contraste, 360px.
   - **DONE:** navegação completa só com teclado; checklist no PR.
 
-- [ ] **T23.3 — README final**
+- [x] **T23.3 — README final**
   - README com screenshots/GIF opcional (colocar em `docs/assets/`), visão de features, stack, como rodar, como usar o modo mock.
   - **DONE:** alguém sem contexto consegue rodar o projeto seguindo o README.
 
