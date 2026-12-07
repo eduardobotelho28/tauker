@@ -10,6 +10,9 @@ export const MIN_HOURS_BETWEEN_SESSIONS = 20;
 export const MESSAGE_MIN_LENGTH = 2;
 export const MESSAGE_MAX_LENGTH = 500;
 
+// HTTP: JSON bodies are tiny (a message is at most 500 chars); anything bigger is refused unread.
+export const MAX_JSON_BODY_BYTES = 16 * 1024;
+
 // Topics
 export const RECENT_TOPICS_EXCLUDED = 10;
 
