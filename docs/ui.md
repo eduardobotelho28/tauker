@@ -32,7 +32,7 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 
 ## Marca (`src/components/brand/`)
 
-- `Mascot`: SVG inline do `brand/mascot.svg`, com as cores ligadas aos tokens. Props `size` (largura em px; altura na proporção 4:5), `state` (`idle` ou `thinking`) e `label` (sem ele, é decorativo e fica `aria-hidden`). Em `thinking` o olho pisca, a borla balança e o corpo "respira"; tudo em CSS e desligado com `prefers-reduced-motion`. Use o `thinking` no lugar de spinner enquanto a IA responde.
+- `Mascot`: SVG inline do `brand/mascot.svg`, com as cores ligadas aos tokens. Props `size` (largura em px; altura na proporção 4:5), `state` (`idle`, `thinking` ou `greeting`) e `label` (sem ele, é decorativo e fica `aria-hidden`). Em `thinking` o olho pisca, a borla balança e o corpo "respira"; tudo em CSS e desligado com `prefers-reduced-motion`. Use o `thinking` no lugar de spinner enquanto a IA responde. O `greeting` é o da tela inicial (`MascotGreeting`): flutua, de tempos em tempos dá um pulinho inclinado, pisca, balança a borla e pula ao passar o mouse. Ao lado, um balão alterna cumprimentos curtos em inglês.
 - `Wordmark`: "tauk" em `--text` + "er" em `--primary`, em Fredoka. Prop `size` (font-size em px).
 - `Logo`: mascote + wordmark lado a lado.
 - Favicon (`src/app/icon.svg`) e apple icon (`src/app/apple-icon.png`) são servidos pelo Next a partir do `src/app/`. Demais assets ficam em `public/brand/` (versões on-light para fundo claro, PNGs em vários tamanhos). As fontes originais ficam em `brand/`.
