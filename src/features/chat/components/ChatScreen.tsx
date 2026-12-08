@@ -16,6 +16,7 @@ import {
 import { DIFFICULTY_LABELS, type Difficulty } from "@/features/session/difficulty";
 import type { SessionDto, TodayResponse } from "@/features/session/session.schemas";
 import { ApiError } from "@/lib/http/api-fetch";
+import { useModal } from "@/features/app/ModalProvider";
 import { apiErrorMessage, liveStatus, readRejection } from "../chat-messages";
 import { ChatEmptyState } from "./ChatEmptyState";
 import { Composer } from "./Composer";
@@ -30,6 +31,13 @@ type ChatScreenProps = {
   initialToday: TodayResponse;
   isLoggedIn: boolean;
 };
+
+/** Final states the student can leave to go back to the home screen. */
+const FINISHED_STATES: ReadonlySet<TodayResponse["state"]> = new Set([
+  "completed",
+  "evaluation_failed",
+  "terminated",
+]);
 
 type Alert = { tone: "warning" | "danger"; text: string; canRetry: boolean };
 
@@ -51,6 +59,9 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
   // (never on a reload).
   const [justStarted, setJustStarted] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
+  // Client-only view switch: after today's conversation ends, the student may go back home.
+  const [showHome, setShowHome] = useState(false);
+  const { openModal } = useModal();
 
   const refresh = useCallback(async () => {
     try {
@@ -179,10 +190,34 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
 
   const header = renderHeader(today.streak);
   const session = today.session;
+  const finished = FINISHED_STATES.has(today.state);
+  const streak = today.streak;
+  const onStreakClick = streak ? () => openModal("streak", { days: streak }) : undefined;
+
+  if (finished && showHome) {
+    return (
+      <AppShell header={header}>
+        <ChatEmptyState
+          doneToday
+          onShowToday={() => setShowHome(false)}
+          streak={streak}
+          onStreakClick={onStreakClick}
+          onStart={handleStart}
+          starting={starting}
+          availableAt={today.nextAvailableAt}
+          onAvailable={refresh}
+          notice={alertNotice}
+        />
+      </AppShell>
+    );
+  }
+
   if (today.state === "none" || today.state === "expired" || !session) {
     return (
       <AppShell header={header}>
         <ChatEmptyState
+          streak={streak}
+          onStreakClick={onStreakClick}
           onStart={handleStart}
           starting={starting}
           availableAt={today.nextAvailableAt}
@@ -222,10 +257,19 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
           today.state === "terminated" || today.state === "evaluation_failed" ? "danger" : "info"
         }
         action={
-          today.state === "evaluation_failed" && (
-            <Button variant="ghost" onClick={handleRetryEvaluation}>
-              Tentar avaliar novamente
-            </Button>
+          (today.state === "evaluation_failed" || finished) && (
+            <div className={styles.finalActions}>
+              {today.state === "evaluation_failed" && (
+                <Button variant="ghost" onClick={handleRetryEvaluation}>
+                  Tentar avaliar novamente
+                </Button>
+              )}
+              {finished && (
+                <Button variant="ghost" onClick={() => setShowHome(true)}>
+                  Voltar ao início
+                </Button>
+              )}
+            </div>
           )
         }
       >
