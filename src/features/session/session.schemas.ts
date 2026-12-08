@@ -54,6 +54,8 @@ export const todayResponseSchema = z.object({
   evaluation: evaluationDtoSchema.optional(),
   /** ISO instant when a new session can start; null when it can start now. */
   nextAvailableAt: z.iso.datetime().nullable(),
+  /** Consecutive days with a finished conversation; only for logged-in users. */
+  streak: z.number().int().nonnegative().optional(),
 });
 
 export const sendMessageBodySchema = z.object({

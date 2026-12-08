@@ -1,0 +1,119 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mascot {
+  flex-shrink: 0;
+  animation: hop 1.6s ease-in-out infinite;
+}
+
+.bubble {
+  position: relative;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 12px;
+  background: var(--primary-soft);
+  font-family: var(--font-brand);
+  font-size: var(--text-lg);
+  text-align: left;
+}
+
+/* Tail pointing at the mascot. */
+.bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--primary-soft);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.count p {
+  margin: 0;
+}
+
+.days {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.flame {
+  width: 48px;
+  height: 48px;
+  color: var(--warning);
+  animation: flicker 1.2s ease-in-out infinite alternate;
+}
+
+.number {
+  font-family: var(--font-brand);
+  font-size: 3.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--warning);
+}
+
+.unit {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+
+.copy p {
+  margin: 0;
+}
+
+.root .button {
+  color: var(--text);
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes flicker {
+  from {
+    transform: scale(1) rotate(-3deg);
+  }
+  to {
+    transform: scale(1.08) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot,
+  .flame {
+    animation: none;
+  }
+}

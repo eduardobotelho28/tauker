@@ -25,7 +25,8 @@ import { Notice } from "./Notice";
 import styles from "./ChatScreen.module.css";
 
 type ChatScreenProps = {
-  header: ReactNode;
+  /** Gets the streak from today's state, which this screen owns and keeps fresh. */
+  renderHeader: (streak: number | undefined) => ReactNode;
   initialToday: TodayResponse;
   isLoggedIn: boolean;
 };
@@ -40,7 +41,7 @@ const FINAL_TEXT: Partial<Record<SessionDto["status"], string>> = {
     "Sessão encerrada: mensagens demais foram recusadas (idioma errado, texto sem sentido ou tentativa de mudar as regras). Ela fica sem nota.",
 };
 
-export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps) {
+export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScreenProps) {
   const [today, setToday] = useState(initialToday);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -106,7 +107,13 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
     setAlert(null);
     try {
       const { session, messages } = await startSession(difficulty, browserTimezone());
-      setToday({ state: "active", session, messages, nextAvailableAt: null });
+      setToday((current) => ({
+        state: "active",
+        session,
+        messages,
+        nextAvailableAt: null,
+        streak: current.streak,
+      }));
       setJustStarted(true);
     } catch (error) {
       setAlert({ tone: "danger", text: apiErrorMessage(error), canRetry: false });
@@ -170,6 +177,7 @@ export function ChatScreen({ header, initialToday, isLoggedIn }: ChatScreenProps
     </Notice>
   );
 
+  const header = renderHeader(today.streak);
   const session = today.session;
   if (today.state === "none" || today.state === "expired" || !session) {
     return (

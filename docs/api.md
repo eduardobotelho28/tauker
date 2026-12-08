@@ -70,11 +70,12 @@ Estado da sessão de hoje.
   "session": { ... },
   "messages": [ ... ],
   "evaluation": { ... },
-  "nextAvailableAt": "2026-12-04T03:00:00.000Z" | null
+  "nextAvailableAt": "2026-12-04T03:00:00.000Z" | null,
+  "streak": 3
 }
 ```
 
-`session` e `messages` só vêm quando `state` não é `none`. `evaluation` vem quando o estado é `completed`, no mesmo formato da resposta de avaliação. Quando o estado é `expired`, eles mostram a última sessão, que expirou. `nextAvailableAt` é quando a próxima sessão pode começar; `null` quer dizer que pode agora.
+`session` e `messages` só vêm quando `state` não é `none`. `evaluation` vem quando o estado é `completed`, no mesmo formato da resposta de avaliação. Quando o estado é `expired`, eles mostram a última sessão, que expirou. `nextAvailableAt` é quando a próxima sessão pode começar; `null` quer dizer que pode agora. `streak` só vem para usuário logado (ver `docs/session.md`).
 
 ## `POST /api/sessions/:id/messages`
 

@@ -9,11 +9,20 @@ type ModalProps = {
   title: string;
   /** Wider dialog for long content (history detail). */
   wide?: boolean;
+  /** Centers the title over the dialog (short, celebratory modals). */
+  centerTitle?: boolean;
   children: ReactNode;
 };
 
 // Native <dialog> + showModal() gives focus trap, ESC and an inert background for free.
-export function Modal({ open, onClose, title, wide = false, children }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  wide = false,
+  centerTitle = false,
+  children,
+}: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -39,7 +48,7 @@ export function Modal({ open, onClose, title, wide = false, children }: ModalPro
       onClick={handleClick}
     >
       <div className={styles.content}>
-        <header className={styles.header}>
+        <header className={centerTitle ? `${styles.header} ${styles.centered}` : styles.header}>
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>

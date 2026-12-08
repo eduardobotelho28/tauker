@@ -8,6 +8,7 @@ import { UserMenu } from "@/features/auth/components/UserMenu";
 import type { TodayResponse } from "@/features/session/session.schemas";
 import { ChatScreen } from "@/features/chat/components/ChatScreen";
 import { fetchToday } from "@/features/session/api";
+import { StreakBadge } from "@/features/session/components/StreakBadge";
 import { ModalProvider, useModal } from "./ModalProvider";
 
 type AppProps = {
@@ -34,7 +35,11 @@ export function App({ initialUser, initialToday }: AppProps) {
         key={user?.id ?? "anon"}
         initialToday={today}
         isLoggedIn={user !== null}
-        header={<Header actions={<HeaderActions user={user} onUserChange={handleUserChange} />} />}
+        renderHeader={(streak) => (
+          <Header
+            actions={<HeaderActions user={user} streak={streak} onUserChange={handleUserChange} />}
+          />
+        )}
       />
     </ModalProvider>
   );
@@ -42,10 +47,11 @@ export function App({ initialUser, initialToday }: AppProps) {
 
 type HeaderActionsProps = {
   user: SessionUser | null;
+  streak: number | undefined;
   onUserChange: (user: SessionUser | null) => void;
 };
 
-function HeaderActions({ user, onUserChange }: HeaderActionsProps) {
+function HeaderActions({ user, streak, onUserChange }: HeaderActionsProps) {
   const { openModal } = useModal();
   const [signingOut, setSigningOut] = useState(false);
 
@@ -64,6 +70,9 @@ function HeaderActions({ user, onUserChange }: HeaderActionsProps) {
 
   return (
     <>
+      {streak ? (
+        <StreakBadge days={streak} onClick={() => openModal("streak", { days: streak })} />
+      ) : null}
       <Button variant="ghost" onClick={() => openModal("history", {})}>
         Histórico
       </Button>

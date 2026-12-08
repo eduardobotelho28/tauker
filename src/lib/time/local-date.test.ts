@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLocalDate, getNextLocalMidnight, isValidTimezone } from "./local-date";
+import { addDays, getLocalDate, getNextLocalMidnight, isValidTimezone } from "./local-date";
 
 const SAO_PAULO = "America/Sao_Paulo"; // UTC-3, no DST
 const TOKYO = "Asia/Tokyo"; // UTC+9
@@ -71,5 +71,13 @@ describe("getNextLocalMidnight", () => {
     expect(getNextLocalMidnight(dayOfChange, NEW_YORK).toISOString()).toBe(
       "2026-11-02T05:00:00.000Z",
     );
+  });
+});
+
+describe("addDays", () => {
+  it("crosses month and year boundaries", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+    expect(addDays("2028-03-01", -1)).toBe("2028-02-29");
   });
 });

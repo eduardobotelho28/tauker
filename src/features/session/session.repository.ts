@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNotNull, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, or, type SQL } from "drizzle-orm";
 import type { Difficulty } from "@/features/session/difficulty";
 import { getDb } from "@/lib/db/client";
 import {
@@ -11,6 +11,7 @@ import {
   type NewModerationEvent,
   type NewPracticeSession,
   type PracticeSession,
+  type PracticeSessionStatus,
 } from "@/lib/db/schema";
 
 /**
@@ -154,4 +155,19 @@ export async function updateUserPreferences(
   values: { preferredLevel: Difficulty; timezone?: string },
 ): Promise<void> {
   await getDb().update(user).set(values).where(eq(user.id, userId));
+}
+
+/** Distinct local dates of the user's sessions in the given statuses, newest first. */
+export async function listSessionDates(
+  userId: string,
+  statuses: readonly PracticeSessionStatus[],
+): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ localDate: practiceSessions.localDate })
+    .from(practiceSessions)
+    .where(
+      and(eq(practiceSessions.userId, userId), inArray(practiceSessions.status, [...statuses])),
+    )
+    .orderBy(desc(practiceSessions.localDate));
+  return rows.map((row) => row.localDate);
 }

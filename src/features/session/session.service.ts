@@ -39,10 +39,12 @@ import {
   afterUserMessage,
   canSendMessage,
   canStartSession,
+  computeStreak,
   getNextAvailableAt,
   isSessionOwner,
   pickTopic,
   resolveStatus,
+  STREAK_STATUSES,
 } from "./session.rules";
 import type {
   MessageDto,
@@ -250,11 +252,19 @@ export async function getTodayState({
   now: Date;
 }): Promise<TodayResponse> {
   const latest = await repo.findLatestOwnSession(ownerOf(requester));
-  if (!latest) return { state: "none", nextAvailableAt: null };
+  if (!latest) {
+    return {
+      state: "none",
+      nextAvailableAt: null,
+      ...(requester.kind === "user" && { streak: 0 }),
+    };
+  }
 
   const today = getLocalDate(now, latest.timezone);
   const status = resolveStatus(latest, today);
   if (status !== latest.status) await repo.updateSession(latest.id, { status });
+  const streak =
+    requester.kind === "user" ? { streak: await getStreak(requester.userId, today) } : {};
 
   const isToday = latest.localDate === today;
   const nextAvailableAt = getNextAvailableAt({
@@ -265,7 +275,7 @@ export async function getTodayState({
   });
   const next = nextAvailableAt?.toISOString() ?? null;
 
-  if (!isToday && status !== "expired") return { state: "none", nextAvailableAt: next };
+  if (!isToday && status !== "expired") return { state: "none", nextAvailableAt: next, ...streak };
 
   const [messages, evaluation] = await Promise.all([
     repo.listMessages(latest.id),
@@ -277,7 +287,13 @@ export async function getTodayState({
     messages: messages.map(toMessageDto),
     ...(evaluation ? { evaluation: toEvaluationDto(evaluation) } : {}),
     nextAvailableAt: next,
+    ...streak,
   };
+}
+
+async function getStreak(userId: string, today: string): Promise<number> {
+  const dates = await repo.listSessionDates(userId, STREAK_STATUSES);
+  return computeStreak(dates, today);
 }
 
 // --- Send a message ----------------------------------------------------------------

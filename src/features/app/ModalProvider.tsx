@@ -15,6 +15,7 @@ import type { SessionUser } from "@/features/auth/auth-client";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
 import { HistoryModal } from "@/features/history/components/HistoryModal";
+import { StreakModal } from "@/features/session/components/StreakModal";
 
 type AuthModalProps = { onAuthenticated: (user: SessionUser) => void };
 
@@ -23,6 +24,7 @@ type ModalPropsMap = {
   login: AuthModalProps;
   signup: AuthModalProps;
   history: Record<string, never>;
+  streak: { days: number };
 };
 
 export type ModalName = keyof ModalPropsMap;
@@ -43,7 +45,12 @@ export function useModal(): ModalContextValue {
   return context;
 }
 
-function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode; wide?: boolean } {
+function useModalContent(args: OpenModalArgs): {
+  title: string;
+  body: ReactNode;
+  wide?: boolean;
+  centerTitle?: boolean;
+} {
   const { openModal, closeModal } = useModal();
   const [name, props] = args;
   switch (name) {
@@ -79,13 +86,19 @@ function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode;
     }
     case "history":
       return { title: "Histórico", body: <HistoryModal />, wide: true };
+    case "streak":
+      return {
+        title: "Sua sequência",
+        body: <StreakModal days={props.days} onClose={closeModal} />,
+        centerTitle: true,
+      };
   }
 }
 
 function ActiveModal({ args, onClose }: { args: OpenModalArgs; onClose: () => void }) {
-  const { title, body, wide } = useModalContent(args);
+  const { title, body, wide, centerTitle } = useModalContent(args);
   return (
-    <Modal open onClose={onClose} title={title} wide={wide}>
+    <Modal open onClose={onClose} title={title} wide={wide} centerTitle={centerTitle}>
       {body}
     </Modal>
   );
