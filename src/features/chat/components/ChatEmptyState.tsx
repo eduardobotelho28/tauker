@@ -71,9 +71,9 @@ export function ChatEmptyState({
 
   return (
     <section className={styles.empty} aria-labelledby="empty-title">
-      <DemoChat />
-      <Mascot size={96} />
+      <Mascot size={56} />
       {streak && onStreakClick ? <StreakBadge days={streak} onClick={onStreakClick} /> : null}
+      <DemoChat />
       <div className={styles.text}>
         <h1 id="empty-title" className={styles.title}>
           {doneToday ? "Missão de hoje cumprida!" : "Bora praticar inglês?"}

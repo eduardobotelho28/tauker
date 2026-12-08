@@ -50,8 +50,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: 220px;
-  padding: var(--space-4);
+  height: 170px;
+  padding: var(--space-3) var(--space-4);
   overflow: hidden;
   mask-image: linear-gradient(to bottom, transparent, black 20%);
 }
@@ -70,7 +70,6 @@
 
 .assistant {
   max-width: 90%;
-  animation: appear 0.25s ease-out;
 }
 
 .user {
@@ -91,13 +90,6 @@
   animation: blink 1s steps(1) infinite;
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 @keyframes blink {
   50% {
     opacity: 0;
@@ -105,7 +97,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .assistant,
   .caret {
     animation: none;
   }

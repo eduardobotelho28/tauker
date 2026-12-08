@@ -10,6 +10,8 @@ import styles from "./DemoChat.module.css";
 // and time to "read" the other side's message before answering.
 const START_DELAY_MS = 800;
 const TYPING_MS_PER_CHAR = 85;
+/** The AI "streams" its reply: letter by letter too, but quicker and steadier than a person. */
+const AI_TYPING_MS_PER_CHAR = 30;
 const TYPING_JITTER_MS = 70;
 const TYPING_PUNCTUATION_PAUSE_MS = 250;
 const READING_PAUSE_MS = 1500;
@@ -26,14 +28,10 @@ function keystrokeDelay(char: string | undefined): number {
 type DemoState = {
   topic: string;
   shown: DemoMessage[];
-  /** Text the "student" is typing right now. */
-  typing: string | null;
+  /** Message being typed right now, letter by letter. */
+  typing: DemoMessage | null;
   thinking: boolean;
 };
-
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /** A scripted session that plays on a loop on the home screen. Purely decorative. */
 export function DemoChat() {
@@ -60,17 +58,21 @@ export function DemoChat() {
 
         for (const message of demo.messages) {
           if (cancelled) return;
-          const animate = !prefersReducedMotion();
+          // Typing is text changing in place, not motion, so it plays even with reduced motion.
           if (message.role === "assistant") {
             setState({ topic: demo.topic, shown: [...shown], typing: null, thinking: true });
             await wait(THINKING_MS);
-          } else if (animate) {
+          } else {
             await wait(READING_PAUSE_MS);
-            for (let length = 1; length <= message.content.length && !cancelled; length += 1) {
-              const typing = message.content.slice(0, length);
-              setState({ topic: demo.topic, shown: [...shown], typing, thinking: false });
-              await wait(keystrokeDelay(message.content[length - 1]));
-            }
+          }
+          for (let length = 1; length <= message.content.length && !cancelled; length += 1) {
+            const typing = { role: message.role, content: message.content.slice(0, length) };
+            setState({ topic: demo.topic, shown: [...shown], typing, thinking: false });
+            await wait(
+              message.role === "user"
+                ? keystrokeDelay(message.content[length - 1])
+                : AI_TYPING_MS_PER_CHAR,
+            );
           }
           if (cancelled) return;
           shown.push(message);
@@ -113,8 +115,8 @@ export function DemoChat() {
           ))}
           {state?.thinking && <Mascot size={28} state="thinking" />}
           {state?.typing && (
-            <p className={styles.user}>
-              {state.typing}
+            <p className={styles[state.typing.role]}>
+              {state.typing.content}
               <span className={styles.caret} />
             </p>
           )}
