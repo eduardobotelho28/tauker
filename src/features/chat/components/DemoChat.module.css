@@ -45,14 +45,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Fixed height, anchored to the bottom: older messages scroll out of view like a real chat. */
+/* Fixed height: fills from the top, then older messages scroll out of view (see DemoChat). */
 .window {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 170px;
+  height: 230px;
   padding: var(--space-3) var(--space-4);
   overflow: hidden;
+}
+
+.window[data-scrolled="true"] {
   mask-image: linear-gradient(to bottom, transparent, black 20%);
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mascot } from "@/components/brand/Mascot";
 import { MAX_USER_TURNS } from "@/config/limits";
 import { DEMO_CONVERSATIONS, pickDemoIndex, type DemoMessage } from "../demo-conversations";
@@ -37,6 +37,16 @@ type DemoState = {
 export function DemoChat() {
   // Picked only in the browser (inside the effect), so server and client render the same markup.
   const [state, setState] = useState<DemoState | null>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
+
+  // Messages start at the top; once they overflow, keep the newest in view like a real chat.
+  // The fade on top only shows when older messages are scrolled away.
+  useEffect(() => {
+    const element = windowRef.current;
+    if (!element) return;
+    element.scrollTop = element.scrollHeight;
+    element.dataset.scrolled = String(element.scrollTop > 0);
+  }, [state]);
 
   useEffect(() => {
     let cancelled = false;
@@ -106,7 +116,7 @@ export function DemoChat() {
           {turns}/{MAX_USER_TURNS}
         </span>
       </div>
-      <div className={styles.window} aria-hidden="true">
+      <div ref={windowRef} className={styles.window} aria-hidden="true">
         <div className={styles.messages} lang="en">
           {state?.shown.map((message, index) => (
             <p key={index} className={styles[message.role]}>
