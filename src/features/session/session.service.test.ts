@@ -23,6 +23,7 @@ vi.mock("./session.repository", () => ({
   findSessionById: vi.fn(),
   updateActiveSession: vi.fn(),
   insertModerationEvent: vi.fn(),
+  listSessionDates: vi.fn(),
 }));
 vi.mock("@/lib/ai/guard", () => ({ checkUserInput: vi.fn() }));
 vi.mock("@/features/evaluation/evaluation.repository", () => ({
@@ -263,6 +264,39 @@ describe("getTodayState", () => {
     expect(result.session?.status).toBe("expired");
     expect(result.nextAvailableAt).toBeNull();
     expect(repo.updateSession).toHaveBeenCalledWith(session().id, { status: "expired" });
+  });
+
+  it("omits the streak for anonymous visitors", async () => {
+    vi.mocked(repo.findLatestOwnSession).mockResolvedValue(session({ status: "completed" }));
+
+    const result = await today();
+
+    expect(result.streak).toBeUndefined();
+    expect(repo.listSessionDates).not.toHaveBeenCalled();
+  });
+
+  it("returns a zero streak for a user without sessions", async () => {
+    vi.mocked(repo.findLatestOwnSession).mockResolvedValue(null);
+
+    const result = await getTodayState({ requester: loggedIn, now: NOW });
+
+    expect(result).toEqual({ state: "none", nextAvailableAt: null, streak: 0 });
+  });
+
+  it("computes the user's streak from finished sessions in their timezone", async () => {
+    vi.mocked(repo.findLatestOwnSession).mockResolvedValue(
+      session({ userId: "user-1", anonId: null, status: "active" }),
+    );
+    vi.mocked(repo.listSessionDates).mockResolvedValue(["2026-12-02", "2026-12-01", "2026-11-29"]);
+
+    const result = await getTodayState({ requester: loggedIn, now: NOW });
+
+    expect(result.streak).toBe(2);
+    expect(repo.listSessionDates).toHaveBeenCalledWith("user-1", [
+      "evaluating",
+      "completed",
+      "evaluation_failed",
+    ]);
   });
 });
 

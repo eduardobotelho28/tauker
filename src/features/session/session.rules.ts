@@ -1,7 +1,7 @@
 import type { Topic } from "@/config/topics";
 import { MAX_REJECTIONS, MAX_USER_TURNS, MIN_HOURS_BETWEEN_SESSIONS } from "@/config/limits";
 import type { PracticeSession, PracticeSessionStatus } from "@/lib/db/schema";
-import { getNextLocalMidnight } from "@/lib/time/local-date";
+import { addDays, getNextLocalMidnight } from "@/lib/time/local-date";
 import type { Difficulty } from "./difficulty";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -136,4 +136,31 @@ export function isSessionOwner(
   return requester.kind === "user"
     ? session.userId === requester.userId
     : session.anonId === requester.anonId;
+}
+
+// --- Streak ------------------------------------------------------------------
+
+/** A day counts toward the streak once its conversation reached the end (graded or not yet). */
+export const STREAK_STATUSES = [
+  "evaluating",
+  "completed",
+  "evaluation_failed",
+] as const satisfies readonly PracticeSessionStatus[];
+
+/**
+ * Consecutive days with a finished conversation, ending today or yesterday (today's session
+ * may still be ahead, so the streak isn't lost until the day passes).
+ * `practicedDates` are distinct `YYYY-MM-DD` dates, newest first.
+ */
+export function computeStreak(practicedDates: readonly string[], today: string): number {
+  const [latest] = practicedDates;
+  if (latest !== today && latest !== addDays(today, -1)) return 0;
+  let streak = 0;
+  let expected = latest;
+  for (const date of practicedDates) {
+    if (date !== expected) break;
+    streak += 1;
+    expected = addDays(expected, -1);
+  }
+  return streak;
 }

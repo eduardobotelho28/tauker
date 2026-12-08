@@ -7,6 +7,7 @@ import {
   afterUserMessage,
   canSendMessage,
   canStartSession,
+  computeStreak,
   getNextAvailableAt,
   pickTopic,
   resolveStatus,
@@ -228,5 +229,29 @@ describe("getNextAvailableAt", () => {
         timezone,
       }),
     ).toEqual(new Date("2026-12-03T19:00:00Z"));
+  });
+});
+
+describe("computeStreak", () => {
+  const today = "2026-12-08";
+
+  it("is 0 without practice", () => {
+    expect(computeStreak([], today)).toBe(0);
+  });
+
+  it("counts consecutive days ending today", () => {
+    expect(computeStreak(["2026-12-08", "2026-12-07", "2026-12-06", "2026-12-04"], today)).toBe(3);
+  });
+
+  it("stays alive while today's session is still ahead", () => {
+    expect(computeStreak(["2026-12-07", "2026-12-06"], today)).toBe(2);
+  });
+
+  it("resets after a missed day", () => {
+    expect(computeStreak(["2026-12-06", "2026-12-05"], today)).toBe(0);
+  });
+
+  it("crosses month boundaries", () => {
+    expect(computeStreak(["2026-12-01", "2026-11-30", "2026-11-29"], "2026-12-01")).toBe(3);
   });
 });
