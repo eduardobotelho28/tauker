@@ -90,7 +90,7 @@ function useModalContent(args: OpenModalArgs): {
       return { title: "Histórico", body: <HistoryModal />, wide: true };
     case "invite":
       return {
-        title: "Que tal criar uma conta?",
+        title: "Bora conversar!",
         body: (
           <SignUpInvite
             onSignUp={() => openModal("signup", { onAuthenticated: props.onAuthenticated })}

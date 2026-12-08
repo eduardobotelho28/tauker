@@ -1,24 +1,18 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
-.intro {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--text-muted);
-}
-
-.intro p {
+.lead {
   margin: 0;
+  color: var(--text-muted);
 }
 
 .benefits {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,44 +20,46 @@
 
 .benefits li {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface-2);
-  border-left: 3px solid var(--primary);
-  border-radius: var(--radius-control);
-}
-
-.benefits span {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 
-.actions > * {
-  flex: 1;
+.benefits li::before {
+  content: "✓";
+  color: var(--accent);
+  font-weight: 700;
 }
 
-.root .primary {
+/* Two equal, solid choices: practicing right away matters more than the account. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.root .button {
   color: var(--text);
 }
 
-.skip {
-  align-self: center;
-  padding: var(--space-1);
-  background: none;
-  border: none;
+.signIn {
+  margin: 0;
   color: var(--text-muted);
   font-size: var(--text-sm);
+  text-align: center;
+}
+
+.link {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.skip:hover {
-  color: var(--text);
+@media (max-width: 400px) {
+  .actions {
+    grid-template-columns: 1fr;
+  }
 }

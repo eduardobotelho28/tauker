@@ -1,4 +1,3 @@
-import { Mascot } from "@/components/brand/Mascot";
 import { Button } from "@/components/ui/Button";
 import styles from "./SignUpInvite.module.css";
 
@@ -9,38 +8,38 @@ type SignUpInviteProps = {
 };
 
 const BENEFITS = [
-  { title: "Histórico", text: "Reveja suas últimas conversas, notas e correções." },
-  { title: "Sequência de dias", text: "Acompanhe quantos dias seguidos você praticou." },
-  { title: "Seus temas", text: "Em breve: escolha os assuntos que mais curte conversar." },
+  "Histórico das suas conversas",
+  "Sequência de dias",
+  "Temas favoritos (em breve)",
 ];
 
-/** Shown to anonymous visitors before their first start: an account is free and quick. */
+/**
+ * Shown to anonymous visitors before their first start. Starting without an account is an
+ * equal choice, not a hidden escape hatch: the invite must never discourage practicing.
+ */
 export function SignUpInvite({ onSignUp, onSignIn, onContinue }: SignUpInviteProps) {
   return (
     <div className={styles.root}>
-      <div className={styles.intro}>
-        <Mascot size={48} />
-        <p>Criar conta é grátis e leva só um minuto: nome, email e senha. Em troca, você ganha:</p>
-      </div>
+      <p className={styles.lead}>Com uma conta grátis você também ganha:</p>
       <ul className={styles.benefits}>
         {BENEFITS.map((benefit) => (
-          <li key={benefit.title}>
-            <strong>{benefit.title}</strong>
-            <span>{benefit.text}</span>
-          </li>
+          <li key={benefit}>{benefit}</li>
         ))}
       </ul>
       <div className={styles.actions}>
-        <Button onClick={onSignUp} autoFocus className={styles.primary}>
+        <Button onClick={onContinue} autoFocus className={styles.button}>
+          Começar sem conta
+        </Button>
+        <Button onClick={onSignUp} className={styles.button}>
           Criar conta grátis
         </Button>
-        <Button variant="ghost" onClick={onSignIn}>
-          Já tenho conta
-        </Button>
       </div>
-      <button type="button" className={styles.skip} onClick={onContinue}>
-        Agora não, começar sem conta
-      </button>
+      <p className={styles.signIn}>
+        Já tem conta?{" "}
+        <button type="button" className={styles.link} onClick={onSignIn}>
+          Entrar
+        </button>
+      </p>
     </div>
   );
 }
