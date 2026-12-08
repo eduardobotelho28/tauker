@@ -11,9 +11,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  max-width: 1080px;
-  margin: 0 auto;
+  /* Full width: logo and actions hug the edges instead of a centered column. */
   padding: var(--space-3) var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .inner {
+    padding-inline: var(--space-6);
+  }
 }
 
 .actions {
