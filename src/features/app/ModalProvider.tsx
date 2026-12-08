@@ -15,6 +15,7 @@ import type { SessionUser } from "@/features/auth/auth-client";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
 import { HistoryModal } from "@/features/history/components/HistoryModal";
+import { StreakModal } from "@/features/session/components/StreakModal";
 
 type AuthModalProps = { onAuthenticated: (user: SessionUser) => void };
 
@@ -23,6 +24,7 @@ type ModalPropsMap = {
   login: AuthModalProps;
   signup: AuthModalProps;
   history: Record<string, never>;
+  streak: { days: number };
 };
 
 export type ModalName = keyof ModalPropsMap;
@@ -79,6 +81,11 @@ function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode;
     }
     case "history":
       return { title: "Histórico", body: <HistoryModal />, wide: true };
+    case "streak":
+      return {
+        title: "Sua sequência",
+        body: <StreakModal days={props.days} onClose={closeModal} />,
+      };
   }
 }
 

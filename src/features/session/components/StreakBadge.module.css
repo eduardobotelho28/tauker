@@ -2,17 +2,43 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  color: var(--warning);
+  background: transparent;
+  color: var(--text);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.badge:hover {
+  background: var(--surface-2);
+  border-color: var(--warning);
+}
+
+.badge:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .icon {
-  width: 14px;
-  height: 14px;
-  fill: currentcolor;
+  width: 16px;
+  height: 16px;
+  color: var(--warning);
+}
+
+.count {
+  color: var(--warning);
+}
+
+.text {
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .text {
+    display: none;
+  }
 }

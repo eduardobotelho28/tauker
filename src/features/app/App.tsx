@@ -70,7 +70,9 @@ function HeaderActions({ user, streak, onUserChange }: HeaderActionsProps) {
 
   return (
     <>
-      {streak ? <StreakBadge days={streak} /> : null}
+      {streak ? (
+        <StreakBadge days={streak} onClick={() => openModal("streak", { days: streak })} />
+      ) : null}
       <Button variant="ghost" onClick={() => openModal("history", {})}>
         Histórico
       </Button>
