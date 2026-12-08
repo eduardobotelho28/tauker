@@ -74,3 +74,5 @@ A resposta é:
 - `expired`, quando a última sessão expirou. Nesse caso a sessão vem junto, para a UI explicar o que houve.
 
 `nextAvailableAt` diz quando a próxima sessão pode começar: `null` se já pode. O `page.tsx` chama o mesmo service para montar o estado inicial.
+
+Para usuário logado, a resposta traz também `streak`: quantos dias seguidos ele terminou a conversa (sessão em `evaluating`, `completed` ou `evaluation_failed`; `expired` e `terminated` não contam). Os dias são os `local_date` das sessões e a sequência termina hoje ou ontem, no fuso da última sessão: quem ainda não conversou hoje não perde a sequência até o dia virar. O header mostra o badge quando `streak >= 1`.
