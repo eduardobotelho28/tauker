@@ -2,12 +2,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 40px;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-  background: var(--warning);
-  border: 1px solid var(--warning);
+  min-height: 34px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  color: var(--on-primary);
+  color: var(--warning);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
@@ -16,12 +16,11 @@
     transform var(--chip-transition),
     background-color var(--transition),
     border-color var(--transition),
-    color var(--transition),
-    filter var(--chip-transition);
+    color var(--transition);
 }
 
 .badge:hover {
-  filter: brightness(1.08);
+  border-color: var(--warning);
   transform: scale(var(--chip-hover-scale));
 }
 
@@ -39,6 +38,7 @@
 }
 
 .text {
+  color: var(--text-muted);
   font-weight: 500;
 }
 
