@@ -14,6 +14,7 @@ import {
 } from "@/features/session/difficulty";
 import { StreakBadge } from "@/features/session/components/StreakBadge";
 import { Countdown } from "./Countdown";
+import { DemoChat } from "./DemoChat";
 import styles from "./ChatEmptyState.module.css";
 
 const difficultyOptions = DIFFICULTIES.map((value) => ({
@@ -113,6 +114,7 @@ export function ChatEmptyState({
           )}
         </div>
       )}
+      <DemoChat />
     </section>
   );
 }

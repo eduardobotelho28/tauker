@@ -106,4 +106,6 @@ O carregamento usa o mascote `thinking`, e um erro mostra o aviso com "Tentar de
 
 ## Fim da conversa e tela inicial
 
-Quando a conversa do dia termina (`completed`, `evaluation_failed` ou `terminated`), o aviso final traz "Voltar ao início". Essa troca de tela é só no cliente: a tela inicial entra no modo "já conversou hoje", com o countdown da próxima sessão e "Ver conversa de hoje" para voltar ao resultado. Ao recarregar a página, abre de novo a conversa. Para usuário logado, a tela inicial também mostra o badge da sequência, que abre o mesmo modal do header.
+Quando a conversa do dia termina (`completed`, `evaluation_failed` ou `terminated`), o aviso final traz "Voltar ao início". A tela inicial entra no modo "já conversou hoje", com o countdown da próxima sessão e "Ver conversa de hoje" para voltar ao resultado. Ao recarregar com o dia já concluído, a página abre direto nesse modo. Para usuário logado, a tela inicial também mostra o badge da sequência, que abre o mesmo modal do header.
+
+A tela inicial também toca uma conversa de exemplo (`DemoChat`): roteiros fixos em `features/chat/demo-conversations.ts`, com abertura da IA e 5 respostas do aluno. Um é sorteado ao carregar (só no cliente, para não divergir do HTML do servidor) e, ao terminar, outro diferente começa. Não chama a API nem mostra avaliação. Com `prefers-reduced-motion`, as mensagens aparecem sem a digitação letra a letra.

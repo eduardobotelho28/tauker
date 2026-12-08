@@ -59,8 +59,8 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
   // (never on a reload).
   const [justStarted, setJustStarted] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
-  // Client-only view switch: after today's conversation ends, the student may go back home.
-  const [showHome, setShowHome] = useState(false);
+  // A finished day opens on the home screen; the student can still reopen today's conversation.
+  const [showHome, setShowHome] = useState(() => FINISHED_STATES.has(initialToday.state));
   const { openModal } = useModal();
 
   const refresh = useCallback(async () => {
