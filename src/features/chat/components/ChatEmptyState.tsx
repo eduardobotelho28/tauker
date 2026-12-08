@@ -71,6 +71,7 @@ export function ChatEmptyState({
 
   return (
     <section className={styles.empty} aria-labelledby="empty-title">
+      <DemoChat />
       <Mascot size={96} />
       {streak && onStreakClick ? <StreakBadge days={streak} onClick={onStreakClick} /> : null}
       <div className={styles.text}>
@@ -114,7 +115,6 @@ export function ChatEmptyState({
           )}
         </div>
       )}
-      <DemoChat />
     </section>
   );
 }

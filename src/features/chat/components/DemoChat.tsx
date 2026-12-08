@@ -6,11 +6,22 @@ import { MAX_USER_TURNS } from "@/config/limits";
 import { DEMO_CONVERSATIONS, pickDemoIndex, type DemoMessage } from "../demo-conversations";
 import styles from "./DemoChat.module.css";
 
-const START_DELAY_MS = 600;
-const TYPING_MS_PER_CHAR = 35;
-const THINKING_MS = 1300;
-const PAUSE_BETWEEN_MESSAGES_MS = 700;
-const PAUSE_BETWEEN_CONVERSATIONS_MS = 4000;
+// Paced like a person: steady keystrokes with some jitter, a beat after punctuation,
+// and time to "read" the other side's message before answering.
+const START_DELAY_MS = 800;
+const TYPING_MS_PER_CHAR = 85;
+const TYPING_JITTER_MS = 70;
+const TYPING_PUNCTUATION_PAUSE_MS = 250;
+const READING_PAUSE_MS = 1500;
+const THINKING_MS = 2400;
+const PAUSE_BETWEEN_MESSAGES_MS = 900;
+const PAUSE_BETWEEN_CONVERSATIONS_MS = 5000;
+
+function keystrokeDelay(char: string | undefined): number {
+  const jitter = Math.random() * TYPING_JITTER_MS;
+  const pause = char && ",.!?".includes(char) ? TYPING_PUNCTUATION_PAUSE_MS : 0;
+  return TYPING_MS_PER_CHAR + jitter + pause;
+}
 
 type DemoState = {
   topic: string;
@@ -54,10 +65,11 @@ export function DemoChat() {
             setState({ topic: demo.topic, shown: [...shown], typing: null, thinking: true });
             await wait(THINKING_MS);
           } else if (animate) {
+            await wait(READING_PAUSE_MS);
             for (let length = 1; length <= message.content.length && !cancelled; length += 1) {
               const typing = message.content.slice(0, length);
               setState({ topic: demo.topic, shown: [...shown], typing, thinking: false });
-              await wait(TYPING_MS_PER_CHAR);
+              await wait(keystrokeDelay(message.content[length - 1]));
             }
           }
           if (cancelled) return;
@@ -84,6 +96,7 @@ export function DemoChat() {
         Exemplo animado de uma conversa curta em inglês com a IA.
       </figcaption>
       <div className={styles.bar} aria-hidden="true">
+        <span className={styles.label}>Exemplo</span>
         <span className={styles.topic} lang="en">
           {state?.topic ?? "…"}
         </span>
