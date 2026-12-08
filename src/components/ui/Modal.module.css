@@ -33,6 +33,13 @@
   font-weight: 600;
 }
 
+.centered .title {
+  flex: 1;
+  /* Offsets the close button so the title sits in the dialog's true center. */
+  padding-left: calc(32px + var(--space-4));
+  text-align: center;
+}
+
 .close {
   display: grid;
   place-items: center;

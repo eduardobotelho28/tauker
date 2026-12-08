@@ -45,7 +45,12 @@ export function useModal(): ModalContextValue {
   return context;
 }
 
-function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode; wide?: boolean } {
+function useModalContent(args: OpenModalArgs): {
+  title: string;
+  body: ReactNode;
+  wide?: boolean;
+  centerTitle?: boolean;
+} {
   const { openModal, closeModal } = useModal();
   const [name, props] = args;
   switch (name) {
@@ -85,14 +90,15 @@ function useModalContent(args: OpenModalArgs): { title: string; body: ReactNode;
       return {
         title: "Sua sequência",
         body: <StreakModal days={props.days} onClose={closeModal} />,
+        centerTitle: true,
       };
   }
 }
 
 function ActiveModal({ args, onClose }: { args: OpenModalArgs; onClose: () => void }) {
-  const { title, body, wide } = useModalContent(args);
+  const { title, body, wide, centerTitle } = useModalContent(args);
   return (
-    <Modal open onClose={onClose} title={title} wide={wide}>
+    <Modal open onClose={onClose} title={title} wide={wide} centerTitle={centerTitle}>
       {body}
     </Modal>
   );

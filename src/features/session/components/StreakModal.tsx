@@ -39,7 +39,7 @@ export function StreakModal({ days, onClose }: StreakModalProps) {
         </p>
       </div>
 
-      <Button onClick={onClose} autoFocus>
+      <Button onClick={onClose} autoFocus className={styles.button}>
         Ok! Voltarei amanhã
       </Button>
     </div>
