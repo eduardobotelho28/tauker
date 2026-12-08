@@ -48,9 +48,13 @@
 }
 
 .count p {
-  display: flex;
-  flex-direction: column;
   margin: 0;
+}
+
+.days {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .flame {

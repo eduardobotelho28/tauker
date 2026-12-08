@@ -1,7 +1,7 @@
 import { Mascot } from "@/components/brand/Mascot";
 import { Button } from "@/components/ui/Button";
 import { FlameIcon } from "./FlameIcon";
-import { streakCheer, streakDaysLabel } from "./streak-copy";
+import { streakCheer } from "./streak-copy";
 import styles from "./StreakModal.module.css";
 
 type StreakModalProps = {
@@ -20,12 +20,12 @@ export function StreakModal({ days, onClose }: StreakModalProps) {
       </div>
 
       <div className={styles.count}>
-        <FlameIcon className={styles.flame} />
-        <p>
+        <p className={styles.days}>
+          <FlameIcon className={styles.flame} />
           <span className={styles.number}>{days}</span>
-          <span className={styles.unit}>
-            {days === 1 ? "dia seguido" : "dias seguidos"} conversando em inglês
-          </span>
+        </p>
+        <p className={styles.unit}>
+          {days === 1 ? "dia seguido" : "dias seguidos"} conversando em inglês
         </p>
       </div>
 
@@ -40,7 +40,7 @@ export function StreakModal({ days, onClose }: StreakModalProps) {
       </div>
 
       <Button onClick={onClose} autoFocus>
-        Bora manter os {streakDaysLabel(days + 1)}!
+        Ok! Voltarei amanhã
       </Button>
     </div>
   );
