@@ -103,3 +103,7 @@ O carregamento usa o mascote `thinking`, e um erro mostra o aviso com "Tentar de
 - A tela do chat tem um `<h1>` só para leitores de tela ("Conversa de hoje"); a tela inicial usa o título visível.
 - No histórico, cada linha tem um `aria-label` com as partes separadas por vírgula, e ao voltar do detalhe o foco retorna à linha aberta.
 - O reset global (`* { margin: 0 }`) tira a centralização nativa do `<dialog>`; o `Modal` devolve `margin: auto`. Listas sem marcador zeram o `padding` padrão do `ul`.
+
+## Fim da conversa e tela inicial
+
+Quando a conversa do dia termina (`completed`, `evaluation_failed` ou `terminated`), o aviso final traz "Voltar ao início". Essa troca de tela é só no cliente: a tela inicial entra no modo "já conversou hoje", com o countdown da próxima sessão e "Ver conversa de hoje" para voltar ao resultado. Ao recarregar a página, abre de novo a conversa. Para usuário logado, a tela inicial também mostra o badge da sequência, que abre o mesmo modal do header.

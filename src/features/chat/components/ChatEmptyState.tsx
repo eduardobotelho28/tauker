@@ -12,6 +12,7 @@ import {
   saveDifficulty,
   type Difficulty,
 } from "@/features/session/difficulty";
+import { StreakBadge } from "@/features/session/components/StreakBadge";
 import { Countdown } from "./Countdown";
 import styles from "./ChatEmptyState.module.css";
 
@@ -32,6 +33,13 @@ type ChatEmptyStateProps = {
   onAvailable: () => void;
   /** Shown above the controls (e.g. yesterday's session expired, or a start error). */
   notice?: ReactNode;
+  /** Today's conversation is over: invite the student back tomorrow instead of offering a start. */
+  doneToday?: boolean;
+  /** Reopens today's conversation (with the result); only used with `doneToday`. */
+  onShowToday?: () => void;
+  /** Logged-in streak; the badge shows when it's at least 1. */
+  streak?: number;
+  onStreakClick?: () => void;
 };
 
 export function ChatEmptyState({
@@ -40,6 +48,10 @@ export function ChatEmptyState({
   availableAt,
   onAvailable,
   notice,
+  doneToday = false,
+  onShowToday,
+  streak,
+  onStreakClick,
 }: ChatEmptyStateProps) {
   // The stored value is read only in the browser (server snapshot = default), avoiding a
   // hydration mismatch. The user's pick lives in state so the UI updates even if storage is blocked.
@@ -59,33 +71,48 @@ export function ChatEmptyState({
   return (
     <section className={styles.empty} aria-labelledby="empty-title">
       <Mascot size={96} />
+      {streak && onStreakClick ? <StreakBadge days={streak} onClick={onStreakClick} /> : null}
       <div className={styles.text}>
         <h1 id="empty-title" className={styles.title}>
-          Bora praticar inglês?
+          {doneToday ? "Missão de hoje cumprida!" : "Bora praticar inglês?"}
         </h1>
         <p className={styles.lead}>
-          Uma conversa curta por dia. Você escolhe o nível, eu puxo o assunto e, no fim, você recebe
-          nota e dicas em português.
+          {doneToday
+            ? "Você já conversou hoje. Volte amanhã para a próxima conversa e manter o ritmo!"
+            : "Uma conversa curta por dia. Você escolhe o nível, eu puxo o assunto e, no fim, você recebe nota e dicas em português."}
         </p>
       </div>
       {notice}
-      <div className={styles.controls}>
-        <SegmentedControl
-          label="Dificuldade"
-          options={difficultyOptions}
-          value={difficulty}
-          onChange={handleDifficultyChange}
-        />
-        {availableAt ? (
-          <p className={styles.wait}>
-            Próxima sessão <Countdown target={availableAt} onDone={onAvailable} />
-          </p>
-        ) : (
-          <Button loading={starting} onClick={() => onStart(difficulty)}>
-            Iniciar sessão de hoje
+      {doneToday ? (
+        <div className={styles.controls}>
+          {availableAt && (
+            <p className={styles.wait}>
+              Próxima sessão <Countdown target={availableAt} onDone={onAvailable} />
+            </p>
+          )}
+          <Button variant="ghost" onClick={onShowToday}>
+            Ver conversa de hoje
           </Button>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className={styles.controls}>
+          <SegmentedControl
+            label="Dificuldade"
+            options={difficultyOptions}
+            value={difficulty}
+            onChange={handleDifficultyChange}
+          />
+          {availableAt ? (
+            <p className={styles.wait}>
+              Próxima sessão <Countdown target={availableAt} onDone={onAvailable} />
+            </p>
+          ) : (
+            <Button loading={starting} onClick={() => onStart(difficulty)}>
+              Iniciar sessão de hoje
+            </Button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
