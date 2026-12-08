@@ -4,24 +4,24 @@
   gap: var(--space-1);
   min-height: 40px;
   padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--warning) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+  background: var(--warning);
+  border: 1px solid var(--warning);
   border-radius: var(--radius-pill);
-  color: var(--warning);
+  color: var(--on-primary);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform var(--transition),
+    transform var(--chip-transition),
     background-color var(--transition),
     border-color var(--transition),
-    color var(--transition);
+    color var(--transition),
+    filter var(--chip-transition);
 }
 
 .badge:hover {
-  background: color-mix(in srgb, var(--warning) 22%, transparent);
-  border-color: var(--warning);
+  filter: brightness(1.08);
   transform: scale(var(--chip-hover-scale));
 }
 

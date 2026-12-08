@@ -12,7 +12,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   transition:
-    transform var(--transition),
+    transform var(--chip-transition),
     background-color var(--transition),
     border-color var(--transition),
     color var(--transition);
