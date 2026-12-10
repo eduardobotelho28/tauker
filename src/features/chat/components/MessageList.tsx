@@ -40,7 +40,7 @@ export function MessageList({ messages, pending, autoScroll = true }: MessageLis
           </div>
           <div className={styles.thinking}>
             <Mascot size={32} state="thinking" />
-            <span className="visually-hidden">O professor está escrevendo…</span>
+            <span>O professor está escrevendo…</span>
           </div>
         </>
       )}

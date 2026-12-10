@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { Mascot } from "@/components/brand/Mascot";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import {
@@ -109,9 +110,17 @@ export function ChatEmptyState({
               Próxima sessão <Countdown target={availableAt} onDone={onAvailable} />
             </p>
           ) : (
-            <Button loading={starting} onClick={() => onStart(difficulty)}>
-              Iniciar sessão de hoje
-            </Button>
+            <>
+              {starting && (
+                <p className={styles.starting} role="status">
+                  <Mascot size={24} state="thinking" />
+                  Preparando sua conversa…
+                </p>
+              )}
+              <Button loading={starting} onClick={() => onStart(difficulty)}>
+                Iniciar sessão de hoje
+              </Button>
+            </>
           )}
         </div>
       )}

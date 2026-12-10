@@ -143,6 +143,8 @@ export function ChatScreen({
         streak: current.streak,
       }));
       setJustStarted(true);
+      // A new session always plays in the chat, even if this page view opened on the home.
+      setShowHome(false);
     } catch (error) {
       setAlert({ tone: "danger", text: apiErrorMessage(error), canRetry: false });
       if (error instanceof ApiError && error.code === "SESSION_ALREADY_TODAY") await refresh();
