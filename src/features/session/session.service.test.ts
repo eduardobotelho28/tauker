@@ -94,6 +94,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllMocks();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("startSession", () => {
@@ -154,6 +155,17 @@ describe("startSession", () => {
       nextAvailableAt: new Date("2026-12-04T08:00:00Z"),
     });
     expect(repo.insertSession).not.toHaveBeenCalled();
+  });
+
+  it("allows a second session on the same day when the dev flag lifts the limit", async () => {
+    vi.stubEnv("DEV_UNLIMITED_SESSIONS", "1");
+    vi.mocked(repo.findSessionOnDate).mockResolvedValue({ id: "other" });
+    vi.mocked(repo.findLastSessionStart).mockResolvedValue(new Date("2026-12-03T12:00:00Z"));
+
+    const result = await start();
+
+    expect(result.ok).toBe(true);
+    expect(repo.insertSession).toHaveBeenCalled();
   });
 
   it("refuses when the minimum gap since the last session has not passed", async () => {

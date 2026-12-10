@@ -1,4 +1,5 @@
 import "server-only";
+import { isDailyLimitDisabled } from "@/lib/env";
 import { log } from "@/lib/log";
 import { randomUUID } from "node:crypto";
 import {
@@ -193,7 +194,7 @@ export async function startSession({
     repo.findLastSessionStart(owner),
   ]);
   const availability = { todaySession, lastSessionStartedAt, now };
-  if (!canStartSession(availability).allowed) {
+  if (!isDailyLimitDisabled(process.env) && !canStartSession(availability).allowed) {
     const nextAvailableAt = getNextAvailableAt({ ...availability, timezone }) ?? now;
     return { ok: false, error: "already_started", nextAvailableAt };
   }
@@ -267,12 +268,14 @@ export async function getTodayState({
     requester.kind === "user" ? { streak: await getStreak(requester.userId, today) } : {};
 
   const isToday = latest.localDate === today;
-  const nextAvailableAt = getNextAvailableAt({
-    todaySession: isToday ? latest : null,
-    lastSessionStartedAt: latest.createdAt,
-    now,
-    timezone: latest.timezone,
-  });
+  const nextAvailableAt = isDailyLimitDisabled(process.env)
+    ? null
+    : getNextAvailableAt({
+        todaySession: isToday ? latest : null,
+        lastSessionStartedAt: latest.createdAt,
+        now,
+        timezone: latest.timezone,
+      });
   const next = nextAvailableAt?.toISOString() ?? null;
 
   if (!isToday && status !== "expired") return { state: "none", nextAvailableAt: next, ...streak };

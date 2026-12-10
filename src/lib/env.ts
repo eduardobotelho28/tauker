@@ -23,6 +23,8 @@ export const envSchema = z
     AI_DAILY_CALL_BUDGET: z.coerce.number().int().positive(),
     IP_HASH_SALT: z.string().min(16),
     CRON_SECRET: z.string().min(16),
+    // Local debugging only: "1" lifts the one-session-per-day rule (ignored in production).
+    DEV_UNLIMITED_SESSIONS: z.enum(["0", "1"]).optional(),
   })
   .refine((env) => env.AI_PROVIDER !== "google" || env.GOOGLE_GENERATIVE_AI_API_KEY, {
     message: "Required when AI_PROVIDER=google",
@@ -41,6 +43,14 @@ export function parseEnv(source: EnvSource): Env {
     .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
     .join("\n");
   throw new Error(`Invalid environment variables:\n${issues}\nSee .env.example.`);
+}
+
+/**
+ * Whether the one-session-per-day rule is off. Never in production, whatever the env says, so
+ * a stray value on Vercel can't open the free tier to unlimited sessions.
+ */
+export function isDailyLimitDisabled(source: EnvSource): boolean {
+  return source.DEV_UNLIMITED_SESSIONS === "1" && source.NODE_ENV !== "production";
 }
 
 export function shouldSkipEnvValidation(source: EnvSource): boolean {
