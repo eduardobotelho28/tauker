@@ -21,6 +21,7 @@ export function Mascot({ size = 48, state = "idle", label }: MascotProps) {
       height={size * 1.25}
       className={styles.mascot}
       data-state={state}
+      data-motion={state === "thinking" ? "essential" : undefined}
     >
       <g className={styles.body}>
         <rect x="120" y="110" width="140" height="112" rx="48" className={styles.skin} />

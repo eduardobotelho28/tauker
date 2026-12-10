@@ -123,8 +123,10 @@ a {
   white-space: nowrap;
 }
 
+/* Loading indicators (`data-motion="essential"`) keep moving: a frozen spinner reads as a hang.
+   They tone themselves down instead (see Button and Mascot). */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not([data-motion="essential"]),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

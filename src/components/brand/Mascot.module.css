@@ -183,7 +183,18 @@
   }
 }
 
+/* Thinking is a loading indicator: with reduced motion it fades in and out instead of moving. */
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mascot[data-state="thinking"] {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
   .mascot[data-state="thinking"] .body,
   .mascot[data-state="thinking"] .eye,
   .mascot[data-state="thinking"] .tassel,

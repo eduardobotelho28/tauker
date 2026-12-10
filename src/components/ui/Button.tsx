@@ -25,7 +25,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
     >
-      {loading && <span className={styles.spinner} aria-hidden="true" />}
+      {loading && <span className={styles.spinner} data-motion="essential" aria-hidden="true" />}
       <span className={loading ? styles.labelLoading : undefined}>{children}</span>
     </button>
   );

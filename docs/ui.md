@@ -32,7 +32,7 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 
 ## Marca (`src/components/brand/`)
 
-- `Mascot`: SVG inline do `brand/mascot.svg`, com as cores ligadas aos tokens. Props `size` (largura em px; altura na proporção 4:5), `state` (`idle`, `thinking` ou `greeting`) e `label` (sem ele, é decorativo e fica `aria-hidden`). Em `thinking` o olho pisca, a borla balança e o corpo "respira"; tudo em CSS e desligado com `prefers-reduced-motion`. Use o `thinking` no lugar de spinner enquanto a IA responde. O `greeting` é o da tela inicial (`MascotGreeting`): flutua, de tempos em tempos dá um pulinho inclinado, pisca, balança a borla e pula ao passar o mouse. Ao lado, um balão alterna cumprimentos curtos em inglês.
+- `Mascot`: SVG inline do `brand/mascot.svg`, com as cores ligadas aos tokens. Props `size` (largura em px; altura na proporção 4:5), `state` (`idle`, `thinking` ou `greeting`) e `label` (sem ele, é decorativo e fica `aria-hidden`). Em `thinking` o olho pisca, a borla balança e o corpo "respira"; tudo em CSS. Com `prefers-reduced-motion`, em vez de se mexer, ele pulsa a opacidade, porque é um indicador de espera. Use o `thinking` no lugar de spinner enquanto a IA responde. O `greeting` é o da tela inicial (`MascotGreeting`): flutua, de tempos em tempos dá um pulinho inclinado, pisca, balança a borla e pula ao passar o mouse. Ao lado, um balão alterna cumprimentos curtos em inglês.
 - `Wordmark`: "tauk" em `--text` + "er" em `--primary`, em Fredoka. Prop `size` (font-size em px).
 - `Logo`: mascote + wordmark lado a lado.
 - Favicon (`src/app/icon.svg`) e apple icon (`src/app/apple-icon.png`) são servidos pelo Next a partir do `src/app/`. Demais assets ficam em `public/brand/` (versões on-light para fundo claro, PNGs em vários tamanhos). As fontes originais ficam em `brand/`.
@@ -44,7 +44,7 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 - Cada componente tem seu `PascalCase.module.css` ao lado do `.tsx`. Classes em camelCase (`styles.labelLoading`).
 - Variantes viram classes (`styles[variant]`); estado vem de atributos ARIA quando existe um (`[aria-checked="true"]`, `[aria-invalid="true"]`), para o estilo seguir a semântica.
 - Nada de estilo global fora do `globals.css`. Utilitário global disponível: `.visually-hidden`.
-- Animações respeitam `prefers-reduced-motion` (regra global no `globals.css`).
+- Animações respeitam `prefers-reduced-motion` (regra global no `globals.css`). A exceção são os indicadores de carregamento marcados com `data-motion="essential"` (spinner do `Button` e mascote em `thinking`): um spinner parado parece travamento, então eles continuam animando, numa versão mais calma. Enquanto a IA responde, aparece também um texto visível ("O professor está escrevendo…" no chat, "Preparando sua conversa…" ao iniciar).
 - Layout precisa funcionar a partir de 360px de largura.
 
 ## Tela do chat

@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Tauker",
+  title: "Tauker · Sua prática diária de inglês",
   description:
     "Treine conversação em inglês com IA: uma conversa curta por dia, com nota e feedback em português.",
 };

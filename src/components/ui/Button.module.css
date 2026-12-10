@@ -64,6 +64,12 @@
   animation: spin 700ms linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.4s;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
