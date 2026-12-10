@@ -36,6 +36,8 @@ Para iniciar uma sessão (`canStartSession`):
 1. Não pode existir sessão no dia local de hoje, em qualquer status. Terminada ou expirada também conta.
 2. A última sessão precisa ter começado há pelo menos 20 horas (`MIN_HOURS_BETWEEN_SESSIONS`). Sem isso, trocar o timezone do navegador faria "amanhã" chegar mais cedo.
 
+Para depurar localmente, `DEV_UNLIMITED_SESSIONS=1` no `.env` desliga as duas regras: o service pula o `canStartSession` e o `GET /today` devolve `nextAvailableAt: null`, então a tela inicial volta a oferecer "Iniciar" depois de uma sessão concluída. A checagem fica em `isDailyLimitDisabled` (`lib/env.ts`) e é sempre falsa com `NODE_ENV=production`, mesmo com a variável setada. Rate limit, budget de IA e as outras regras continuam valendo.
+
 `getNextLocalMidnight` dá o instante em que o próximo dia local começa, usado no contador "próxima sessão em…". Ele trata a mudança de horário de verão.
 
 ## Temas

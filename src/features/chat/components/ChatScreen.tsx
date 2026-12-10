@@ -215,7 +215,8 @@ export function ChatScreen({
     return (
       <AppShell header={header}>
         <ChatEmptyState
-          doneToday
+          // Only while a new session is still blocked (always, unless the dev flag lifts the limit).
+          doneToday={today.nextAvailableAt !== null}
           onShowToday={() => setShowHome(false)}
           streak={streak}
           onStreakClick={onStreakClick}

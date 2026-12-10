@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv, shouldSkipEnvValidation } from "@/lib/env";
+import { isDailyLimitDisabled, parseEnv, shouldSkipEnvValidation } from "@/lib/env";
 
 const validEnv = {
   DATABASE_URL: "postgres://tauker:tauker@localhost:5432/tauker",
@@ -62,5 +62,29 @@ describe("shouldSkipEnvValidation", () => {
     expect(shouldSkipEnvValidation({ SKIP_ENV_VALIDATION: "1" })).toBe(true);
     expect(shouldSkipEnvValidation({ SKIP_ENV_VALIDATION: "true" })).toBe(false);
     expect(shouldSkipEnvValidation({})).toBe(false);
+  });
+});
+
+describe("isDailyLimitDisabled", () => {
+  it("is off unless the flag is 1", () => {
+    expect(isDailyLimitDisabled({ NODE_ENV: "development" })).toBe(false);
+    expect(isDailyLimitDisabled({ NODE_ENV: "development", DEV_UNLIMITED_SESSIONS: "0" })).toBe(
+      false,
+    );
+    expect(isDailyLimitDisabled({ NODE_ENV: "development", DEV_UNLIMITED_SESSIONS: "1" })).toBe(
+      true,
+    );
+  });
+
+  it("is always off in production", () => {
+    expect(isDailyLimitDisabled({ NODE_ENV: "production", DEV_UNLIMITED_SESSIONS: "1" })).toBe(
+      false,
+    );
+  });
+
+  it("rejects values other than 0 or 1 at boot", () => {
+    expect(() => parseEnv({ ...validEnv, DEV_UNLIMITED_SESSIONS: "true" })).toThrow(
+      /DEV_UNLIMITED_SESSIONS/,
+    );
   });
 });
