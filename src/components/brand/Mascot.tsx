@@ -3,7 +3,8 @@ import styles from "./Mascot.module.css";
 type MascotProps = {
   /** Width in px; height follows the 4:5 artwork ratio. */
   size?: number;
-  state?: "idle" | "thinking";
+  /** `greeting`: lively idle loop for the home screen, with a hop on hover. */
+  state?: "idle" | "thinking" | "greeting";
   /** Accessible name; without it the mascot is decorative. */
   label?: string;
 };

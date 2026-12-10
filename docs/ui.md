@@ -32,7 +32,7 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 
 ## Marca (`src/components/brand/`)
 
-- `Mascot`: SVG inline do `brand/mascot.svg`, com as cores ligadas aos tokens. Props `size` (largura em px; altura na proporção 4:5), `state` (`idle` ou `thinking`) e `label` (sem ele, é decorativo e fica `aria-hidden`). Em `thinking` o olho pisca, a borla balança e o corpo "respira"; tudo em CSS e desligado com `prefers-reduced-motion`. Use o `thinking` no lugar de spinner enquanto a IA responde.
+- `Mascot`: SVG inline do `brand/mascot.svg`, com as cores ligadas aos tokens. Props `size` (largura em px; altura na proporção 4:5), `state` (`idle`, `thinking` ou `greeting`) e `label` (sem ele, é decorativo e fica `aria-hidden`). Em `thinking` o olho pisca, a borla balança e o corpo "respira"; tudo em CSS e desligado com `prefers-reduced-motion`. Use o `thinking` no lugar de spinner enquanto a IA responde. O `greeting` é o da tela inicial (`MascotGreeting`): flutua, de tempos em tempos dá um pulinho inclinado, pisca, balança a borla e pula ao passar o mouse. Ao lado, um balão alterna cumprimentos curtos em inglês.
 - `Wordmark`: "tauk" em `--text` + "er" em `--primary`, em Fredoka. Prop `size` (font-size em px).
 - `Logo`: mascote + wordmark lado a lado.
 - Favicon (`src/app/icon.svg`) e apple icon (`src/app/apple-icon.png`) são servidos pelo Next a partir do `src/app/`. Demais assets ficam em `public/brand/` (versões on-light para fundo claro, PNGs em vários tamanhos). As fontes originais ficam em `brand/`.
@@ -106,4 +106,10 @@ O carregamento usa o mascote `thinking`, e um erro mostra o aviso com "Tentar de
 
 ## Fim da conversa e tela inicial
 
-Quando a conversa do dia termina (`completed`, `evaluation_failed` ou `terminated`), o aviso final traz "Voltar ao início". Essa troca de tela é só no cliente: a tela inicial entra no modo "já conversou hoje", com o countdown da próxima sessão e "Ver conversa de hoje" para voltar ao resultado. Ao recarregar a página, abre de novo a conversa. Para usuário logado, a tela inicial também mostra o badge da sequência, que abre o mesmo modal do header.
+Quando a conversa do dia termina (`completed`, `evaluation_failed` ou `terminated`), o aviso final traz "Voltar ao início". A tela inicial entra no modo "já conversou hoje", com o countdown da próxima sessão e "Ver conversa de hoje" para voltar ao resultado. Ao recarregar com o dia já concluído, a página abre direto nesse modo. Para usuário logado, a tela inicial também mostra o badge da sequência, que abre o mesmo modal do header.
+
+Na tela inicial, entre o texto de boas-vindas e os controles, toca uma conversa de exemplo (`DemoChat`, esmaecida e com o selo "Exemplo" para não parecer uma conversa real): roteiros fixos em `features/chat/demo-conversations.ts`, com abertura da IA e 5 respostas do aluno. Um é sorteado ao carregar (só no cliente, para não divergir do HTML do servidor) e, ao terminar, outro diferente começa. Não chama a API nem mostra avaliação. As duas partes aparecem letra a letra: o aluno num ritmo de pessoa, a IA mais rápida, como streaming. A digitação continua com `prefers-reduced-motion`, porque é só o texto mudando no lugar, sem movimento; só o cursor deixa de piscar.
+
+## Visitante anônimo
+
+No header, ao lado de "Entrar", um selo "Anônimo" (borda tracejada, ícone de incógnito; só o ícone abaixo de 480px) avisa que não há conta. Ao clicar em "Iniciar sessão de hoje" sem conta, abre antes o modal `invite` (`SignUpInvite`), curto: lista os benefícios da conta (histórico, sequência de dias e temas favoritos, este ainda "em breve") e agrupa "Criar conta grátis" e "Já tenho conta" lado a lado e, abaixo de um "ou", o botão maior e sólido "Continuar sem conta" (com o foco). O convite não pode desencorajar a prática: continuar sem conta é a opção mais visível. Se o início falhar, o erro aparece na tela inicial. Quem cria conta pelo convite volta para a tela inicial já logado e clica em iniciar de novo.

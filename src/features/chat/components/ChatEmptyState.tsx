@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { Mascot } from "@/components/brand/Mascot";
 import { Button } from "@/components/ui/Button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import {
@@ -14,6 +13,8 @@ import {
 } from "@/features/session/difficulty";
 import { StreakBadge } from "@/features/session/components/StreakBadge";
 import { Countdown } from "./Countdown";
+import { DemoChat } from "./DemoChat";
+import { MascotGreeting } from "./MascotGreeting";
 import styles from "./ChatEmptyState.module.css";
 
 const difficultyOptions = DIFFICULTIES.map((value) => ({
@@ -70,7 +71,7 @@ export function ChatEmptyState({
 
   return (
     <section className={styles.empty} aria-labelledby="empty-title">
-      <Mascot size={96} />
+      <MascotGreeting />
       {streak && onStreakClick ? <StreakBadge days={streak} onClick={onStreakClick} /> : null}
       <div className={styles.text}>
         <h1 id="empty-title" className={styles.title}>
@@ -82,6 +83,7 @@ export function ChatEmptyState({
             : "Uma conversa curta por dia. Você escolhe o nível, eu puxo o assunto e, no fim, você recebe nota e dicas em português."}
         </p>
       </div>
+      <DemoChat />
       {notice}
       {doneToday ? (
         <div className={styles.controls}>

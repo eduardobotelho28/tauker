@@ -4,10 +4,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Header } from "@/components/layout/Header";
 import { signOut, type SessionUser } from "@/features/auth/auth-client";
+import { AnonymousBadge } from "@/features/auth/components/AnonymousBadge";
 import { UserMenu } from "@/features/auth/components/UserMenu";
 import type { TodayResponse } from "@/features/session/session.schemas";
 import { ChatScreen } from "@/features/chat/components/ChatScreen";
 import { fetchToday } from "@/features/session/api";
+import { HistoryButton } from "@/features/history/components/HistoryButton";
 import { StreakBadge } from "@/features/session/components/StreakBadge";
 import { ModalProvider, useModal } from "./ModalProvider";
 
@@ -35,6 +37,7 @@ export function App({ initialUser, initialToday }: AppProps) {
         key={user?.id ?? "anon"}
         initialToday={today}
         isLoggedIn={user !== null}
+        onAuthenticated={handleUserChange}
         renderHeader={(streak) => (
           <Header
             actions={<HeaderActions user={user} streak={streak} onUserChange={handleUserChange} />}
@@ -64,7 +67,12 @@ function HeaderActions({ user, streak, onUserChange }: HeaderActionsProps) {
 
   if (!user) {
     return (
-      <Button onClick={() => openModal("login", { onAuthenticated: onUserChange })}>Entrar</Button>
+      <>
+        <AnonymousBadge />
+        <Button onClick={() => openModal("login", { onAuthenticated: onUserChange })}>
+          Entrar
+        </Button>
+      </>
     );
   }
 
@@ -73,9 +81,7 @@ function HeaderActions({ user, streak, onUserChange }: HeaderActionsProps) {
       {streak ? (
         <StreakBadge days={streak} onClick={() => openModal("streak", { days: streak })} />
       ) : null}
-      <Button variant="ghost" onClick={() => openModal("history", {})}>
-        Histórico
-      </Button>
+      <HistoryButton onClick={() => openModal("history", {})} />
       <UserMenu user={user} onSignOut={handleSignOut} signingOut={signingOut} />
     </>
   );

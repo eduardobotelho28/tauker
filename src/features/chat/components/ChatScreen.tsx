@@ -17,6 +17,7 @@ import { DIFFICULTY_LABELS, type Difficulty } from "@/features/session/difficult
 import type { SessionDto, TodayResponse } from "@/features/session/session.schemas";
 import { ApiError } from "@/lib/http/api-fetch";
 import { useModal } from "@/features/app/ModalProvider";
+import type { SessionUser } from "@/features/auth/auth-client";
 import { apiErrorMessage, liveStatus, readRejection } from "../chat-messages";
 import { ChatEmptyState } from "./ChatEmptyState";
 import { Composer } from "./Composer";
@@ -30,6 +31,8 @@ type ChatScreenProps = {
   renderHeader: (streak: number | undefined) => ReactNode;
   initialToday: TodayResponse;
   isLoggedIn: boolean;
+  /** Signing up or in from the invite modal hands the new user to the app root. */
+  onAuthenticated: (user: SessionUser) => void;
 };
 
 /** Final states the student can leave to go back to the home screen. */
@@ -49,7 +52,12 @@ const FINAL_TEXT: Partial<Record<SessionDto["status"], string>> = {
     "Sessão encerrada: mensagens demais foram recusadas (idioma errado, texto sem sentido ou tentativa de mudar as regras). Ela fica sem nota.",
 };
 
-export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScreenProps) {
+export function ChatScreen({
+  renderHeader,
+  initialToday,
+  isLoggedIn,
+  onAuthenticated,
+}: ChatScreenProps) {
   const [today, setToday] = useState(initialToday);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -59,8 +67,8 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
   // (never on a reload).
   const [justStarted, setJustStarted] = useState(false);
   const [justEvaluated, setJustEvaluated] = useState(false);
-  // Client-only view switch: after today's conversation ends, the student may go back home.
-  const [showHome, setShowHome] = useState(false);
+  // A finished day opens on the home screen; the student can still reopen today's conversation.
+  const [showHome, setShowHome] = useState(() => FINISHED_STATES.has(initialToday.state));
   const { openModal } = useModal();
 
   const refresh = useCallback(async () => {
@@ -111,6 +119,15 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
   function handleRetryEvaluation() {
     setAlert(null);
     setToday((current) => ({ ...current, state: "evaluating" }));
+  }
+
+  // Anonymous visitors first see an invite to sign up; declining starts the session as before.
+  function handleStartClick(difficulty: Difficulty) {
+    if (isLoggedIn) {
+      void handleStart(difficulty);
+      return;
+    }
+    openModal("invite", { onAuthenticated, onContinue: () => void handleStart(difficulty) });
   }
 
   async function handleStart(difficulty: Difficulty) {
@@ -202,7 +219,7 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
           onShowToday={() => setShowHome(false)}
           streak={streak}
           onStreakClick={onStreakClick}
-          onStart={handleStart}
+          onStart={handleStartClick}
           starting={starting}
           availableAt={today.nextAvailableAt}
           onAvailable={refresh}
@@ -218,7 +235,7 @@ export function ChatScreen({ renderHeader, initialToday, isLoggedIn }: ChatScree
         <ChatEmptyState
           streak={streak}
           onStreakClick={onStreakClick}
-          onStart={handleStart}
+          onStart={handleStartClick}
           starting={starting}
           availableAt={today.nextAvailableAt}
           onAvailable={refresh}

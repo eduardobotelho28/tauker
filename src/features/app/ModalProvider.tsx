@@ -14,6 +14,7 @@ import { Modal } from "@/components/ui/Modal";
 import type { SessionUser } from "@/features/auth/auth-client";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
+import { SignUpInvite } from "@/features/auth/components/SignUpInvite";
 import { HistoryModal } from "@/features/history/components/HistoryModal";
 import { StreakModal } from "@/features/session/components/StreakModal";
 
@@ -25,6 +26,7 @@ type ModalPropsMap = {
   signup: AuthModalProps;
   history: Record<string, never>;
   streak: { days: number };
+  invite: AuthModalProps & { onContinue: () => void };
 };
 
 export type ModalName = keyof ModalPropsMap;
@@ -86,6 +88,20 @@ function useModalContent(args: OpenModalArgs): {
     }
     case "history":
       return { title: "Histórico", body: <HistoryModal />, wide: true };
+    case "invite":
+      return {
+        title: "Que tal criar uma conta?",
+        body: (
+          <SignUpInvite
+            onSignUp={() => openModal("signup", { onAuthenticated: props.onAuthenticated })}
+            onSignIn={() => openModal("login", { onAuthenticated: props.onAuthenticated })}
+            onContinue={() => {
+              closeModal();
+              props.onContinue();
+            }}
+          />
+        ),
+      };
     case "streak":
       return {
         title: "Sua sequência",

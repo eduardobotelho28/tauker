@@ -52,6 +52,11 @@
 
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary);
   --transition: 150ms ease;
+  /* Header chips: a little lift on hover, a press on click. */
+  --chip-hover-scale: 1.04;
+  --chip-active-scale: 0.96;
+  /* Slow enough to see, with a small overshoot so the lift feels springy. */
+  --chip-transition: 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 *,

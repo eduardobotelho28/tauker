@@ -2,43 +2,60 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-height: 34px;
   padding: var(--space-1) var(--space-3);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
+  color: var(--warning);
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform var(--chip-transition),
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition);
 }
 
 .badge:hover {
-  background: var(--surface-2);
   border-color: var(--warning);
+  transform: scale(var(--chip-hover-scale));
 }
 
-.badge:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+.badge:active {
+  transform: scale(var(--chip-active-scale));
+}
+
+.badge:hover .icon {
+  animation: wiggle 0.6s ease-in-out infinite alternate;
 }
 
 .icon {
   width: 16px;
   height: 16px;
-  color: var(--warning);
-}
-
-.count {
-  color: var(--warning);
 }
 
 .text {
-  color: var(--warning);
+  color: var(--text-muted);
   font-weight: 500;
 }
 
+@keyframes wiggle {
+  from {
+    transform: rotate(-8deg) scale(1);
+  }
+  to {
+    transform: rotate(8deg) scale(1.15);
+  }
+}
+
 @media (max-width: 480px) {
+  .badge {
+    padding-inline: var(--space-3);
+  }
+
   .text {
     display: none;
   }

@@ -1,0 +1,103 @@
+.demo {
+  width: 100%;
+  max-width: 520px;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: left;
+  overflow: hidden;
+  /* Muted and slightly soft so it reads as a preview, not the student's real conversation. */
+  opacity: 0.6;
+  filter: blur(0.4px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.label {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.topic {
+  flex: 1;
+  margin-left: var(--space-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.turns {
+  color: var(--primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fixed height: fills from the top, then older messages scroll out of view (see DemoChat). */
+.window {
+  height: 230px;
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+}
+
+.window[data-scrolled="true"] {
+  mask-image: linear-gradient(to bottom, transparent, black 20%);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+}
+
+.messages p {
+  margin: 0;
+}
+
+.assistant {
+  max-width: 90%;
+}
+
+.user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--primary-soft);
+  border-radius: var(--radius);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--text);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
