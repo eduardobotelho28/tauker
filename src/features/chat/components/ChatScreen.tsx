@@ -18,7 +18,6 @@ import type { SessionDto, TodayResponse } from "@/features/session/session.schem
 import { ApiError } from "@/lib/http/api-fetch";
 import { useModal } from "@/features/app/ModalProvider";
 import type { SessionUser } from "@/features/auth/auth-client";
-import type { InterestId } from "@/config/interests";
 import { apiErrorMessage, liveStatus, readRejection } from "../chat-messages";
 import { ChatEmptyState } from "./ChatEmptyState";
 import { Composer } from "./Composer";
@@ -212,9 +211,7 @@ export function ChatScreen({
   const session = today.session;
   const finished = FINISHED_STATES.has(today.state);
   const streak = today.streak;
-  const onEditInterests = isLoggedIn
-    ? (onSaved: (interestIds: InterestId[]) => void) => openModal("interests", { onSaved })
-    : undefined;
+  const onEditInterests = isLoggedIn ? () => openModal("interests", {}) : undefined;
   const onStreakClick = streak ? () => openModal("streak", { days: streak }) : undefined;
 
   if (finished && showHome) {
