@@ -279,7 +279,7 @@ Front-end:
 
 ## 13. Documentação
 
-- `README.md`: o que é, como rodar local, comandos.
+- `README.md`: voltado ao produto (o que dá para fazer, como funciona, como o usuário é avaliado) e, no fim, um "como rodar" curto. Comandos, configuração e problemas comuns ficam em `docs/development.md`.
 - `docs/`: só o que é importante e não óbvio pelo código: arquitetura, banco, IA (prompts, pipeline, juiz), segurança, UI, deploy.
 - `docs/progress.md`: handoff entre execuções do `/next` (atualizado ao fim de cada bloco).
 - Estilo: texto simples e técnico, em pt-BR. Explicar o porquê só quando agregar. Não transformar tudo em tabela. Sem diagramas Mermaid. Sem seção de "Referências".
