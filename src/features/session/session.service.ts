@@ -13,6 +13,7 @@ import {
 } from "@/config/limits";
 import { TOPICS } from "@/config/topics";
 import { findEvaluationBySessionId } from "@/features/evaluation/evaluation.repository";
+import { listUserInterestIds } from "@/features/interests/interests.repository";
 import { toEvaluationDto } from "@/features/evaluation/evaluation.dto";
 import { AiUnavailableError, generateReply } from "@/lib/ai/generate";
 import { checkUserInput } from "@/lib/ai/guard";
@@ -199,11 +200,14 @@ export async function startSession({
     return { ok: false, error: "already_started", nextAvailableAt };
   }
 
-  const excludeIds =
+  const [excludeIds, interestIds] =
     requester.kind === "user"
-      ? await repo.findRecentTopicIds(requester.userId, RECENT_TOPICS_EXCLUDED)
-      : [];
-  const topic = pickTopic({ topics: TOPICS, level, excludeIds, random });
+      ? await Promise.all([
+          repo.findRecentTopicIds(requester.userId, RECENT_TOPICS_EXCLUDED),
+          listUserInterestIds(requester.userId),
+        ])
+      : [[], []];
+  const topic = pickTopic({ topics: TOPICS, level, excludeIds, interestIds, random });
 
   const session = await repo.insertSession({
     userId: requester.kind === "user" ? requester.userId : null,

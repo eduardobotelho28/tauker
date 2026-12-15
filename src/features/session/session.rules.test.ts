@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Topic } from "@/config/topics";
-import { MAX_REJECTIONS, MAX_USER_TURNS, MIN_HOURS_BETWEEN_SESSIONS } from "@/config/limits";
+import {
+  INTEREST_TOPIC_CHANCE,
+  MAX_REJECTIONS,
+  MAX_USER_TURNS,
+  MIN_HOURS_BETWEEN_SESSIONS,
+} from "@/config/limits";
 import type { PracticeSessionStatus } from "@/lib/db/schema";
 import {
   afterRejection,
@@ -51,6 +56,45 @@ describe("pickTopic", () => {
     const pick = () => pickTopic({ topics, level: "beginner", excludeIds: [], random: last });
     expect(pick().id).toBe("pets");
     expect(pick().id).toBe(pick().id);
+  });
+
+  describe("with interests", () => {
+    const withInterests: Topic[] = [
+      { id: "generic-a", title: "A", labelPt: "A", levels: ["beginner"] },
+      { id: "generic-b", title: "B", labelPt: "B", levels: ["beginner"] },
+      { id: "game-a", title: "G", labelPt: "G", levels: ["beginner"], interest: "games" },
+      { id: "movie-a", title: "M", labelPt: "M", levels: ["beginner"], interest: "movies" },
+    ];
+    // First draw chooses the pool, second draw the topic inside it.
+    const draws = (...values: number[]) => {
+      let index = 0;
+      return () => values[index++] ?? 0;
+    };
+    const pick = (
+      random: () => number,
+      interestIds: string[] = ["games"],
+      excludeIds: string[] = [],
+    ) =>
+      pickTopic({ topics: withInterests, level: "beginner", excludeIds, interestIds, random }).id;
+
+    it("picks a liked topic when the first draw is under the interest chance", () => {
+      expect(pick(draws(INTEREST_TOPIC_CHANCE - 0.01, 0))).toBe("game-a");
+    });
+
+    it("picks a generic topic (never another interest) otherwise", () => {
+      expect(pick(draws(INTEREST_TOPIC_CHANCE, 0))).toBe("generic-a");
+      expect(pick(draws(0.99, 0.99))).toBe("generic-b");
+    });
+
+    it("falls back to the other pool when the chosen one is empty", () => {
+      expect(pick(draws(0, 0), ["games"], ["game-a"])).toBe("generic-a");
+      expect(pick(draws(0.99, 0), ["games"], ["generic-a", "generic-b"])).toBe("game-a");
+    });
+
+    it("draws from every topic of the level without interests", () => {
+      const ids = [0, 0.3, 0.6, 0.99].map((value) => pick(() => value, []));
+      expect(new Set(ids)).toEqual(new Set(["generic-a", "generic-b", "game-a", "movie-a"]));
+    });
   });
 
   it("throws when no topic exists for the level", () => {

@@ -42,6 +42,8 @@ type ChatEmptyStateProps = {
   /** Logged-in streak; the badge shows when it's at least 1. */
   streak?: number;
   onStreakClick?: () => void;
+  /** Logged-in only: opens the favorite topics picker. */
+  onEditInterests?: () => void;
 };
 
 export function ChatEmptyState({
@@ -54,6 +56,7 @@ export function ChatEmptyState({
   onShowToday,
   streak,
   onStreakClick,
+  onEditInterests,
 }: ChatEmptyStateProps) {
   // The stored value is read only in the browser (server snapshot = default), avoiding a
   // hydration mismatch. The user's pick lives in state so the UI updates even if storage is blocked.
@@ -73,7 +76,19 @@ export function ChatEmptyState({
   return (
     <section className={styles.empty} aria-labelledby="empty-title">
       <MascotGreeting />
-      {streak && onStreakClick ? <StreakBadge days={streak} onClick={onStreakClick} /> : null}
+      {(streak && onStreakClick) || onEditInterests ? (
+        <div className={styles.badges}>
+          {streak && onStreakClick ? <StreakBadge days={streak} onClick={onStreakClick} /> : null}
+          {onEditInterests && (
+            <button type="button" className={styles.interests} onClick={onEditInterests}>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z" />
+              </svg>
+              Meus temas
+            </button>
+          )}
+        </div>
+      ) : null}
       <div className={styles.text}>
         <h1 id="empty-title" className={styles.title}>
           {doneToday ? "Missão de hoje cumprida!" : "Bora praticar inglês?"}

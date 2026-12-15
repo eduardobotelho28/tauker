@@ -186,3 +186,15 @@ Erros:
 - `404 SESSION_NOT_FOUND`: id inválido, inexistente, de outro usuário ou de uma sessão anônima.
 
 O detalhe não é limitado às 10 últimas: o usuário pode abrir qualquer sessão que seja dele.
+
+## `GET /api/interests` e `PUT /api/interests`
+
+Temas favoritos do usuário logado. As duas respondem `200` com:
+
+```json
+{ "interestIds": ["movies", "games"] }
+```
+
+O `PUT` recebe o mesmo formato e substitui a seleção inteira (lista vazia apaga tudo). Os ids vêm de `src/config/interests.ts`; ids desconhecidos ou repetidos dão `400 VALIDATION_ERROR`.
+
+- `401 UNAUTHORIZED`: anônimo.

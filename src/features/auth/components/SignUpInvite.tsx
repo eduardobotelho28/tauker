@@ -27,7 +27,7 @@ const BENEFITS: { icon: ReactNode; text: string }[] = [
         <path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z" />
       </svg>
     ),
-    text: "Temas favoritos (em breve)",
+    text: "Temas favoritos",
   },
 ];
 

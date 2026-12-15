@@ -27,6 +27,8 @@ afterEach(() => {
 });
 
 const AT = "2026-12-09T15:00:00.000Z";
+// Far ahead of the real clock, so no countdown ends (and refetches) during a test.
+const TOMORROW = "2099-01-01T03:00:00.000Z";
 
 function session(patch: Partial<SessionDto> = {}): SessionDto {
   return {
@@ -80,10 +82,41 @@ describe("ChatScreen", () => {
       session: session({ status: "completed", userTurns: 5 }),
       messages: [],
       evaluation,
-      nextAvailableAt: "2026-12-10T03:00:00.000Z",
+      nextAvailableAt: TOMORROW,
     });
 
     expect(screen.getByText("Missão de hoje cumprida!")).toBeTruthy();
+  });
+
+  it("does not talk about an expired session on the home screen", () => {
+    renderScreen({
+      state: "expired",
+      session: session({ status: "expired", localDate: "2026-12-08" }),
+      messages: [],
+      nextAvailableAt: null,
+    });
+
+    expect(screen.getByText("Bora praticar inglês?")).toBeTruthy();
+    expect(screen.queryByText(/expirou/)).toBeNull();
+  });
+
+  it("leaves conversation alerts behind when going back home", async () => {
+    renderScreen({
+      state: "evaluation_failed",
+      session: session({ status: "evaluation_failed", userTurns: 4 }),
+      messages: [],
+      nextAvailableAt: TOMORROW,
+    });
+    vi.mocked(api.requestEvaluation).mockRejectedValue(new Error("offline"));
+    fireEvent.click(screen.getByRole("button", { name: "Ver conversa de hoje" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tentar avaliar novamente" }));
+    // The final "couldn't evaluate" notice plus the error alert.
+    expect(await screen.findAllByRole("alert")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao início" }));
+
+    expect(screen.getByText("Missão de hoje cumprida!")).toBeTruthy();
+    expect(screen.queryAllByRole("alert")).toHaveLength(0);
   });
 
   // Regression: the page opened on home (first session done), a second session was started

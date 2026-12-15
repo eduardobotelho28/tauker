@@ -15,6 +15,8 @@ export const MAX_JSON_BODY_BYTES = 16 * 1024;
 
 // Topics
 export const RECENT_TOPICS_EXCLUDED = 10;
+/** With saved interests, chance that the topic comes from them (the rest: generic topics). */
+export const INTEREST_TOPIC_CHANCE = 0.6;
 
 // History and retention
 export const HISTORY_SIZE = 10;

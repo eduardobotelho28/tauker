@@ -130,6 +130,12 @@ export function ChatScreen({
     openModal("invite", { onAuthenticated, onContinue: () => void handleStart(difficulty) });
   }
 
+  // Alerts belong to the conversation (rejections, send errors): they don't follow to the home.
+  function goHome() {
+    setAlert(null);
+    setShowHome(true);
+  }
+
   async function handleStart(difficulty: Difficulty) {
     setStarting(true);
     setAlert(null);
@@ -211,6 +217,7 @@ export function ChatScreen({
   const session = today.session;
   const finished = FINISHED_STATES.has(today.state);
   const streak = today.streak;
+  const onEditInterests = isLoggedIn ? () => openModal("interests", {}) : undefined;
   const onStreakClick = streak ? () => openModal("streak", { days: streak }) : undefined;
 
   if (finished && showHome) {
@@ -222,6 +229,7 @@ export function ChatScreen({
           onShowToday={() => setShowHome(false)}
           streak={streak}
           onStreakClick={onStreakClick}
+          onEditInterests={onEditInterests}
           onStart={handleStartClick}
           starting={starting}
           availableAt={today.nextAvailableAt}
@@ -238,20 +246,12 @@ export function ChatScreen({
         <ChatEmptyState
           streak={streak}
           onStreakClick={onStreakClick}
+          onEditInterests={onEditInterests}
           onStart={handleStartClick}
           starting={starting}
           availableAt={today.nextAvailableAt}
           onAvailable={refresh}
-          notice={
-            <>
-              {today.state === "expired" && (
-                <Notice>
-                  Sua última sessão expirou antes de terminar, então ficou sem nota. Bora de novo?
-                </Notice>
-              )}
-              {alertNotice}
-            </>
-          }
+          notice={alertNotice}
         />
       </AppShell>
     );
@@ -285,7 +285,7 @@ export function ChatScreen({
                 </Button>
               )}
               {finished && (
-                <Button variant="ghost" onClick={() => setShowHome(true)}>
+                <Button variant="ghost" onClick={goHome}>
                   Voltar ao início
                 </Button>
               )}

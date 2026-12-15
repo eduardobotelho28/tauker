@@ -1,5 +1,10 @@
 import type { Topic } from "@/config/topics";
-import { MAX_REJECTIONS, MAX_USER_TURNS, MIN_HOURS_BETWEEN_SESSIONS } from "@/config/limits";
+import {
+  INTEREST_TOPIC_CHANCE,
+  MAX_REJECTIONS,
+  MAX_USER_TURNS,
+  MIN_HOURS_BETWEEN_SESSIONS,
+} from "@/config/limits";
 import type { PracticeSession, PracticeSessionStatus } from "@/lib/db/schema";
 import { addDays, getNextLocalMidnight } from "@/lib/time/local-date";
 import type { Difficulty } from "./difficulty";
@@ -13,17 +18,44 @@ type PickTopicInput = {
   level: Difficulty;
   /** Ids of the user's recent topics, to avoid repeats. */
   excludeIds: readonly string[];
+  /** The user's saved interests; empty for anonymous visitors or no choice yet. */
+  interestIds?: readonly string[];
   /** Returns a number in [0, 1), like Math.random. */
   random: () => number;
 };
 
-export function pickTopic({ topics, level, excludeIds, random }: PickTopicInput): Topic {
+function pickOne<T>(items: readonly T[], random: () => number): T | undefined {
+  return items[Math.floor(random() * items.length)];
+}
+
+/**
+ * The server, never the model, picks the topic. Without interests, any topic of the level.
+ * With interests, INTEREST_TOPIC_CHANCE of a topic from them, otherwise a generic topic
+ * (one tied to no interest); if the chosen pool is empty, the other one is used.
+ */
+export function pickTopic({
+  topics,
+  level,
+  excludeIds,
+  interestIds = [],
+  random,
+}: PickTopicInput): Topic {
   const forLevel = topics.filter((topic) => topic.levels.includes(level));
   const fresh = forLevel.filter((topic) => !excludeIds.includes(topic.id));
   // Every topic of the level was used recently: repeating beats having nothing to talk about.
   const candidates = fresh.length > 0 ? fresh : forLevel;
 
-  const topic = candidates[Math.floor(random() * candidates.length)];
+  let pool = candidates;
+  if (interestIds.length > 0) {
+    const liked = candidates.filter(
+      (topic) => topic.interest && interestIds.includes(topic.interest),
+    );
+    const generic = candidates.filter((topic) => !topic.interest);
+    const [first, second] = random() < INTEREST_TOPIC_CHANCE ? [liked, generic] : [generic, liked];
+    pool = first.length > 0 ? first : second.length > 0 ? second : candidates;
+  }
+
+  const topic = pickOne(pool, random);
   if (!topic) throw new Error(`No topics available for level "${level}"`);
   return topic;
 }
