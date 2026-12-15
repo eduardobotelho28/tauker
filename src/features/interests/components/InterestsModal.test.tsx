@@ -30,7 +30,7 @@ describe("InterestsModal", () => {
     expect(screen.getByText("1 tema marcado")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
-    await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith(["movies"]));
     expect(api.saveInterests).toHaveBeenCalledWith(["movies"]);
   });
 

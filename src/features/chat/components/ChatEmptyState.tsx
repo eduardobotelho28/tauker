@@ -14,6 +14,8 @@ import {
 } from "@/features/session/difficulty";
 import { StreakBadge } from "@/features/session/components/StreakBadge";
 import { Countdown } from "./Countdown";
+import { HomeSidebar } from "./HomeSidebar";
+import type { InterestId } from "@/config/interests";
 import { DemoChat } from "./DemoChat";
 import { MascotGreeting } from "./MascotGreeting";
 import styles from "./ChatEmptyState.module.css";
@@ -42,8 +44,8 @@ type ChatEmptyStateProps = {
   /** Logged-in streak; the badge shows when it's at least 1. */
   streak?: number;
   onStreakClick?: () => void;
-  /** Logged-in only: opens the favorite topics picker. */
-  onEditInterests?: () => void;
+  /** Logged-in only: opens the favorite topics picker (and shows the home sidebar). */
+  onEditInterests?: (onSaved: (interestIds: InterestId[]) => void) => void;
 };
 
 export function ChatEmptyState({
@@ -76,7 +78,15 @@ export function ChatEmptyState({
   return (
     <section className={styles.empty} aria-labelledby="empty-title">
       <MascotGreeting />
-      {streak && onStreakClick ? <StreakBadge days={streak} onClick={onStreakClick} /> : null}
+      {onEditInterests ? (
+        <HomeSidebar
+          streak={streak}
+          onStreakClick={onStreakClick}
+          onEditInterests={onEditInterests}
+        />
+      ) : streak && onStreakClick ? (
+        <StreakBadge days={streak} onClick={onStreakClick} />
+      ) : null}
       <div className={styles.text}>
         <h1 id="empty-title" className={styles.title}>
           {doneToday ? "Missão de hoje cumprida!" : "Bora praticar inglês?"}
@@ -126,14 +136,6 @@ export function ChatEmptyState({
             </>
           )}
         </div>
-      )}
-      {onEditInterests && (
-        <button type="button" className={styles.interests} onClick={onEditInterests}>
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z" />
-          </svg>
-          Escolher meus temas favoritos
-        </button>
       )}
     </section>
   );

@@ -8,7 +8,7 @@ import { fetchInterests, saveInterests } from "../api";
 import styles from "./InterestsModal.module.css";
 
 type InterestsModalProps = {
-  onSaved: () => void;
+  onSaved: (interestIds: InterestId[]) => void;
 };
 
 type LoadState = "loading" | "ready" | "error";
@@ -49,8 +49,8 @@ export function InterestsModal({ onSaved }: InterestsModalProps) {
     setSaveError(false);
     try {
       // Saved in the catalog's order so the stored list is stable.
-      await saveInterests(INTEREST_IDS.filter((id) => selected.has(id)));
-      onSaved();
+      const { interestIds } = await saveInterests(INTEREST_IDS.filter((id) => selected.has(id)));
+      onSaved(interestIds);
     } catch {
       setSaveError(true);
     } finally {

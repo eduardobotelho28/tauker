@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { Modal } from "@/components/ui/Modal";
+import type { InterestId } from "@/config/interests";
 import type { SessionUser } from "@/features/auth/auth-client";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
@@ -27,7 +28,7 @@ type ModalPropsMap = {
   signup: AuthModalProps;
   history: Record<string, never>;
   streak: { days: number };
-  interests: Record<string, never>;
+  interests: { onSaved: (interestIds: InterestId[]) => void };
   invite: AuthModalProps & { onContinue: () => void };
 };
 
@@ -91,7 +92,17 @@ function useModalContent(args: OpenModalArgs): {
     case "history":
       return { title: "Histórico", body: <HistoryModal />, wide: true };
     case "interests":
-      return { title: "Seus temas favoritos", body: <InterestsModal onSaved={closeModal} /> };
+      return {
+        title: "Seus temas favoritos",
+        body: (
+          <InterestsModal
+            onSaved={(interestIds) => {
+              closeModal();
+              props.onSaved(interestIds);
+            }}
+          />
+        ),
+      };
     case "invite":
       return {
         title: "Que tal criar uma conta?",
