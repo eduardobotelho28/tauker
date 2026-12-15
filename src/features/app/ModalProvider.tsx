@@ -16,6 +16,7 @@ import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
 import { SignUpInvite } from "@/features/auth/components/SignUpInvite";
 import { HistoryModal } from "@/features/history/components/HistoryModal";
+import { InterestsModal } from "@/features/interests/components/InterestsModal";
 import { StreakModal } from "@/features/session/components/StreakModal";
 
 type AuthModalProps = { onAuthenticated: (user: SessionUser) => void };
@@ -26,6 +27,7 @@ type ModalPropsMap = {
   signup: AuthModalProps;
   history: Record<string, never>;
   streak: { days: number };
+  interests: Record<string, never>;
   invite: AuthModalProps & { onContinue: () => void };
 };
 
@@ -88,6 +90,8 @@ function useModalContent(args: OpenModalArgs): {
     }
     case "history":
       return { title: "Histórico", body: <HistoryModal />, wide: true };
+    case "interests":
+      return { title: "Seus temas favoritos", body: <InterestsModal onSaved={closeModal} /> };
     case "invite":
       return {
         title: "Que tal criar uma conta?",
