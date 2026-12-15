@@ -6,6 +6,8 @@ import { consumeRateLimit } from "@/lib/rate-limit/rate-limit";
 import * as repo from "./session.repository";
 import { findEvaluationBySessionId } from "@/features/evaluation/evaluation.repository";
 import { checkUserInput } from "@/lib/ai/guard";
+import { TOPICS } from "@/config/topics";
+import { listUserInterestIds } from "@/features/interests/interests.repository";
 import { getTodayState, sendMessage, startSession } from "./session.service";
 
 vi.mock("./session.repository", () => ({
@@ -26,6 +28,9 @@ vi.mock("./session.repository", () => ({
   listSessionDates: vi.fn(),
 }));
 vi.mock("@/lib/ai/guard", () => ({ checkUserInput: vi.fn() }));
+vi.mock("@/features/interests/interests.repository", () => ({
+  listUserInterestIds: vi.fn().mockResolvedValue([]),
+}));
 vi.mock("@/features/evaluation/evaluation.repository", () => ({
   findEvaluationBySessionId: vi.fn(),
 }));
@@ -132,6 +137,16 @@ describe("startSession", () => {
     expect(values).toMatchObject({ userId: "user-1", anonId: null, timezone: "Asia/Tokyo" });
     expect(values?.localDate).toBe("2026-12-04");
     expect(values?.topicId).not.toBe("favorite-food");
+  });
+
+  it("favors a logged-in user's saved interests when picking the topic", async () => {
+    vi.mocked(listUserInterestIds).mockResolvedValueOnce(["games"]);
+
+    await start(loggedIn);
+
+    expect(listUserInterestIds).toHaveBeenCalledWith("user-1");
+    const topicId = vi.mocked(repo.insertSession).mock.calls[0]?.[0].topicId;
+    expect(TOPICS.find((topic) => topic.id === topicId)?.interest).toBe("games");
   });
 
   it("saves the browser timezone for a logged-in user without one", async () => {

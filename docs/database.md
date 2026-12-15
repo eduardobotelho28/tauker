@@ -46,6 +46,8 @@ O CLI não carrega módulos `server-only`, então ele lê `auth.cli.ts` (na raiz
 
 O usuário tem dois campos extras: `timezone` (opcional) e `preferred_level` (`beginner` por padrão).
 
+Os temas favoritos ficam fora das tabelas do Better Auth, em `user_interests` (`src/lib/db/schema/interests.ts`): uma linha por par `(user_id, interest_id)`, com chave primária composta e `on delete cascade`. `interest_id` é um enum Postgres gerado a partir de `INTEREST_IDS`; um interesse novo exige migration. Salvar troca a seleção inteira numa transação.
+
 IPs nunca ficam em texto puro: `session.ip_address` e a parte de IP das chaves de `rate_limit` guardam `sha256(ip + IP_HASH_SALT)`. O rate limit do auth usa janela fixa, com o início da janela em `last_request`.
 
 ## Rate limit da aplicação
