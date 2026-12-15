@@ -42,9 +42,20 @@ Para depurar localmente, `DEV_UNLIMITED_SESSIONS=1` no `.env` desliga as duas re
 
 ## Temas
 
-`src/config/topics.ts` tem ~100 temas com título em inglês (para o modelo), rótulo em pt-BR (para a UI) e os níveis em que fazem sentido: concretos e do dia a dia para iniciante, abstratos e de opinião para avançado. O `id` fica gravado nas sessões, então nunca deve ser renomeado nem reaproveitado.
+`src/config/topics.ts` tem ~160 temas com título em inglês (para o modelo), rótulo em pt-BR (para a UI) e os níveis em que fazem sentido: concretos e do dia a dia para iniciante, abstratos e de opinião para avançado. O `id` fica gravado nas sessões, então nunca deve ser renomeado nem reaproveitado.
 
 `pickTopic` filtra pelo nível e exclui os 10 temas mais recentes do usuário logado. Se a exclusão não deixar nenhum, ela é ignorada. Recebe `random` por parâmetro, para os testes serem determinísticos.
+
+### Temas de interesse
+
+O usuário logado pode salvar temas favoritos a qualquer momento (botão "Escolher meus temas favoritos" na tela inicial; não faz parte do cadastro). A lista de 15 interesses fica em `src/config/interests.ts` (filmes, séries, videogames, música etc.). Cada interesse tem 4 temas específicos em `topics.ts`, marcados com `interest`, cobrindo os três níveis. Os temas sem `interest` são os genéricos.
+
+O sorteio continua sendo do servidor, nunca do modelo:
+
+- Sem interesses salvos (ou anônimo): sorteia entre todos os temas do nível, específicos ou genéricos.
+- Com interesses: `INTEREST_TOPIC_CHANCE` (0,6, em `limits.ts`) de sair um tema de um dos interesses do usuário; o resto, um tema genérico. Temas de interesses que ele não marcou ficam de fora. Se a fonte sorteada estiver vazia (por exemplo, tudo excluído por ser recente), usa a outra.
+
+A UI não mostra a porcentagem: o modal só diz que marcar um tema aumenta a chance de o professor falar dele.
 
 ## Anônimo e logado
 

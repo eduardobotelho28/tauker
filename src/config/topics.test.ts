@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIFFICULTIES } from "@/features/session/difficulty";
+import { INTEREST_IDS } from "./interests";
 import { RECENT_TOPICS_EXCLUDED } from "./limits";
 import { TOPICS } from "./topics";
 
@@ -23,6 +24,17 @@ describe("TOPICS", () => {
       expect(topic.title.trim(), topic.id).not.toBe("");
       expect(topic.labelPt.trim(), topic.id).not.toBe("");
       expect(topic.levels.length, topic.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives every interest topics at every level", () => {
+    for (const interest of INTEREST_IDS) {
+      for (const level of DIFFICULTIES) {
+        const count = TOPICS.filter(
+          (topic) => topic.interest === interest && topic.levels.includes(level),
+        ).length;
+        expect(count, `${interest}/${level}`).toBeGreaterThanOrEqual(2);
+      }
     }
   });
 });
