@@ -51,7 +51,7 @@ O texto do botão primário usa `--on-primary` (escuro): branco sobre `--primary
 
 `ChatScreen` (`features/chat/components/`) é a tela principal. Ela recebe o estado de hoje carregado pelo servidor (`initialToday`) e muda de forma conforme o `state`:
 
-- `none` ou `expired`: estado vazio. O aluno escolhe a dificuldade e clica em "Iniciar sessão de hoje". Se a última sessão expirou, aparece um aviso explicando. Se ainda não pode começar, o botão dá lugar à contagem regressiva.
+- `none` ou `expired`: estado vazio. O aluno escolhe a dificuldade e clica em "Iniciar sessão de hoje". Uma sessão expirada não gera aviso: a tela inicial é a mesma de quem não começou. Alertas da conversa (mensagem recusada, erro de envio) ficam na conversa e somem ao voltar para o início. Se ainda não pode começar, o botão dá lugar à contagem regressiva.
 - `active`: no topo, o tema (título em inglês e rótulo em pt-BR), o nível e o turno (`3/5`). Abaixo, a conversa e o composer fixo no rodapé.
 - `evaluating`, `completed`, `evaluation_failed` e `terminated`: a conversa continua visível, o composer some e dá lugar a um aviso final com a contagem até a próxima sessão.
 - `evaluating`: o cliente chama a avaliação automaticamente, tanto logo após o 5º turno quanto ao recarregar a página. Enquanto isso, aparece o mascote em `thinking` com "Seu professor está avaliando…". O endpoint é idempotente, e uma `ref` evita duas chamadas na mesma tela.

@@ -84,7 +84,7 @@ A resposta é:
 
 - `none`, quando não há sessão hoje;
 - o status da sessão de hoje;
-- `expired`, quando a última sessão expirou. Nesse caso a sessão vem junto, para a UI explicar o que houve.
+- `expired`, quando a última sessão expirou. Nesse caso a sessão vem junto; a UI hoje só mostra a tela inicial normal.
 
 `nextAvailableAt` diz quando a próxima sessão pode começar: `null` se já pode. O `page.tsx` chama o mesmo service para montar o estado inicial.
 

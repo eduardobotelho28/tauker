@@ -130,6 +130,12 @@ export function ChatScreen({
     openModal("invite", { onAuthenticated, onContinue: () => void handleStart(difficulty) });
   }
 
+  // Alerts belong to the conversation (rejections, send errors): they don't follow to the home.
+  function goHome() {
+    setAlert(null);
+    setShowHome(true);
+  }
+
   async function handleStart(difficulty: Difficulty) {
     setStarting(true);
     setAlert(null);
@@ -245,16 +251,7 @@ export function ChatScreen({
           starting={starting}
           availableAt={today.nextAvailableAt}
           onAvailable={refresh}
-          notice={
-            <>
-              {today.state === "expired" && (
-                <Notice>
-                  Sua última sessão expirou antes de terminar, então ficou sem nota. Bora de novo?
-                </Notice>
-              )}
-              {alertNotice}
-            </>
-          }
+          notice={alertNotice}
         />
       </AppShell>
     );
@@ -288,7 +285,7 @@ export function ChatScreen({
                 </Button>
               )}
               {finished && (
-                <Button variant="ghost" onClick={() => setShowHome(true)}>
+                <Button variant="ghost" onClick={goHome}>
                   Voltar ao início
                 </Button>
               )}
