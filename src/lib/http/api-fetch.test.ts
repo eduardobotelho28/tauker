@@ -4,6 +4,12 @@ import { ApiError, apiFetch } from "./api-fetch";
 
 const schema = z.object({ id: z.string() });
 
+describe("zod config", () => {
+  it("runs jitless so the eval probe never trips the CSP", () => {
+    expect(z.config().jitless).toBe(true);
+  });
+});
+
 function mockFetch(response: Response | Error) {
   const fetchMock = vi.fn(async () => {
     if (response instanceof Error) throw response;

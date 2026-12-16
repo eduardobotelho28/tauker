@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { ERROR_CODES, type ErrorCode } from "./error-codes";
 
+// Zod probes `new Function` to enable its JIT; the production CSP blocks eval, so the probe
+// shows up as a CSP violation in the browser even though Zod catches it. Skip the probe.
+z.config({ jitless: true });
+
 export class ApiError extends Error {
   constructor(
     readonly code: ErrorCode,
